@@ -117,7 +117,7 @@
     // on a page with a picture behind its head (.stage), the picture stays where it is and what stands on it rises
     const stage = page.querySelector(':scope > .stage'), up = { opacity: 0, transform: 'translateY(28px)' };
     play(page, stage ? [{ opacity: 0 }, { opacity: 1 }] : [up, { opacity: 1, transform: 'none' }], { duration: 520 });
-    rise(Array.from(page.children).flatMap((el) => (el === stage ? Array.from(el.children) : [el])).slice(0, 12), 0);
+    rise(Array.from(page.children).flatMap((el) => (el === stage || el.classList.contains('below') ? Array.from(el.children) : [el])).slice(0, 12), 0);
   }
   /** The light opening along the top from the chosen tab (`origin`, a fraction of the width), and gliding along the
    *  tab bar from the last one. */
