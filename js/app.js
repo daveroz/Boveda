@@ -328,9 +328,9 @@
       <div class="stage">
       ${restoreNotice()}
       ${lead(years, backupBtn() + roundBtn('data-act="open" data-dlg="new-year"', 'plus', T('New planner')))}
-      </div>
       ${yearChart(c, m)}
       ${strip('groups', M.GROUPS.map((g) => ({ id: g, label: T(groupName[g]), on: g === grp, attrs: `data-act="plan-group" data-group="${g}"` })), 'bal-strip', T('Planner sections'))}
+      </div>
       ${planPanel(p, c, grp, m)}
       <p class="hint">${T('Each month runs from its payday to the next one. Weekly lines count the Sundays in between.')}</p>`;
   }

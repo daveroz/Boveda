@@ -14,7 +14,8 @@ never a kind of money.
 
 **The picture.** Every page opens on a picture (`assets/ground.webp`), corner to corner from the very top of the screen,
 under the status bar. No page has a title or keeps room for one: the first thing stands right under the clock, and the round buttons
-are on the switch's line. The picture ends halfway down that line (Settings: its Back up now button), where the solid page
+are on the switch's line. The picture ends halfway down that line (Planner: the switch of sections under the chart, whose card stands on the picture; Settings: its Back up now
+button), where the solid page
 rises over it; nothing is see-through, and charts stay in their cards below. It scrolls away with the page and stands
 still while a page comes in (`.stage` in `css/app.css`).
 
