@@ -8,9 +8,16 @@ figures that change rolling from the old amount to the new). English and Spanish
 **Colours, 60 / 30 / 10.** Muted and earthy, each taken from the owner's own palette. The ground is dark (60%): the page
 black, its cards and buttons a step or two up from it, in a warm black. Ecru is its opposite in lightness (30%, with the
 open section's money colour), for words and figures only: no card, bar or button is filled with it. The tab bar is the
-charts' black, and a switch's chosen cell a warm grey (`#4A463E`). Burnt sienna is the accent (10% at most): the chosen cell of a strip, the one filled button;
+charts' black, and a switch's chosen cell a warm grey (`#4A463E`). Burnt sienna is the accent (10% at most): the chosen piece of a page's switch, the one filled button;
 its lighter step, clay, draws lines and words on black (how far the pay period has run, whatever runs short). It is
 never a kind of money.
+
+**Shapes.** Nova's rules as its repository now has them: one curve, 12 px, for every shape that stands on its own (a card,
+a tile, a switch, a box); half of it inside a card or a dialog, and never less than 4; a line's twelve months and the
+payday's days are groups, 4 px apart, with one outline. Buttons are pills and discs, small marks and a chart's bars square. No borders: only
+guides (between rows, an axis). A switch's chosen piece slides to the word tapped, its words written as sentences; a
+box being typed in lightens. Type has seven sizes: 44, 34, 22, 16, 14, 12 and 11. Nova's four checkers
+(`tools/check-*.js` there) pass on every page and dialog.
 
 A section's total is lit by one sweep of light from the top right, fading to near black behind the words: the same
 shape for every kind of money, only its colours change. `tools/glow.py` draws it from the scales (`assets/glow/`).
@@ -31,7 +38,7 @@ next backup.
 
 | Page | What it holds | From the workbook |
 |---|---|---|
-| **Planner** | One planner a year, as many years as you like (a strip of years at the top, **+** for a new one, empty or a copy of another). The year's budget capacity in twelve columns, each one its month's whole income, filled by expenses, savings and debt (in the style of a car's velocity bar: lit at its foot and dark toward its value with a thin line there, one light fixed to the axis so the same height looks the same in every month, a rust zone above 100% with no line drawn there, an axis ticked every 10% with no figures, so the chosen month's share above its column is the one number on the plot); under it, how much of the chosen month's income is assigned and what is left over. Then income, expenses, savings and debt one at a time, picked in a strip as on Balance: the group's total and its share of the income, a bar with a part for each line, and every line with its square the colour of its part (a saving also shows what it has put away from January up to the chosen month, that month included, in place of "Changes by month"); tap one to change it: the twelve months three across (two on phones under 360 px), each box with its month and weeks inside it, and above them one amount that **=** puts in every month and **−** / **+** take away from or add to every month, with an undo; every month's amount at one size, small enough for the longest to show whole. | *Planner* and *Planner 2027* |
+| **Planner** | One planner a year, as many years as you like (a switch of years at the top, a strip that scrolls from the fifth, **+** for a new one, empty or a copy of another). The year's budget capacity in twelve columns, each one its month's whole income, filled by expenses, savings and debt (in the style of a car's velocity bar: lit at its foot and dark toward its value with a thin line there, one light fixed to the axis so the same height looks the same in every month, a rust zone above 100% with no line drawn there, an axis ticked every 10% with no figures, so the chosen month's share above its column is the one number on the plot); under it, how much of the chosen month's income is assigned and what is left over. Then income, expenses, savings and debt one at a time, picked in a switch as on Balance: the group's total and its share of the income, a bar with a part for each line, and every line with its square the colour of its part (a saving also shows what it has put away from January up to the chosen month, that month included, in place of "Changes by month"); tap one to change it: the twelve months three across (two on phones under 360 px), each box with its month and weeks inside it, and above them one amount that **=** puts in every month and **−** / **+** take away from or add to every month, with an undo; every month's amount at one size, small enough for the longest to show whole. | *Planner* and *Planner 2027* |
 | **Spending** | Three pay periods: the one running now, the one before it (its bills still count in what is free until they are ticked off, as a water bill paid after its month ends), and the next one (for a payday that comes early, as December's does, while this period's bills and budgets are still open): what is free to use until payday and how far through the period today is; each tracked expense's budget as a tile, with what is left; the bills to tick off once paid. **Add expense** floats at the bottom. | *Expense Control* |
 | **Balance** | What is free to use until payday (what you have to spend, less the budgets left and the bills not yet paid; tap it for the sum, and for the switch that counts the next pay period too when its pay comes early, until its payday; while it does, the card shows on that period's Spending page as well); accounts; savings pots and their December estimates; funds; the salary over the years. An account, a pot or a fund takes an amount away or adds it, with an undo. | *Balance Tracker* |
 | **Settings** | One backups card (Google Drive and backup files); a payday section with the next payday beside its title, moved off a weekend as set, with the day of the month (tapped on a grid of 1–31) and the weekend rule as rows. (The debt capacity share is set where it is shown, under Planner › Debt.) | |
@@ -148,6 +155,6 @@ python3 tools/app_icon.py budget res android/app/src/main/res     # the app icon
   `js/i18n.js`: English and Spanish; `js/motion.js`, `js/morph.js`: Nova's motion and patching.
 - `android/`: the app around the page (a WebView serving the bundled files), with the Drive backups in
   `DriveBackup.java` and the schedule in `BackupJob.java`.
-- `vendor/nova/icons/icons.js`: Nova 2's line icons, from [Nova_Visuals](https://github.com/daveroz/Nova_Visuals).
+- `vendor/nova/icons/icons.js`: Nova's line icons, from [Nova_Visuals](https://github.com/daveroz/Nova_Visuals).
 - Fonts: Futura 100 (TypeTogether, licensed: in the repository only locked, unlocked into the APK by its key, see above;
   `fonts/futura100-*` is ignored); Jost (SIL Open Font License, `fonts/JOST-OFL.txt`) where Futura 100 is missing.

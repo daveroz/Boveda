@@ -212,6 +212,12 @@ public class MainActivity extends Activity {
             return getResources().getConfiguration().getLocales().toLanguageTags();
         }
 
+        /** How tall the tab bar is, in the page's pixels: the scroll bar ends where it begins. The page itself ignores padding. */
+        @JavascriptInterface
+        public void tabs(int tall) {
+            runOnUiThread(() -> web.setPadding(0, 0, 0, Math.round(tall * getResources().getDisplayMetrics().density)));
+        }
+
         /** A light tick as a button or a switch answers: the phone's own touch feedback, so it follows Settings,
          *  Sound and vibration, and asks for no permission. "tap", "switch", or "step" for a held stepper. */
         @JavascriptInterface

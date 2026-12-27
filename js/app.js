@@ -60,12 +60,17 @@
     o = o || {};
     return `<span class="icon ${o.cls || ''}">${NovaIcons.svg(name, { weight: o.w, on: o.on })}</span>`;
   };
-  /** The switch, after the car's mode selector: options [{val, label}], the chosen one's cell lit (css/app.css). */
+  /**
+   * The switch, after the car's mode selector: options [{val, label}], the chosen one on a lighter piece that slides to the
+   * next choice (css/app.css). Its key is what it sets, so a redraw moves its own piece and never another switch's.
+   */
   function seg(options, current, attrs, cls) {
     const at = Math.max(0, options.findIndex((o) => String(o.val) === String(current)));
-    return `<div class="seg ${cls || ''}" role="group">` +
+    return `<div class="seg ${cls || ''}" role="group" data-key="seg-${esc((/data-act="([^"]*)"/.exec(attrs) || [])[1] || '')}" style="--n:${options.length};--k:${at}"><span class="thumb" aria-hidden="true"></span>` +
       options.map((o, i) => `<button type="button" ${attrs} data-val="${esc(o.val)}" aria-pressed="${i === at}">${o.label}</button>`).join('') + '</div>';
   }
+  /** On or off: a row to tap, its switch at the end. A choice between two things is a seg, never this. */
+  const flip = (name, on, attrs) => `<div class="card inset"><button type="button" class="row" role="switch" aria-checked="${!!on}" ${attrs} data-val="${on ? 'no' : 'yes'}"><span class="words"><span class="name">${name}</span></span><span class="flip" aria-hidden="true"><i></i></span></button></div>`;
   const roundBtn = (attrs, ic, label, off) => `<button class="btn round" ${attrs} aria-label="${esc(label)}"${off ? ' disabled' : ''}>${icon(ic)}</button>`;
   /** An amount to type: a number, or a sum (shown worked out under it). No currency beside it: every amount is pesos. */
   function moneyWell(attrs, value, formula, placeholder) {
@@ -142,8 +147,15 @@
   const tabOrder = tabs.map((t) => t[0]);
 
   // ---------------------------------------------------------------- strips (years, months, pay periods)
-  /** Cells side by side on one ground, the chosen one lighter (css/app.css). */
+  /**
+   * A page's own choice (its year, its pay period, its section). Up to four are a switch whose piece slides to the one
+   * tapped; more are a strip that scrolls sideways, the chosen one filled (css/app.css).
+   */
   function strip(key, items, cls, label) {
+    if (items.length <= 4) {
+      const cells = items.map((x) => `<button type="button" ${x.attrs} data-key="${esc(key)}-${esc(x.id)}" aria-pressed="${!!x.on}">${x.label}${x.now ? '<span class="now" aria-hidden="true"></span>' : ''}</button>`).join('');
+      return `<nav class="seg lead ${cls || ''}" data-key="strip-${esc(key)}" aria-label="${esc(label)}" style="--n:${items.length};--k:${Math.max(0, items.findIndex((x) => x.on))}"><span class="thumb" aria-hidden="true"></span>${cells}</nav>`;
+    }
     const chips = items.map((x, i) => `<button class="chip${x.on ? ' on' : ''}" ${x.attrs} data-key="${esc(key)}-${esc(x.id)}" aria-pressed="${!!x.on}"><span class="chip-name">${x.label}</span>${x.now ? '<span class="now" aria-hidden="true"></span>' : ''}</button>`).join('');
     return `<nav class="strip ${cls || ''}" data-strip="${esc(key)}" data-key="strip-${esc(key)}" aria-label="${esc(label)}">${chips}</nav>`;
   }
@@ -154,6 +166,24 @@
       s.scrollTo({ left: on.offsetLeft - (s.clientWidth - on.offsetWidth) / 2, behavior: smooth ? 'smooth' : 'auto' });
     }
   }
+
+  /** Switches whose words would wrap or not fit their cell close up (.tight). */
+  function fitSwitches() {
+    const over = (btn) => {
+      const cs = getComputedStyle(btn), range = document.createRange();
+      range.selectNodeContents(btn);
+      const words = range.getBoundingClientRect(), z = btn.offsetWidth ? btn.getBoundingClientRect().width / btn.offsetWidth : 1;
+      return words.width / z > btn.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 0.5 || words.height / z > parseFloat(cs.fontSize) * 1.8;
+    };
+    for (const sw of $$('.seg')) {
+      if (!sw.offsetParent) continue; // hidden: fitted when it shows
+      sw.classList.remove('tight');
+      if ($$('button', sw).some(over)) sw.classList.add('tight');
+    }
+  }
+  /** A long list in a dialog fades at its foot while there is more under it. */
+  function fitLists() { for (const l of $$('#layer .scrolls')) l.classList.toggle('more', l.scrollHeight - l.clientHeight - l.scrollTop > 2); }
+  document.addEventListener('scroll', (e) => { if (e.target.classList && e.target.classList.contains('scrolls')) fitLists(); }, true);
 
   // ---------------------------------------------------------------- the planner
   /**
@@ -247,7 +277,7 @@
   }
   function yearChart(c, m) {
     const cols = c.months.map((x, i) => capacityColumn(x, i, i === m)).join('');
-    const names = c.months.map((x, i) => `<span${i === m ? ' class="on"' : ''}>${esc(monthName(i).slice(0, 3))}</span>`).join('');
+    const names = c.months.map((x, i) => `<span${i === m ? ' class="on"' : ''}><span>${esc(monthName(i).slice(0, 1))}<small>${esc(monthName(i).slice(1, 3))}</small></span></span>`).join('');
     const mo = c.months[m], short = mo.surplus < 0, out = mo.expense + mo.saving + mo.debt;
     const fig = `<b class="fig${short ? ' short' : ''}" data-n="${Math.round(Math.abs(mo.surplus))}">${money(Math.abs(mo.surplus))}</b>`;
     const said = mo.income > 0 ? T(short ? '{p} assigned · {v} short' : '{p} assigned · {v} left over', { p: pct(out / mo.income), v: fig }) : esc(usage(mo));
@@ -267,7 +297,7 @@
     });
     const light = Object.entries(span).map(([k, [lo, hi]]) => `--${k}-foot:${Math.min(lo, 99).toFixed(2)};--${k}-head:${Math.max(hi, Math.min(lo, 99) + 1).toFixed(2)}`).join(';');
     return `<section class="ychart" style="${light}" aria-label="${T('Budget capacity')} · ${c.year}">
-        <div class="yhead"><span class="lbl">${T('Budget capacity')} · ${c.year}</span>
+        <div class="yhead"><span class="lbl">${T('Budget capacity')}\u00A0·\u00A0${c.year}</span>
           <button class="yweeks lbl" data-act="open" data-dlg="weeks" aria-label="${T('How the weeks are counted')}: ${I.n(mo.weeks, 'week')}">${I.n(mo.weeks, 'week')}${icon('info')}</button></div>
         <div class="ykey" aria-hidden="true">${key}</div>
         <div class="yplot">
@@ -794,7 +824,7 @@
       case 'payday': {
         const nx = nextPayday(), cur = s.payday;
         const days = Array.from({ length: 31 }, (_, i) => i + 1).map((n) => `<button type="button" data-act="payday-day" data-val="${n}" aria-pressed="${n === cur}">${n}</button>`).join('');
-        return { title: T('Payday'), sub: T('Day of the month'), body: `<div class="day-grid" role="group" aria-label="${T('Day of the month')}">${days}</div>
+        return { title: T('Payday'), sub: T('Day of the month'), body: `<div class="day-grid group" role="group" aria-label="${T('Day of the month')}">${days}</div>
           ${field(T('If it falls on a weekend'), seg(SHIFT.map(([v, , short]) => ({ val: v, label: T(short) })), s.shift || 'before', 'data-act="shift"'))}
           <p class="dnote">${T('Next payday: {d}.', { d: esc(longDate(nx.date)) })}${nx.why ? ' ' + nx.why : ''}</p>
           <div class="actions">${closeBtn()}</div>` };
@@ -835,7 +865,7 @@
           body += `<div class="field"><span class="lbl">${T('The same as')}</span><div class="card list inset">${others.map((x) =>
             `<button class="row" data-act="line-link" data-id="${esc(l.id)}" data-to="${esc(x.id)}"><span class="words"><span class="name">${esc(x.name)}</span><span class="detail">${T(groupName[x.group])}</span></span>${x.id === l.link ? icon('check', { cls: 'check', w: 2 }) : ''}</button>`).join('')}</div></div>`;
         }
-        if (l.group === 'income') body += field(T('Salary'), seg([{ val: 'no', label: T('No') }, { val: 'yes', label: T('Counts as salary') }], l.salary ? 'yes' : 'no', `data-act="line-salary" data-id="${esc(l.id)}"`));
+        if (l.group === 'income') body += field(T('Salary'), flip(T('Counts as salary'), l.salary, `data-act="line-salary" data-id="${esc(l.id)}"`));
         if (l.group === 'expense') {
           const on = S.spending.tracked.some((t) => M.sameName(t, l.name));
           body += field(T('Spending'), seg([{ val: 'no', label: T('A bill') }, { val: 'yes', label: T('Track a budget') }], on ? 'yes' : 'no', `data-act="line-track" data-id="${esc(l.id)}"`));
@@ -948,7 +978,7 @@
         return {
           title: d.isNew ? T('New expense') : T('Expense'), sub: esc(e.envelope),
           body: field(T('Amount'), moneyWell(`data-bind="entry-amount" data-id="${esc(e.id)}"`, e.amount || null, null)) +
-            field(T('For'), `<div class="card list inset" style="max-height:220px;overflow-y:auto">${names.map((n) =>
+            field(T('For'), `<div class="card list inset scrolls">${names.map((n) =>
               `<button class="row" data-act="entry-env" data-id="${esc(e.id)}" data-name="${esc(n)}"><span class="words"><span class="name">${esc(n)}</span></span>${M.sameName(n, e.envelope) ? icon('check', { cls: 'check', w: 2 }) : ''}</button>`).join('')}</div>`) +
             field(T('What'), textWell(`data-bind="entry-note" data-id="${esc(e.id)}"`, e.note, T('Lunch, a taxi…'))) +
             field(T('Day'), `<input class="well text" type="date" data-bind="entry-date" data-id="${esc(e.id)}" value="${esc(e.date || '')}">`) +
@@ -1085,6 +1115,7 @@
     renderTabs();
     renderPill();
     renderDialog();
+    fitSwitches();
     rollChanged();
   }
   function renderTabs() {
@@ -1119,7 +1150,7 @@
       layer.hidden = false;
       document.body.style.overflow = 'hidden';
     }
-    fitMonths(); // once shown: a hidden box measures nothing
+    fitMonths(); fitLists(); // once shown: a hidden box measures nothing
     if (opening || swapped) {
       const box = $('.dialog', layer);
       box.scrollTop = 0;
@@ -1134,15 +1165,14 @@
     }
   }
 
-  /** The twelve month boxes of a line at one size: the largest, up to the stylesheet's, that lets every amount show whole. */
+  /** The twelve month boxes of a line at one size: the largest of the type sizes that lets every amount show whole. */
   function fitMonths() {
     const els = $$('#layer .mcell input');
     if (!els.length) return;
     for (const e of els) e.style.fontSize = '';
-    let size = parseFloat(getComputedStyle(els[0]).fontSize);
-    while (size > 11 && els.some((e) => e.scrollWidth > e.clientWidth)) { size -= 0.5; for (const e of els) e.style.fontSize = size + 'px'; }
+    for (const size of [14, 12, 11]) if (els.some((e) => e.scrollWidth > e.clientWidth)) for (const e of els) e.style.fontSize = size + 'px';
   }
-  if (document.fonts) document.fonts.addEventListener('loadingdone', fitMonths);
+  if (document.fonts) document.fonts.addEventListener('loadingdone', () => { fitMonths(); fitSwitches(); });
 
   // ---------------------------------------------------------------- motion
   const fmt = (v) => money(v);
@@ -1270,7 +1300,7 @@
     MO.light($$('.head .kicker, .head .sub', page).filter(inView), 140, 90);
     MO.light($$('.ychart .lbl, .free .lbl, .bal-sum .lbl, .sec-head .section', page).filter(inView), 200, 50);
     MO.cascade($$('.ykey span', page).filter(inView), 240, 50, 360);
-    MO.cascade($$('.ymonths span', page).filter(inView), 300, 30, 380);
+    MO.cascade($$('.ymonths > span', page).filter(inView), 300, 30, 380);
     MO.focus($$('.free-fig, .bal-fig, .mfigs .fig, .tile-fig, .sec-sum', page).filter(inView), 300, 560);
     const items = $$('.card .row, .tiles .tile', page).filter(inView), step = Math.min(55, 320 / Math.max(1, items.length - 1));
     MO.cascade(items, 380, step, 420);
@@ -1683,7 +1713,7 @@
     const sw = el.closest('.seg');
     if ((sw || el.classList.contains('chip') || el.classList.contains('ycol')) && el.getAttribute('aria-pressed') === 'true') return;
     if (el.dataset.act === 'step' && holdFired && e.detail !== 0) return;
-    feel(sw ? 'switch' : 'tap');
+    feel(sw || el.getAttribute('role') === 'switch' ? 'switch' : 'tap');
   }
 
   let holdTimer = 0, holdFired = false, swallowClick = false;
@@ -1763,6 +1793,9 @@
     e.target.value = '';
     if (file) askRestore(await file.text(), 'file', file.name);
   });
+  /** The app's scroll bar ends where the tab bar begins, not under it. */
+  function barFoot() { try { if (A() && A().tabs) A().tabs(Math.round($('#tabbar').getBoundingClientRect().height)); } catch (e) { /* an older app */ } }
+  window.addEventListener('resize', () => { fitSwitches(); fitMonths(); barFoot(); });
   window.addEventListener('pagehide', () => S.saveNow());
   document.addEventListener('visibilitychange', () => { if (document.hidden) S.saveNow(); else render(); });
 
@@ -1773,6 +1806,7 @@
     const el = $(sel); if (el) el.setAttribute('aria-label', T(label));
   }
   render();
+  barFoot();
   centreChips(false);
   MO.pageIn($('#page-' + ui.tab));
   arrive(ui.tab);
