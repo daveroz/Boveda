@@ -323,7 +323,7 @@
       ...(x.id === p.id ? { label: `${x.year}${icon('pencil')}`, attrs: `data-act="open" data-dlg="year" aria-label="${x.year}, ${T('Manage this planner')}"` }
         : { attrs: `data-act="open-plan" data-id="${esc(x.id)}"` }) })), '', T('Planners'));
     return `
-      <div class="stage">
+      <div class="stage">${SCENE}
       ${restoreNotice()}
       ${lead(years, backupBtn() + roundBtn('data-act="open" data-dlg="new-year"', 'plus', T('New planner')))}
       ${yearChart(c, m)}
@@ -362,7 +362,7 @@
       <div class="card list">${billRows(sp)}</div><p class="hint">${key < nowKey() ? T('Tick a bill once it is paid: until then it still counts in what is free to use.') : T('Tick a bill once it is paid.')}</p>` : '';
     const noPlan = !sp.plan ? `<p class="hint">${T('There is no {y} planner yet, so budgets start at nothing. Add one on the Planner page.', { y: per.year })}</p>` : '';
     return `
-      <div class="stage">
+      <div class="stage">${SCENE}
       ${freeCard(M.computeBalance(S.data, today()))}
       ${lead(periods, backupBtn())}
       </div>
@@ -426,20 +426,14 @@
   const riseText = (r) => (r.rise != null ? `${r.rise >= 0 ? '+' : ''}${(r.rise * 100).toFixed(1)}%` : '');
   const compact = (v) => new Intl.NumberFormat(I.lang === 'es' ? 'es-CO' : 'en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(v); // 20M, not 20m
   const percentOf = (v, total) => (total > 0 ? Math.max(0, Math.min(100, (v / total) * 100)) : 0);
+  /** The picture behind a page's top; it goes up slower than the page does (css/app.css, .scene). */
+  const SCENE = '<div class="scene" aria-hidden="true"><i></i></div>';
   const swatch = (c, ring) => `<i class="sw${ring ? ' ring' : ''}" style="background:${c}" aria-hidden="true"></i>`;
   /** A bar in parts, 2px apart, each as long as its share: [{ v, c }]; parts with nothing in them are left out. */
-  /** A section's bar, under its total: a chart, so on the card's black, over the rows whose squares are its key. */
-  const bar = (html) => `<div class="bal-bar">${html}</div>`;
-  /** A part's own colour as light on it: its foot, its top and the line along it, the paler colours toned down the most. */
-  function lit(hex) {
-    const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), pale = Math.max(...rgb) / 255;
-    const at = (k) => `rgb(${rgb.map((x) => Math.round(x * k)).join(' ')})`;
-    return `;--lit:${at(1.02 - 0.5 * pale)};--dark:${at(0.4 - 0.2 * pale)};--line:${at(1.2 - 0.45 * pale)}`;
-  }
   function split(parts, cls) {
     const live = parts.filter((p) => p.v > 0), total = live.reduce((s, p) => s + p.v, 0);
     if (!total) return `<span class="bal-split empty ${cls || ''}" aria-hidden="true"></span>`;
-    return `<span class="bal-split ${cls || ''}" aria-hidden="true">${live.map((p) => `<i style="flex:${(p.v / total).toFixed(4)} 1 0;--c:${p.c}${lit(p.c)}"></i>`).join('')}</span>`;
+    return `<span class="bal-split ${cls || ''}" aria-hidden="true">${live.map((p) => `<i style="flex:${(p.v / total).toFixed(4)} 1 0;--c:${p.c}"></i>`).join('')}</span>`;
   }
   const addRow = (dlg, label) => `<button class="row add" data-act="add" data-what="${dlg}" data-key="add-${dlg}">${icon('plus', { cls: 'plus' })}<span class="words"><span class="name">${label}</span></span></button>`;
 
@@ -451,7 +445,7 @@
     const sections = strip('balance', balTabs.map(([id, label]) => ({ id, label: T(label), on: id === tab, attrs: `data-act="bal-tab" data-tab="${id}"` })), 'bal-strip', T('Balance sections'));
     const panel = tab === 'accounts' ? accountsPanel(b) : tab === 'savings' ? savingsPanel(b, december) : tab === 'funds' ? fundsPanel(b) : salaryPanel(b);
     return `
-      <div class="stage">
+      <div class="stage">${SCENE}
       ${freeCard(b)}
       ${lead(sections, backupBtn())}
       </div>
@@ -477,7 +471,8 @@
     return `<div class="bal-sum">
         <span class="lbl">${T('What you have')}</span>
         <span class="bal-fig fig${b.have < 0 ? ' short' : ''}">${num(b.have)}</span>
-      </div>${counted.length ? bar(split(counted.map((a) => ({ v: a.amount, c: colour(a) })), 'big')) : ''}${rows}${addRow('account', T('Add account'))}`;
+        ${counted.length ? split(counted.map((a) => ({ v: a.amount, c: colour(a) })), 'in') : ''}
+      </div>${rows}${addRow('account', T('Add account'))}`;
   }
 
   /** Savings: what is saved and how far along December's estimate it is, then each pot with its own bar. */
@@ -509,7 +504,8 @@
     return `<div class="bal-sum">
         <span class="lbl">${T('In funds')}</span>
         <span class="bal-fig fig">${num(b.fundsTotal)}</span>
-      </div>${b.funds.length ? bar(split(b.funds.map((f, i) => ({ v: f.amount, c: hues[i] })), 'big')) : ''}${rows}${addRow('fund', T('Add fund'))}`;
+        ${b.funds.length ? split(b.funds.map((f, i) => ({ v: f.amount, c: hues[i] })), 'in') : ''}
+      </div>${rows}${addRow('fund', T('Add fund'))}`;
   }
 
   /*
@@ -721,7 +717,7 @@
   function backupStage() {
     const st = backupState(), q = ui.quick;
     // `more` sits beside when it went (a size); `line`, for what takes more words, under it
-    const stage = (label, when, more, btn, line) => `<div class="stage"><div class="card last"><span class="lbl">${label}</span>
+    const stage = (label, when, more, btn, line) => `<div class="stage">${SCENE}<div class="card last"><span class="lbl">${label}</span>
         <span class="last-top"><span class="last-when">${when}</span>${more ? `<span class="last-more">${more}</span>` : ''}</span>${line ? `<span class="last-say">${line}</span>` : ''}</div>${btn}</div>`;
     const btn = (act, label, off) => `<button class="btn lit seam" data-act="${act}" data-key="bk-main"${off ? ' disabled aria-busy="true"' : ''}>${label}</button>`;
     const wrong = (say) => `${icon('alert')}${say}`;
@@ -1180,13 +1176,12 @@
     }
   }
   /*
-   * Every bar lights up from the left with a flash (js/motion.js ignite): a bar in parts part after part, the thin ones
-   * down the page one after another. Those in view land together at `end`; the rest wait until they are scrolled to.
+   * Every bar lights up from the left with a flash (js/motion.js ignite): one after another
+   * down the page. Those in view land together at `end`; the rest wait until they are scrolled to.
    */
   function lightBars(root, delay, end) {
-    const big = $$('.bal-split.big', root), thin = $$('.free-run i, .track span, .bal-split:not(.big)', root), gap = Math.min(40, 360 / Math.max(1, thin.length));
+    const thin = $$('.free-run i, .track span, .bal-split', root), gap = Math.min(40, 360 / Math.max(1, thin.length));
     const light = (box, els, wait, step) => whenSeen(box, (now) => (now ? MO.ignite(els, delay + wait, step, (i) => end - delay - wait - i * step) : MO.ignite(els, 0, step, (i) => 700 - i * step)));
-    for (const b of big) light(b, b.children, 0, Math.min(80, (end - delay) / 2 / Math.max(1, b.children.length)));
     thin.forEach((s, i) => light(s.parentElement, [s], i * gap, 0));
   }
   /*
