@@ -320,6 +320,7 @@
     const grp = M.GROUPS.includes(ui.planGroup) ? ui.planGroup : 'expense';
     const years = strip('years', S.plans.map((x) => ({ id: x.id, label: String(x.year), on: x.id === p.id, attrs: `data-act="open-plan" data-id="${esc(x.id)}"` })), '', T('Planners'));
     return `
+      <div class="stage">
       ${restoreNotice()}
       <div class="head">
         <button class="head-words" data-act="open" data-dlg="year" aria-label="${T('Manage this planner')}">
@@ -330,6 +331,7 @@
         <div class="head-acts">${backupBtn()}${roundBtn('data-act="open" data-dlg="new-year"', 'plus', T('New planner'))}</div>
       </div>
       ${years}
+      </div>
       ${yearChart(c, m)}
       ${strip('groups', M.GROUPS.map((g) => ({ id: g, label: T(groupName[g]), on: g === grp, attrs: `data-act="plan-group" data-group="${g}"` })), 'bal-strip', T('Planner sections'))}
       ${planPanel(p, c, grp, m)}
@@ -367,6 +369,7 @@
       <div class="card list">${billRows(sp)}</div><p class="hint">${key < nowKey() ? T('Tick a bill once it is paid: until then it still counts in what is free to use.') : T('Tick a bill once it is paid.')}</p>` : '';
     const noPlan = !sp.plan ? `<p class="hint">${T('There is no {y} planner yet, so budgets start at nothing. Add one on the Planner page.', { y: per.year })}</p>` : '';
     return `
+      <div class="stage">
       <div class="head">
         <div class="head-text">
           <span class="kicker">${isNow ? T('Spending · this pay period') : ahead ? T('Spending · next pay period') : T('Spending · a past pay period')}</span>
@@ -376,6 +379,7 @@
         ${backupBtn()}
       </div>
       ${periods}
+      </div>
       ${free ? freeCard(bal, true) : ''}
       <div class="sec-head"><h2 class="section">${T('Budgets')}</h2><span class="sec-sum">${num(sp.left)}<small>${T('left of {budget}', { budget: money(sp.budget) })}</small></span></div>
       <div class="tiles">${tiles}${add}</div>
@@ -468,10 +472,12 @@
     const sections = strip('balance', balTabs.map(([id, label]) => ({ id, label: T(label), on: id === tab, attrs: `data-act="bal-tab" data-tab="${id}"` })), 'bal-strip', T('Balance sections'));
     const panel = tab === 'accounts' ? accountsPanel(b) : tab === 'savings' ? savingsPanel(b, december) : tab === 'funds' ? fundsPanel(b) : salaryPanel(b);
     return `
+      <div class="stage">
       <div class="head"><div class="head-text"><span class="kicker">${T('Balance · today')}</span><h1 class="title">${T('Balance')}</h1>
         <span class="sub">${esc(longDate(today()))}</span></div>${backupBtn()}</div>
       ${freeCard(b, true)}
       ${sections}
+      </div>
       <div class="card bal-panel tone-${tabFamily[tab]}" role="region" aria-label="${esc(T(name))}" data-key="bal-panel-${tab}">${panel}</div>`;
   }
   /**
@@ -684,7 +690,7 @@
     try { return A() && A().backupState ? JSON.parse(A().backupState()) : null; } catch (e) { return null; }
   }
   /**
-   * Back up now, at the head of every page, where the plan's + is. In the Android app it sends a backup to Google
+   * Back up now, at the head of every page but Settings (which has it as its main button), where the plan's + is. In the Android app it sends a backup to Google
    * Drive at once, once Drive is connected (until then it opens the backup settings, on Settings); in a browser it
    * saves a backup file. While it runs the button rests; when it lands, a tick for a moment; if it fails, it says why.
    */
@@ -723,45 +729,47 @@
     return !st.last || Date.now() - st.last > (DAYS[st.frequency] * 2 + 1) * 86400000;
   }
   const upFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-  /**
-   * The backups card on Settings: when the last backup went, as the card's one figure, with one Back up now under
-   * it; then rows, each a tap: how often and on which network (each opens its switch), a backup file saved or
-   * restored, Drive restored. Who is signed in, and Disconnect, sit quietly under the card. Until Drive is connected,
-   * Connect leads instead; in a browser, where Drive can't run, saving a backup file does.
-   */
-  /** A row to tap, in a card on Settings: its name, what it is set to, and a chevron. */
-  const tapRow = (act, name, value, attrs, detail) => `<button class="row" data-act="${act}"${attrs || ''}><span class="words"><span class="name">${name}</span>${detail ? `<span class="detail">${detail}</span>` : ''}</span>${value ? `<span class="value soft">${value}</span>` : ''}${icon('chevron', { cls: 'chev' })}</button>`;
+  /** A row to tap, in a card on Settings: its sign, its name, what it is set to, and a chevron. */
+  const tapRow = (act, sign, name, value, attrs, detail) => `<button class="row" data-act="${act}"${attrs || ''}>${icon(sign, { cls: 'sign' })}<span class="words"><span class="name">${name}</span>${detail ? `<span class="detail">${detail}</span>` : ''}</span>${value ? `<span class="value soft">${value}</span>` : ''}${icon('chevron', { cls: 'chev' })}</button>`;
   /** A section's head on Settings: its title and, quietly on the right, where the card under it stands. */
   const secHead = (title, state) => `<div class="sec-head"><h2 class="section">${title}</h2>${state ? `<span class="sec-state">${state}</span>` : ''}</div>`;
   /** The first line in a card on Settings: what to know about it, and the card's one button, if any. */
   const cardNote = (say, warn, btn) => `<div class="card-note">${say ? `<p${warn ? ' class="warn"' : ''}>${say}</p>` : ''}${btn ? `<div class="actions">${btn}</div>` : ''}</div>`;
   /**
-   * The backups section: when the last backup went beside its title (the round button at the head of the page backs up
-   * now); in the card, its size or what went wrong, then three rows: automatic backups (how often and on which network, in one dialog), saving a backup file, and
-   * restoring one (from Drive or from a file). Until Drive is connected, Connect leads; in a browser, the file rows only.
+   * Backups, at the head of Settings: on the picture, when the last one went, its size or what went wrong, and the
+   * page's one button (Back up now; Connect until Drive is connected; in a browser, where Drive can't run, saving a
+   * backup file). In the card, automatic backups (how often and on which network, in one dialog), restoring one,
+   * saving a backup file, and who is signed in.
    */
-  function backupCard() {
-    const st = backupState(), row = tapRow, head = (state) => secHead(T('Backups'), state);
-    const saveRow = row('export', T('Save a backup file'), '', ' data-key="bk-export"'), fileRow = row('import', T('Restore from a file'), '', ' data-key="bk-import"');
-    if (!st) {
-      return `${head('')}<div class="card">${cardNote(T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.'))}${saveRow}${fileRow}</div>`;
+  function backupStage() {
+    const st = backupState(), q = ui.quick;
+    const stage = (kicker, title, sub, btn) => `<div class="stage"><div class="head"><div class="head-text"><span class="kicker">${kicker}</span><h1 class="title said">${title}</h1><span class="sub">${sub}</span></div></div>${btn}</div>`;
+    const btn = (act, label, off) => `<button class="btn lit seam" data-act="${act}" data-key="bk-main"${off ? ' disabled aria-busy="true"' : ''}>${label}</button>`;
+    const wrong = (say) => `${icon('alert')}${say}`;
+    if (!st) return stage(T('Settings'), T('Backups'), T('Backup file'), btn('export', T('Save a backup file')));
+    if (!st.connected) {
+      return stage(T('Google Drive backup'), T('Not connected'), st.busy ? T('Working…') : st.lastError ? wrong(T("Couldn't connect: {e}", { e: esc(st.lastError) })) : T('Connect it once, then backups run on their own.'),
+        btn('backup-connect', T('Connect Google Drive'), st.busy));
     }
-    const off = st.busy ? ' disabled' : '';
+    const busy = !!(st.busy || q && !q.done);
+    return stage(T('Last backup'), st.last ? esc(upFirst(ago(st.last))) : T('None yet'),
+      busy ? T('Working…') : st.lastError ? wrong(T('Last try failed: {e}', { e: esc(st.lastError) })) : st.last ? T('{size} in your Google Drive', { size: kb(st.lastSize || 0) }) : T('Nothing backed up yet'),
+      btn('quick-backup', q && q.done ? icon('check') + T('Backed up') : busy ? T('Backing up…') : T('Back up now'), busy));
+  }
+  function backupCard() {
+    const st = backupState(), row = tapRow;
+    const fileRow = row('import', 'download', T('Restore from a file'), '', ' data-key="bk-import"');
+    if (!st) return `<div class="card">${fileRow}</div>`;
+    const saveRow = row('export', 'share', T('Save a backup file'), '', ' data-key="bk-export"');
     const setup = st.setupNeeded ? `<div class="pad"><p class="dlg-text" style="margin:0 0 8px">${T("Google lets the app into Drive only once it's registered in Google Cloud, a one-time setup (see the README). Register it with these two, exactly:")}</p>
           <div class="code-line">${esc(st.package || '')}</div><div class="code-line">SHA-1 ${esc(st.sha1 || '')}</div></div>` : '';
-    if (!st.connected) {
-      const say = st.busy ? T('Working…') : st.lastError ? T("Couldn't connect: {e}", { e: esc(st.lastError) }) : T('Connect it once, then backups run on their own.');
-      return `${head(T('Not connected'))}<div class="card">${cardNote(say, !st.busy && !!st.lastError,
-        `<button class="btn lit" data-act="backup-connect"${off}>${T('Connect Google Drive')}</button>`)}${setup}${saveRow}${fileRow}</div>`;
-    }
+    if (!st.connected) return `<div class="card">${setup}${fileRow}${saveRow}</div>`;
     const often = FREQ.find(([v]) => v === st.frequency) || FREQ[0];
-    const say = st.busy ? T('Working…') : st.lastError ? T('Last try failed: {e}', { e: esc(st.lastError) })
-      : st.last ? T('{size} in your Google Drive', { size: kb(st.lastSize || 0) }) : T('Nothing backed up yet');
-    return `${head(st.last ? esc(upFirst(ago(st.last))) : T('None yet'))}<div class="card">${cardNote(say, !st.busy && !!st.lastError)}${setup}
-        ${row('open', T('Automatic backups'), T(often[1]), ' data-dlg="backup-auto" data-key="bk-auto"', st.wifiOnly ? T('Wi-Fi only') : T('Any network'))}
+    return `<div class="card">${setup}
+        ${row('open', 'calendar', T('Automatic backups'), T(often[1]), ' data-dlg="backup-auto" data-key="bk-auto"', st.wifiOnly ? T('Wi-Fi only') : T('Any network'))}
+        ${row('open', 'download', T('Restore'), '', (st.busy ? ' disabled' : '') + ' data-dlg="restore-from" data-key="bk-restore"')}
         ${saveRow}
-        ${row('open', T('Restore'), '', off + ' data-dlg="restore-from" data-key="bk-restore"')}</div>
-      <div class="drive-who"><span>${st.account ? T('Signed in as {a}', { a: esc(st.account) }) : T('Signed in to Google Drive')}</span><button class="btn" data-act="backup-disconnect">${T('Disconnect')}</button></div>`;
+        <div class="row who">${icon('person', { cls: 'sign' })}<span class="words"><span class="name">${st.account ? T('Signed in') : T('Signed in to Google Drive')}</span>${st.account ? `<span class="detail">${esc(st.account)}</span>` : ''}</span><button class="quiet" data-act="backup-disconnect">${T('Disconnect')}</button></div></div>`;
   }
   /**
    * The next payday: the date (moved off a weekend as set), how far away it is, and, when it moved, why. From the pay
@@ -783,15 +791,14 @@
   function paydayCard() {
     const s = settings(), nx = nextPayday(), shift = SHIFT.find(([v]) => v === (s.shift || 'before')) || SHIFT[0];
     return `${secHead(T('Payday'), esc(upFirst(longDate(nx.date))))}<div class="card">${cardNote((nx.why ? nx.why + ' ' : '') + nx.away + '.')}
-        ${tapRow('open', T('Day of the month'), s.payday, ' data-dlg="payday" data-key="pay-day"')}
-        ${tapRow('open', T('On a weekend'), T(shift[1]), ' data-dlg="payday" data-key="pay-shift"')}</div>`;
+        ${tapRow('open', 'calendar', T('Day of the month'), s.payday, ' data-dlg="payday" data-key="pay-day"')}
+        ${tapRow('open', 'swap', T('On a weekend'), T(shift[1]), ' data-dlg="payday" data-key="pay-shift"')}</div>`;
   }
   function renderSettings() {
-    const s = settings();
     return `
-      <div class="head"><div class="head-text"><span class="kicker">${T('Settings')}</span><h1 class="title">${T('Settings')}</h1><span class="sub">${T('Backups and payday')}</span></div>${backupBtn()}</div>
+      ${backupStage()}
       ${backupCard()}
-      <p class="hint">${T('A copy of everything goes to a Budgetwise folder in your own Google Drive, as often as you choose. Restoring one replaces what is on this phone. Budgetwise has no server.')}</p>
+      <p class="hint">${backupState() ? T('A copy of everything goes to a Budgetwise folder in your own Google Drive, as often as you choose. Restoring one replaces what is on this phone. Budgetwise has no server.') : T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.')}</p>
       ${paydayCard()}
       <p class="hint">${T("Each month runs from one payday to the next, so changing it changes every month's weeks.")}</p>`;
   }
@@ -1799,6 +1806,13 @@
   window.addEventListener('pagehide', () => S.saveNow());
   document.addEventListener('visibilitychange', () => { if (document.hidden) S.saveNow(); else render(); });
 
+  /** The top of the screen is the picture's until the page is scrolled; then what passes under the clock is dimmed. */
+  const dimTop = () => document.documentElement.classList.toggle('scrolled', window.scrollY > 4);
+  window.addEventListener('scroll', dimTop, { passive: true });
+  /** How tall the phone's status bar is, in the page's pixels, from the Android app: the page is drawn under it. */
+  const insetTop = (px) => { if (px > 0) document.documentElement.style.setProperty('--inset-top', Math.max(8, px) + 'px'); };
+  try { if (A() && A().insetTop) insetTop(A().insetTop()); } catch (e) { /* an older app */ }
+
   // ---------------------------------------------------------------- start
   document.documentElement.lang = I.lang;
   document.title = 'Budgetwise';
@@ -1820,7 +1834,7 @@
     return false;
   }
   window.MonthApp = {
-    render, ui, back,
+    render, ui, back, insetTop,
     /** The Android app's backup changed state (connected, backed up, failed). */
     backupChanged() { followQuick(); render(); },
     /** A backup fetched from Google Drive, to ask about before it replaces what is here. */

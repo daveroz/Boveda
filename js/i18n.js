@@ -180,6 +180,7 @@
     'None yet': 'Ninguna aún', '{size} in your Google Drive': '{size} en tu Google Drive',
     'Nothing backed up yet': 'Aún no se ha copiado nada', 'Back up': 'Copia automática', 'Network': 'Red',
     'Restore from Google Drive': 'Restaurar de Google Drive', 'Signed in as {a}': 'Con la cuenta {a}',
+    'Signed in': 'Con sesión iniciada', 'Last backup': 'Última copia',
     'Signed in to Google Drive': 'Conectado a Google Drive',
     'Off: it backs up only when you tap Back up now.': 'Nunca: solo copia cuando tocas Copiar ahora.',
     "Wi-Fi only waits for Wi-Fi, so it won't use mobile data.": 'Solo Wi-Fi espera al Wi-Fi, así no usa datos móviles.',
