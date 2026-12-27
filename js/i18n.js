@@ -173,7 +173,7 @@
     'Wi-Fi only never uses mobile data. Off backs up only when you tap the round button at the top of a page.': 'Solo Wi-Fi nunca usa datos móviles. Nunca: solo copia cuando tocas el botón redondo arriba de una página.',
     'Backups': 'Copias', 'Save a backup file': 'Guardar un archivo de copia',
     'Not connected': 'Sin conectar', 'Connect it once, then backups run on their own.': 'Conéctala una vez y las copias se hacen solas.',
-    'None yet': 'Ninguna aún', '{size} in your Google Drive': '{size} en tu Google Drive',
+    'None yet': 'Ninguna aún', '{size} in Google Drive': '{size} en Google Drive',
     'Nothing backed up yet': 'Aún no se ha copiado nada', 'Back up': 'Copia automática', 'Network': 'Red',
     'Restore from Google Drive': 'Restaurar de Google Drive', 'Signed in as {a}': 'Con la cuenta {a}',
     'Signed in': 'Con sesión iniciada', 'Last backup': 'Última copia',

@@ -62,6 +62,7 @@
   --pad: 16px; --pad-s: 12px; --near: 4px; /* text in from a card's sides, in a small box's; a name and its detail apart */
   --page: clamp(16px, 5.6vw, 24px);
   --gap: 12px;
+  --under: 8px;    /* from the status bar to the first thing on a page */
   --block: 16px;   /* between any two blocks down a page: a switch, a card, the chart */
   --tabbar: 72px;
   --col: 440px;
@@ -85,22 +86,32 @@ h1, h2, p { margin: 0; }
 
 /* ------------------------------------------------------------------ the frame: one column, two on a wide screen */
 .shell { position: relative; max-width: var(--col); margin: 0 auto; }
-.page { position: relative; padding: calc(var(--inset-top) + 20px) var(--page) calc(var(--tabbar) + var(--inset-bottom) + 96px); }
+.page { position: relative; padding: calc(var(--inset-top) + var(--under)) var(--page) calc(var(--tabbar) + var(--inset-bottom) + 96px); }
 .page-shade { position: fixed; left: 0; right: 0; top: 0; height: calc(var(--inset-top) + 14px); z-index: 5; pointer-events: none;
   background: linear-gradient(180deg, rgb(15 12 11 / 0.94), rgb(15 12 11 / 0.6) 60%, transparent); opacity: 0; transition: opacity 0.2s; }
 .scrolled .page-shade { opacity: 1; } /* only once words pass under the clock: at rest the picture runs to the top edge */
 .page-fade { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--tabbar) + var(--inset-bottom) + 40px); z-index: 5; pointer-events: none;
   background: linear-gradient(180deg, transparent, var(--bg) 40px); }
-/* the stage: a page's head and what follows it, down to its switch, on the picture (assets/ground.webp), which runs corner
+/* the stage: a page's top, down to its switch and the round buttons on its line, on the picture (assets/ground.webp), which runs corner
    to corner from the top of the screen. It ends halfway down the stage's last piece (44 tall), the page's solid ground
    rising over it with the one curve. It scrolls away with the page */
 .stage { position: relative; isolation: isolate; }
 .stage::before, .stage::after { content: ''; position: absolute; z-index: -1; left: 50%; width: 100vw; transform: translateX(-50%); bottom: calc(22px - var(--r)); }
-.stage::before { top: calc(-20px - var(--inset-top));
+.stage::before { top: calc(0px - var(--under) - var(--inset-top));
   background: linear-gradient(90deg, rgb(0 0 0 / 0.42), transparent 75%), url('../assets/ground.webp') top / 100% auto no-repeat var(--bg); }
 .stage::after { bottom: calc(20px - var(--r)); height: calc(var(--r) + 2px); /* 2 past the picture's foot, so no hairline of it shows */ border-radius: var(--r) var(--r) 0 0; background: var(--bg); }
-.stage .head { --label: #D3C9BA; --soft: var(--ink); }
-.stage .btn.round:not(:active) { background: rgb(15 12 11 / 0.66); }
+.lead-line { display: flex; gap: 8px; margin-bottom: var(--block); }
+.stage .lead-line > nav { flex: 1; min-width: 0; margin: 0; }
+.lead-line nav .icon { width: 12px; height: 12px; margin-left: 7px; }
+.stage > button.free { margin: 0 0 var(--block); }
+/* when the last backup went (Settings): a card on the picture, as free to use is */
+.last { margin-bottom: var(--block); padding: var(--pad); }
+.last .lbl, .last-say { display: block; }
+.last-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 10px; }
+.last-when { font: 500 22px/1.1 var(--font); color: var(--ink); }
+.last-more, .last-say { font: 400 14px/1.4 var(--font); color: var(--soft); }
+.last-say { margin-top: 6px; overflow-wrap: anywhere; }
+.last-say .icon { width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; color: var(--warn); }
 .stage > .btn.seam { display: flex; width: 100%; margin-bottom: var(--block); }
 .stage > .btn.seam:disabled { opacity: 1; background: var(--rust-800); color: var(--soft); } /* solid: the edge runs behind it */
 /* the light that opens along the top when the page changes (js/motion.js) */
@@ -120,16 +131,6 @@ h1, h2, p { margin: 0; }
 .hint { font: 400 14px/1.5 var(--font); color: var(--label); padding: 12px 0 0; }
 .fig { font-family: var(--fig); font-weight: 500; letter-spacing: -0.01em; line-height: 1; color: var(--ink); }
 
-/* ------------------------------------------------------------------ the head: what page, what year, and its + */
-.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
-.head-words { all: unset; display: block; flex: 1; min-width: 0; cursor: pointer; }
-.head-words:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 4px; }
-.head-text { flex: 1; min-width: 0; }
-.head .kicker, .head .sub { display: block; }
-/* boxes that cut off long words also leave room for what hangs below the line (Jost's J dips under it, as Futura's
-   does), padding it in and taking it back out with the margin so nothing moves */
-.head .title { margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 0.3em; margin-bottom: -0.3em; }
-.head .kicker .icon { width: 12px; height: 12px; vertical-align: -1px; margin-left: 5px; color: var(--label); }
 
 /* ------------------------------------------------------------------ buttons */
 /* a section's total wears the colour of its money (js/app.js tone), as its part of the chart does: navy to spend,
@@ -160,7 +161,6 @@ h1, h2, p { margin: 0; }
           mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); }
 .btn.round .icon { width: 16px; height: 16px; }
 /* the head's two buttons side by side: Back up now, then New */
-.head-acts { display: flex; gap: var(--gap); flex: none; }
 /* Back up now, landed: a tick in the accent for a moment */
 .btn.round.done { color: var(--accent); }
 .btn:disabled { opacity: 0.35; cursor: default; }
@@ -209,6 +209,7 @@ h1, h2, p { margin: 0; }
 
 /* ------------------------------------------------------------------ a section of the plan */
 .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 15px; padding: 32px 0 12px; }
+.stage + .below > .sec-head:first-child { padding-top: calc(32px - var(--block)); } /* the switch over it has its own space: 32 in all */
 
 /* lists: rows with a hairline between them */
 .card { position: relative; background: var(--card); }
@@ -574,8 +575,6 @@ button.sal-head:focus-visible { outline: 1.5px solid var(--accent); outline-offs
 .card-note .actions { margin: var(--pad) 0 12px; }
 .row .value.soft { color: var(--soft); }
 .row:disabled { opacity: 0.35; cursor: default; }
-.title.said { text-transform: none; }
-.head .sub .icon { width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; }
 .row .sign { width: 20px; height: 20px; margin-right: 4px; color: var(--accent); }
 .row .quiet { flex: none; min-height: 44px; margin: -6px -16px -6px 0; padding: 0 16px; border: 0; background: none; color: var(--accent); font: 400 16px/1.2 var(--font); }
 .row .quiet:active { color: var(--ink); }

@@ -159,6 +159,8 @@
     const chips = items.map((x, i) => `<button class="chip${x.on ? ' on' : ''}" ${x.attrs} data-key="${esc(key)}-${esc(x.id)}" aria-pressed="${!!x.on}"><span class="chip-name">${x.label}</span>${x.now ? '<span class="now" aria-hidden="true"></span>' : ''}</button>`).join('');
     return `<nav class="strip ${cls || ''}" data-strip="${esc(key)}" data-key="strip-${esc(key)}" aria-label="${esc(label)}">${chips}</nav>`;
   }
+  /** A page's own switch and, on its line, the page's round buttons. */
+  const lead = (nav, btns) => `<div class="lead-line">${nav}${btns}</div>`;
   function centreChips(smooth) {
     for (const s of $$('.strip')) {
       const on = $('.chip.on', s);
@@ -316,21 +318,16 @@
   }
 
   function renderPlanner() {
-    const p = plan(), c = M.computePlan(p, settings()), m = shownMonth(p), mo = c.months[m];
+    const p = plan(), c = M.computePlan(p, settings()), m = shownMonth(p);
     const grp = M.GROUPS.includes(ui.planGroup) ? ui.planGroup : 'expense';
-    const years = strip('years', S.plans.map((x) => ({ id: x.id, label: String(x.year), on: x.id === p.id, attrs: `data-act="open-plan" data-id="${esc(x.id)}"` })), '', T('Planners'));
+    const years = strip('years', S.plans.map((x) => ({ id: x.id, label: String(x.year), on: x.id === p.id,
+      // the year that is open, tapped again, opens what manages it
+      ...(x.id === p.id ? { label: `${x.year}${icon('pencil')}`, attrs: `data-act="open" data-dlg="year" aria-label="${x.year}, ${T('Manage this planner')}"` }
+        : { attrs: `data-act="open-plan" data-id="${esc(x.id)}"` }) })), '', T('Planners'));
     return `
       <div class="stage">
       ${restoreNotice()}
-      <div class="head">
-        <button class="head-words" data-act="open" data-dlg="year" aria-label="${T('Manage this planner')}">
-          <span class="kicker">${T('Planner')} · <span class="nw">${T('payday the {d}', { d: settings().payday })}${icon('pencil')}</span></span>
-          <h1 class="title">${p.year}</h1>
-          <span class="sub">${esc(range(mo.period))} · ${I.n(mo.weeks, 'week')}</span>
-        </button>
-        <div class="head-acts">${backupBtn()}${roundBtn('data-act="open" data-dlg="new-year"', 'plus', T('New planner'))}</div>
-      </div>
-      ${years}
+      ${lead(years, backupBtn() + roundBtn('data-act="open" data-dlg="new-year"', 'plus', T('New planner')))}
       </div>
       ${yearChart(c, m)}
       ${strip('groups', M.GROUPS.map((g) => ({ id: g, label: T(groupName[g]), on: g === grp, attrs: `data-act="plan-group" data-group="${g}"` })), 'bal-strip', T('Planner sections'))}
@@ -348,10 +345,8 @@
   }
   function renderSpending() {
     if (ui.periodKey && !periodChoices().includes(ui.periodKey)) ui.periodKey = null; // a period that has since moved out of the three
-    const key = ui.periodKey || nowKey(), sp = M.computeSpending(S.data, key), isNow = key === nowKey(), ahead = key > nowKey();
+    const key = ui.periodKey || nowKey(), sp = M.computeSpending(S.data, key);
     const per = sp.period;
-    // free to use: on the pay period running now, and on the next one while the switch counts it (its pay came early)
-    const bal = isNow || ahead ? M.computeBalance(S.data, today()) : null, free = bal && (isNow || bal.nextKey === key && bal.next);
     const periods = strip('periods', periodChoices().map((k) => { const q = M.keyPeriod(k); return { id: k, label: `${esc(monthName(q.month))} ${String(q.year).slice(2)}`, on: k === key, now: k === nowKey(), attrs: `data-act="period" data-key-period="${k}"` }; }), 'months', T('Pay periods'));
     // each budget as a tile, two to a row: what is left of it (or how far over), a bar of what is spent, its amount
     const tiles = sp.envelopes.map((e) => {
@@ -370,22 +365,16 @@
     const noPlan = !sp.plan ? `<p class="hint">${T('There is no {y} planner yet, so budgets start at nothing. Add one on the Planner page.', { y: per.year })}</p>` : '';
     return `
       <div class="stage">
-      <div class="head">
-        <div class="head-text">
-          <span class="kicker">${isNow ? T('Spending · this pay period') : ahead ? T('Spending · next pay period') : T('Spending · a past pay period')}</span>
-          <h1 class="title">${esc(monthName(per.month, 'long'))}</h1>
-          <span class="sub">${esc(range(per))}</span>
-        </div>
-        ${backupBtn()}
+      ${freeCard(M.computeBalance(S.data, today()))}
+      ${lead(periods, backupBtn())}
       </div>
-      ${periods}
-      </div>
-      ${free ? freeCard(bal) : ''}
+      <div class="below">
       <div class="sec-head"><h2 class="section">${T('Budgets')}</h2><span class="sec-sum">${num(sp.left)}<small>${T('left of {budget}', { budget: money(sp.budget) })}</small></span></div>
       <div class="tiles">${tiles}${add}</div>
       ${noPlan}
       <p class="hint">${T("A budget is the planner's amount for this month, unless you set your own for this period. Expenses you don't track are bills.")}</p>
-      ${bills}`;
+      ${bills}
+      </div>`;
   }
 
   /** A chart's scale: up to three steps of 1, 2, 2.5 or 5 times a power of ten, the top a whole step at or over `max`. */
@@ -465,10 +454,8 @@
     const panel = tab === 'accounts' ? accountsPanel(b) : tab === 'savings' ? savingsPanel(b, december) : tab === 'funds' ? fundsPanel(b) : salaryPanel(b);
     return `
       <div class="stage">
-      <div class="head"><div class="head-text"><span class="kicker">${T('Balance · today')}</span><h1 class="title">${T('Balance')}</h1>
-        <span class="sub">${esc(longDate(today()))}</span></div>${backupBtn()}</div>
       ${freeCard(b)}
-      ${sections}
+      ${lead(sections, backupBtn())}
       </div>
       <div class="card bal-panel tone-${tabFamily[tab]}" role="region" aria-label="${esc(T(name))}" data-key="bal-panel-${tab}">${panel}</div>`;
   }
@@ -682,7 +669,7 @@
     try { return A() && A().backupState ? JSON.parse(A().backupState()) : null; } catch (e) { return null; }
   }
   /**
-   * Back up now, at the head of every page but Settings (which has it as its main button), where the plan's + is. In the Android app it sends a backup to Google
+   * Back up now, beside the switch of every page but Settings (which has it as its main button), where the plan's + is. In the Android app it sends a backup to Google
    * Drive at once, once Drive is connected (until then it opens the backup settings, on Settings); in a browser it
    * saves a backup file. While it runs the button rests; when it lands, a tick for a moment; if it fails, it says why.
    */
@@ -728,25 +715,28 @@
   /** The first line in a card on Settings: what to know about it, and the card's one button, if any. */
   const cardNote = (say, warn, btn) => `<div class="card-note">${say ? `<p${warn ? ' class="warn"' : ''}>${say}</p>` : ''}${btn ? `<div class="actions">${btn}</div>` : ''}</div>`;
   /**
-   * Backups, at the head of Settings: on the picture, when the last one went, its size or what went wrong, and the
-   * page's one button (Back up now; Connect until Drive is connected; in a browser, where Drive can't run, saving a
+   * Backups, at the top of Settings: on the picture, a card that says when the last one went, and its size or what
+   * went wrong, where Balance has what is free to use; then the page's one button (Back up now; Connect until Drive is connected; in a browser, where Drive can't run, saving a
    * backup file). In the card, automatic backups (how often and on which network, in one dialog), restoring one,
    * saving a backup file, and who is signed in.
    */
   function backupStage() {
     const st = backupState(), q = ui.quick;
-    const stage = (kicker, title, sub, btn) => `<div class="stage"><div class="head"><div class="head-text"><span class="kicker">${kicker}</span><h1 class="title said">${title}</h1><span class="sub">${sub}</span></div></div>${btn}</div>`;
+    // `more` sits beside when it went (a size); `line`, for what takes more words, under it
+    const stage = (label, when, more, btn, line) => `<div class="stage"><div class="card last"><span class="lbl">${label}</span>
+        <span class="last-top"><span class="last-when">${when}</span>${more ? `<span class="last-more">${more}</span>` : ''}</span>${line ? `<span class="last-say">${line}</span>` : ''}</div>${btn}</div>`;
     const btn = (act, label, off) => `<button class="btn lit seam" data-act="${act}" data-key="bk-main"${off ? ' disabled aria-busy="true"' : ''}>${label}</button>`;
     const wrong = (say) => `${icon('alert')}${say}`;
-    if (!st) return stage(T('Settings'), T('Backups'), T('Backup file'), btn('export', T('Save a backup file')));
+    if (!st) return stage(T('Backups'), T('Backup file'), '', btn('export', T('Save a backup file')));
     if (!st.connected) {
-      return stage(T('Google Drive backup'), T('Not connected'), st.busy ? T('Working…') : st.lastError ? wrong(T("Couldn't connect: {e}", { e: esc(st.lastError) })) : T('Connect it once, then backups run on their own.'),
-        btn('backup-connect', T('Connect Google Drive'), st.busy));
+      return stage(T('Google Drive backup'), T('Not connected'), st.busy ? T('Working…') : '', btn('backup-connect', T('Connect Google Drive'), st.busy),
+        st.busy ? '' : st.lastError ? wrong(T("Couldn't connect: {e}", { e: esc(st.lastError) })) : T('Connect it once, then backups run on their own.'));
     }
     const busy = !!(st.busy || q && !q.done);
     return stage(T('Last backup'), st.last ? esc(upFirst(ago(st.last))) : T('None yet'),
-      busy ? T('Working…') : st.lastError ? wrong(T('Last try failed: {e}', { e: esc(st.lastError) })) : st.last ? T('{size} in your Google Drive', { size: kb(st.lastSize || 0) }) : T('Nothing backed up yet'),
-      btn('quick-backup', q && q.done ? icon('check') + T('Backed up') : busy ? T('Backing up…') : T('Back up now'), busy));
+      busy ? T('Working…') : st.last && !st.lastError ? T('{size} in Google Drive', { size: kb(st.lastSize || 0) }) : '',
+      btn('quick-backup', q && q.done ? icon('check') + T('Backed up') : busy ? T('Backing up…') : T('Back up now'), busy),
+      !busy && st.lastError ? wrong(T('Last try failed: {e}', { e: esc(st.lastError) })) : '');
   }
   function backupCard() {
     const st = backupState(), row = tapRow;
@@ -1179,8 +1169,9 @@
   const EARLY = 40;
   /** Pieces starting one after another, `step` apart, that all land together at Motion.SETTLED (1.2 s after the tap). */
   const together = (delay, step) => (i) => MO.SETTLED - delay - i * step;
-  function arrive(tab) {
-    const page = $('#page-' + tab);
+  /** `part`: only that part of the page (what a new pay period changes; what is free to use stays as it is). */
+  function arrive(tab, part) {
+    const page = $('#page-' + tab + (part ? ' ' + part : ''));
     countIn(page, 300, MO.SETTLED);
     assemble(page);
     if (tab === 'planner') growColumns(page);
@@ -1288,16 +1279,14 @@
   const floorY = () => { const bar = $('#tabbar'), r = bar && bar.getBoundingClientRect(); return r && r.height > 0 ? r.top : window.innerHeight; };
   function inView(el) { const r = el.getBoundingClientRect(); return r.height > 0 && r.top < floorY() && r.bottom > 0; }
   /*
-   * A page putting itself together beside the lights (js/motion.js, "a screen assembling itself"): its title wipes in,
-   * its small type lights up (the strips have no motion of their own: they rise with the page as the cards do), the
+   * A page putting itself together beside the lights (js/motion.js, "a screen assembling itself"): its
+   * small type lights up (the strips have no motion of their own: they rise with the page as the cards do), the
    * chart's key and months arrive one after another (the months with their columns), the figures in view come into focus as they count, the rows
    * and tiles in view arrive one after another. Done by SETTLED.
    */
   function assemble(page) {
     if (!page) return;
-    MO.wipe($('.head .title', page), 60, 640);
-    MO.light($$('.head .kicker, .head .sub', page).filter(inView), 140, 90);
-    MO.light($$('.ychart .lbl, .free .lbl, .bal-sum .lbl, .sec-head .section', page).filter(inView), 200, 50);
+    MO.light($$('.ychart .lbl, .free .lbl, .last .lbl, .bal-sum .lbl, .sec-head .section', page).filter(inView), 200, 50);
     MO.cascade($$('.ykey span', page).filter(inView), 240, 50, 360);
     MO.cascade($$('.ymonths > span', page).filter(inView), 300, 30, 380);
     MO.focus($$('.free-fig, .bal-fig, .mfigs .fig, .tile-fig, .sec-sum', page).filter(inView), 300, 560);
@@ -1451,7 +1440,7 @@
         });
         return;
       }
-      case 'period': ui.periodKey = el.dataset.keyPeriod === nowKey() ? null : el.dataset.keyPeriod; render(); centreChips(true); MO.at(tap, () => arrive('spending')); return;
+      case 'period': ui.periodKey = el.dataset.keyPeriod === nowKey() ? null : el.dataset.keyPeriod; render(); centreChips(true); MO.at(tap, () => arrive('spending', '.below')); return;
       case 'step': stepKey(el.dataset.key, +el.dataset.d, +el.dataset.min, +el.dataset.max); return;
 
       // ---- planners
