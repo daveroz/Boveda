@@ -234,16 +234,14 @@
           <span class="lbl">${T('Debt capacity')}${icon('info')}</span>
           <span class="seccap-fig${mo.capacity < 0 ? ' short' : ''}">${num(mo.capacity)}<small>${T('{p} of the salary', { p: pct(mo.capacityPct) })}</small></span></button>`;
     const add = `<button class="row add" data-act="add-line" data-group="${g}" data-key="add-${g}">${icon('plus', { cls: 'plus' })}<span class="words"><span class="name">${T(groupAdd[g])}</span></span></button>`;
-    const n = gr.lines.filter(isTracked).length;
-    const note = [I.n(gr.lines.length, 'line'), n ? T('{n} tracked on Spending', { n }) : ''].filter(Boolean).join(' · ');
     const share = g !== 'income' && mo.income > 0 ? ` · ${T('{p} of the income', { p: pct(total / mo.income) })}` : '';
     return `<div class="card bal-panel plan-panel tone-${groupFamily[g]}" role="region" aria-label="${esc(T(groupName[g]))}" data-key="plan-panel-${g}">
         <div class="bal-sum">
           <span class="lbl">${T(groupName[g])}${share}</span>
           <span class="bal-fig fig">${num(total)}</span>
-          <span class="bal-note">${note}</span>
+          ${split(live.map((l, k) => ({ v: c.values[l.id][m], c: hues[k] })), 'in')}
           ${cap}
-        </div>${bar(split(live.map((l, k) => ({ v: c.values[l.id][m], c: hues[k] })), 'big'))}${rows}${add}</div>`;
+        </div>${rows}${add}</div>`;
   }
 
   // The year as budget capacity, after a car's velocity bar: each column is its month's whole income, up to the line,

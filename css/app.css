@@ -402,7 +402,7 @@ button.seccap:focus-visible, button.yweeks:focus-visible { outline: 1.5px solid 
    year (--foot) to the highest it reaches (--head), in % of the plot, and a part shows its own stretch of it (--at, how
    high the part starts), so the same height is the same light in every month. The chosen month has no light of its own,
    only its name and its share. The track up to 100% is a step up from the card, the zone above it rust */
-.ychart { --plot: 170px; --zone: var(--rust-400); --free: #231E1C; }
+.ychart { --plot: 136px; --zone: var(--rust-400); --free: #231E1C; }
 .y-expense { --lit: #5D6E84, var(--navy-600) 15%, var(--navy-800) 78%, #1A212C; --key: var(--navy-500); --foot: var(--expense-foot); --head: var(--expense-head); }
 .y-saving { --lit: #7A7360, var(--olive-600) 15%, var(--olive-800) 78%, #26261F; --key: var(--olive-500); --foot: var(--saving-foot); --head: var(--saving-head); }
 .y-debt { --lit: #8E6965, var(--chestnut-600) 15%, var(--chestnut-800) 78%, #2B201E; --key: var(--chestnut-500); --foot: var(--debt-foot); --head: var(--debt-head); }
@@ -524,6 +524,11 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .bal-fig { display: block; margin-top: 10px; font-size: 34px; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bal-note { display: block; margin-top: 8px; font: 400 14px/1.4 var(--font); color: var(--soft); }
 .bal-split.big { height: 24px; }
+/* inside the coloured total (Planner), slim, as the savings' own bar is on Balance */
+.bal-split.in { height: 10px; margin-top: 12px; }
+.bal-split.in.empty { opacity: .45; } /* nothing planned: a faint track, not a full bar */
+.plan-panel .bal-sum { padding: 14px 16px; }
+.plan-panel .bal-fig { margin-top: 8px; }
 .bal-bar { padding: 16px; }
 .sw { display: inline-block; flex: none; width: 8px; height: 8px; margin-right: 7px; vertical-align: 0; }
 .sw.ring { background: var(--track) !important; }
