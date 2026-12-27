@@ -47,7 +47,7 @@
     'How debt capacity is worked out': 'Cómo se calcula la capacidad de endeudamiento', 'Debt capacity': 'Capacidad de endeudamiento',
     '{p} of the salary': '{p} del salario', '{p} of the income': '{p} del ingreso',
     '{p} assigned · {v} left over': '{p} asignado · {v} de sobrante', '{p} assigned · {v} short': '{p} asignado · faltan {v}',
-    '{n} tracked on Spending': '{n} con seguimiento en Gastos', 'Planner sections': 'Secciones del planificador',
+    'Planner sections': 'Secciones del planificador',
     'Each month runs from its payday to the next one. Weekly lines count the Sundays in between.':
       'Cada mes va de su día de pago al siguiente. Las líneas semanales cuentan los domingos que hay entre ambos.',
 
