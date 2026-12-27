@@ -527,13 +527,13 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .bal-sum .lbl { display: block; }
 .bal-fig { display: block; margin-top: 8px; font-size: 34px; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bal-note { display: block; margin-top: 8px; font: 400 14px/1.4 var(--font); color: var(--soft); }
-/* inside a coloured total, slim */
-.bal-split.in { height: 10px; margin-top: 12px; }
+/* inside a coloured total: as tall as the bars of the rows under it (.pot-track) */
+.bal-split.in { height: 8px; margin-top: 12px; }
 .bal-split.in.empty { opacity: .45; } /* nothing planned: a faint track, not a full bar */
 .sw { display: inline-block; flex: none; width: 8px; height: 8px; margin-right: 7px; vertical-align: 0; }
 .sw.ring { background: var(--track) !important; }
 .row .name .sw { margin-right: 10px; vertical-align: 1px; }
-.bal-prog { height: 10px; margin-top: 12px; background: var(--track); }
+.bal-prog { height: 8px; margin-top: 12px; background: var(--track); }
 .bal-prog span, .pot-track span { background: var(--c-aside); }
 .row.pot { padding-top: 14px; padding-bottom: 14px; }
 .row.pot .pot-top { display: flex; align-items: baseline; gap: 12px; }
