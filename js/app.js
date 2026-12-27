@@ -380,7 +380,7 @@
       </div>
       ${periods}
       </div>
-      ${free ? freeCard(bal, true) : ''}
+      ${free ? freeCard(bal) : ''}
       <div class="sec-head"><h2 class="section">${T('Budgets')}</h2><span class="sec-sum">${num(sp.left)}<small>${T('left of {budget}', { budget: money(sp.budget) })}</small></span></div>
       <div class="tiles">${tiles}${add}</div>
       ${noPlan}
@@ -400,28 +400,20 @@
   /**
    * Free to use until payday: the main reading on Balance and on Spending. What you have to spend (the everyday
    * accounts, less what is saved in the pots), less what the pay period still needs (what is left in the budgets and
-   * the bills still to pay): one figure and a line on what it means. A tap shows the sum, and the switch that counts
-   * the next pay period too, when its pay comes early: then it is free until that period's payday, and says so. On
-   * Balance (`full`) it also says how many days are left, and shows how far through the pay period today is.
+   * the bills still to pay): one figure, how many days are left, and how far through the pay period today is, with no
+   * words between the figure and its bar. A tap shows the sum, month by month, and the switch that counts
+   * the next pay period too, when its pay comes early: then it is free until that period's payday.
    */
-  function freeCard(b, full) {
-    const sp = b.spending, free = b.free, short = free < 0, per = sp.period;
-    const say = `<span class="free-say">${short ? T('The budgets and bills still ahead need more than you have to spend.') : T('Yours to use once the budgets and bills still ahead are paid.')}</span>`;
-    const too = (b.prev ? `<span class="free-say">${T("{m}'s unpaid bills count too.", { m: esc(monthName(b.prev.period.month, 'long')) })}</span>` : '')
-      + (b.next ? `<span class="free-say">${T("{m}'s budgets and bills count too.", { m: esc(monthName(b.next.period.month, 'long')) })}</span>` : '');
-    let body = `<span class="free-fig${short ? ' short' : ''}">${num(free)}</span>${say}${too}`;
-    if (full) {
-      const start = M.dayNo(per.start), next = M.dayNo(b.until), now = M.dayNo(b.today);
-      const left = Math.max(1, next - now), len = Math.max(1, next - start), dayIn = Math.min(len, Math.max(1, now - start + 1));
-      body = `<span class="free-top"><span class="free-fig${short ? ' short' : ''}">${num(free)}</span>
-          <span class="free-pace">${left === 1 ? T('1 day left') : T('{n} days left', { n: left })}</span></span>
-        ${short ? say : ''}${too}
-        <span class="free-run" aria-hidden="true"><i style="width:${((dayIn / len) * 100).toFixed(2)}%"></i></span>
-        <span class="free-days"><span>${T('Paid {d}', { d: esc(dayMonth(per.start)) })}</span><span>${T('Day {n} of {t}', { n: dayIn, t: len })}</span><span>${T('Payday {d}', { d: esc(dayMonth(b.until)) })}</span></span>`;
-    }
-    return `<button class="free${full ? ' full' : ''}" data-act="open" data-dlg="free" data-key="free" aria-label="${T('How free to use is worked out')}">
+  function freeCard(b) {
+    const free = b.free, per = b.spending.period;
+    const start = M.dayNo(per.start), next = M.dayNo(b.until), now = M.dayNo(b.today);
+    const left = Math.max(1, next - now), len = Math.max(1, next - start), dayIn = Math.min(len, Math.max(1, now - start + 1));
+    return `<button class="free full" data-act="open" data-dlg="free" data-key="free" aria-label="${T('How free to use is worked out')}">
         <span class="lbl">${T('Free to use until {d}', { d: esc(longDate(b.until)) })}${icon('info')}</span>
-        ${body}
+        <span class="free-top"><span class="free-fig${free < 0 ? ' short' : ''}">${num(free)}</span>
+          <span class="free-pace">${left === 1 ? T('1 day left') : T('{n} days left', { n: left })}</span></span>
+        <span class="free-run" aria-hidden="true"><i style="width:${((dayIn / len) * 100).toFixed(2)}%"></i></span>
+        <span class="free-days"><span>${T('Paid {d}', { d: esc(dayMonth(per.start)) })}</span><span>${T('Day {n} of {t}', { n: dayIn, t: len })}</span><span>${T('Payday {d}', { d: esc(dayMonth(b.until)) })}</span></span>
       </button>`;
   }
   /** A pay period's bills: tick one once it is paid; one paid every few months shows what is set aside for it meanwhile. */
@@ -475,7 +467,7 @@
       <div class="stage">
       <div class="head"><div class="head-text"><span class="kicker">${T('Balance · today')}</span><h1 class="title">${T('Balance')}</h1>
         <span class="sub">${esc(longDate(today()))}</span></div>${backupBtn()}</div>
-      ${freeCard(b, true)}
+      ${freeCard(b)}
       ${sections}
       </div>
       <div class="card bal-panel tone-${tabFamily[tab]}" role="region" aria-label="${esc(T(name))}" data-key="bal-panel-${tab}">${panel}</div>`;

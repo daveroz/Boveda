@@ -97,8 +97,6 @@
       'El planeador guarda su valor cada mes. Entre pagos, ese valor queda apartado en la página de Balance; el mes en que se paga, los meses desde el último pago se juntan para marcarlos una sola vez.',
     'Put in, take away or add, in all 12': 'Poner, quitar o sumar, en los 12', 'Put it in every month': 'Ponerlo en cada mes',
     '{v} in each month: {y} in {year}.': '{v} en cada mes: {y} en {year}.',
-    "{m}'s budgets and bills count too.": 'Cuentan también los presupuestos y facturas de {m}.',
-    "{m}'s unpaid bills count too.": 'Cuentan también las facturas sin pagar de {m}.',
     'Still to pay from {m}': 'Por pagar de {m}',
     "{m}'s bills count until they're ticked off: pick {m} on Spending to tick them.":
       'Las facturas de {m} cuentan hasta que las marques: elige {m} en Gastos para marcarlas.',
@@ -109,8 +107,6 @@
       '¿Te pagaron antes? Cuenta también los presupuestos y facturas de {m}, para que el pago adelantado no se vea como libre. En su día de pago, el {d}, vuelve a un solo periodo.',
     'Free to use until {d}': 'Libre hasta el {d}', 'Free to use': 'Libre para usar', 'Until {d}': 'Hasta el {d}',
     'How free to use is worked out': 'Cómo se calcula lo libre para usar',
-    'The budgets and bills still ahead need more than you have to spend.': 'Los presupuestos y facturas que faltan necesitan más de lo que tienes para gastar.',
-    'Yours to use once the budgets and bills still ahead are paid.': 'Es tuyo para usar una vez cubiertos los presupuestos y facturas que faltan.',
     'You have to spend': 'Tienes para gastar', 'In your accounts': 'En tus cuentas', 'Saved in the pots': 'Ahorrado en los bolsillos',
     'Savings accounts and investments stay out of it: what is in them is not for spending.': 'Las cuentas de ahorro y las inversiones quedan por fuera: lo que hay en ellas no es para gastar.',
     'Budgets': 'Presupuestos',
