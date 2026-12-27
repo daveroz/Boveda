@@ -1,6 +1,6 @@
 /* Offline support: the app's own files, fresh from the network when there is one, from the cache when there isn't. */
-const CACHE = 'budgetwise-v89';
-const FILES = ['./', 'index.html', 'css/app.css', 'manifest.webmanifest', 'assets/icon-192.png',
+const CACHE = 'budgetwise-v90';
+const FILES = ['./', 'index.html', 'css/app.css', 'manifest.webmanifest', 'assets/icon-192.png', 'assets/ground.webp',
   'assets/glow/navy.png', 'assets/glow/olive.png', 'assets/glow/chestnut.png', 'assets/glow/stone.png', 'assets/glow/sand.png',
   'vendor/nova/icons/icons.js',
   'js/i18n.js', 'js/model.js', 'js/store.js', 'js/morph.js', 'js/motion.js', 'js/app.js',

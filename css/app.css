@@ -44,9 +44,9 @@
   --plum-100: #F3E8EC; --plum-200: #E2CED6; --plum-300: #CAAFBA; --plum-400: #B1919F; --plum-500: #947282; --plum-600: #755665; --plum-700: #533B47; --plum-800: #36262E; --plum-900: #20161B;
   --ecru: #E9E0D0;
   /* 60: the ground. No frames: what can be tapped sits a step up, a box to type in one more, what's chosen or held
-     lighter still */
-  --bg: #000000; --card: #12110F; --ground: #1B1A17; --raised: #22201D; --chosen: #36332D; --picked: #4A463E; --press: #1B1A17;
-  --div: #2A2824; --edge: #3A3731; --track: #3A3731; --ring: #5C574E;
+     lighter still. Deep taupe: the taupe scale let down almost to black, so the page is warm and the copper still leads */
+  --bg: #0F0C0B; --card: #1A1513; --ground: #241F1D; --raised: #2A2421; --chosen: #37302D; --picked: #49413E; --press: #241F1D;
+  --div: #2C2624; --edge: #37302D; --track: #393230; --ring: #635C5A;
   /* 30: ecru, and the quieter steps of it for the smaller words */
   --ink: var(--ecru); --soft: #BDB6A9; --label: #9C958A; --tick: #7F796F;
   --on-light: #000000;
@@ -87,9 +87,22 @@ h1, h2, p { margin: 0; }
 .shell { position: relative; max-width: var(--col); margin: 0 auto; }
 .page { position: relative; padding: calc(var(--inset-top) + 20px) var(--page) calc(var(--tabbar) + var(--inset-bottom) + 96px); }
 .page-shade { position: fixed; left: 0; right: 0; top: 0; height: calc(var(--inset-top) + 14px); z-index: 5; pointer-events: none;
-  background: linear-gradient(180deg, rgb(0 0 0 / 0.94), rgb(0 0 0 / 0.6) 60%, transparent); }
+  background: linear-gradient(180deg, rgb(15 12 11 / 0.94), rgb(15 12 11 / 0.6) 60%, transparent); opacity: 0; transition: opacity 0.2s; }
+.scrolled .page-shade { opacity: 1; } /* only once words pass under the clock: at rest the picture runs to the top edge */
 .page-fade { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--tabbar) + var(--inset-bottom) + 40px); z-index: 5; pointer-events: none;
   background: linear-gradient(180deg, transparent, var(--bg) 40px); }
+/* the stage: a page's head and what follows it, down to its switch, on the picture (assets/ground.webp), which runs corner
+   to corner from the top of the screen. It ends halfway down the stage's last piece (44 tall), the page's solid ground
+   rising over it with the one curve. It scrolls away with the page */
+.stage { position: relative; isolation: isolate; }
+.stage::before, .stage::after { content: ''; position: absolute; z-index: -1; left: 50%; width: 100vw; transform: translateX(-50%); bottom: calc(22px - var(--r)); }
+.stage::before { top: calc(-20px - var(--inset-top));
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.42), transparent 75%), url('../assets/ground.webp') top / 100% auto no-repeat var(--bg); }
+.stage::after { bottom: calc(20px - var(--r)); height: calc(var(--r) + 2px); /* 2 past the picture's foot, so no hairline of it shows */ border-radius: var(--r) var(--r) 0 0; background: var(--bg); }
+.stage .head { --label: #D3C9BA; --soft: var(--ink); }
+.stage .btn.round:not(:active) { background: rgb(15 12 11 / 0.66); }
+.stage > .btn.seam { display: flex; width: 100%; margin-bottom: var(--block); }
+.stage > .btn.seam:disabled { opacity: 1; background: var(--rust-800); color: var(--soft); } /* solid: the edge runs behind it */
 /* the light that opens along the top when the page changes (js/motion.js) */
 .nav-sweep { position: fixed; left: 0; right: 0; top: 0; height: 1px; z-index: 8; opacity: 0; pointer-events: none;
   background: linear-gradient(90deg, rgb(193 139 104 / 0), var(--accent) 35%, var(--accent) 65%, rgb(193 139 104 / 0)); }
@@ -196,7 +209,6 @@ h1, h2, p { margin: 0; }
 
 /* ------------------------------------------------------------------ a section of the plan */
 .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 15px; padding: 32px 0 12px; }
-.head + .sec-head { padding-top: 0; }
 
 /* lists: rows with a hairline between them */
 .card { position: relative; background: var(--card); }
@@ -287,6 +299,7 @@ button.row:active { background: var(--press); }
 @media print {
   .tabbar, #pill-slot, .page-fade, .page-shade, .row.add, .strip, .seg.lead { display: none !important; }
   .page { padding-bottom: 20px; }
+  .stage::before, .stage::after { display: none; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
@@ -389,7 +402,7 @@ button.seccap:focus-visible, button.yweeks:focus-visible { outline: 1.5px solid 
    year (--foot) to the highest it reaches (--head), in % of the plot, and a part shows its own stretch of it (--at, how
    high the part starts), so the same height is the same light in every month. The chosen month has no light of its own,
    only its name and its share. The track up to 100% is a step up from the card, the zone above it rust */
-.ychart { --plot: 170px; --zone: var(--rust-400); --free: #1F1D1A; }
+.ychart { --plot: 170px; --zone: var(--rust-400); --free: #231E1C; }
 .y-expense { --lit: #5D6E84, var(--navy-600) 15%, var(--navy-800) 78%, #1A212C; --key: var(--navy-500); --foot: var(--expense-foot); --head: var(--expense-head); }
 .y-saving { --lit: #7A7360, var(--olive-600) 15%, var(--olive-800) 78%, #26261F; --key: var(--olive-500); --foot: var(--saving-foot); --head: var(--saving-head); }
 .y-debt { --lit: #8E6965, var(--chestnut-600) 15%, var(--chestnut-800) 78%, #2B201E; --key: var(--chestnut-500); --foot: var(--debt-foot); --head: var(--debt-head); }
@@ -562,9 +575,12 @@ button.sal-head:focus-visible { outline: 1.5px solid var(--accent); outline-offs
 .card-note .actions { margin: var(--pad) 0 12px; }
 .row .value.soft { color: var(--soft); }
 .row:disabled { opacity: 0.35; cursor: default; }
-.drive-who { display: flex; align-items: center; gap: 12px; padding: 12px 0 0; }
-.drive-who span { flex: 1; min-width: 0; font: 400 14px/1.4 var(--font); color: var(--label); overflow-wrap: anywhere; }
-.drive-who .btn { flex: none; }
+.title.said { text-transform: none; }
+.head .sub .icon { width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; }
+.row .sign { width: 20px; height: 20px; margin-right: 4px; color: var(--accent); }
+.row .quiet { flex: none; min-height: 44px; margin: -6px -16px -6px 0; padding: 0 16px; border: 0; background: none; color: var(--accent); font: 400 16px/1.2 var(--font); }
+.row .quiet:active { color: var(--ink); }
+.row.who .detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* the payday dialog: every day of the month, one tap each, in a week's seven columns */
 .day-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 20px; }
 .day-grid button { height: 44px; border: 0; padding: 0; background: var(--ground); color: var(--ink); font: 400 16px/1 var(--fig); transition: color 480ms ease, background-color 360ms ease; }

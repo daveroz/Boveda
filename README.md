@@ -1,16 +1,21 @@
 # Budgetwise
 
 A year's money, month by month, on the phone: the Finance Book workbook as an app, in Nova's shapes and motion and
-its own colours (black, ecru, one burnt sienna accent and a muted colour for each kind of money; the car's lights in its motion, and beside them each screen putting itself together a piece at a
+its own colours (deep taupe, ecru, one burnt sienna accent and a muted colour for each kind of money; the car's lights in its motion, and beside them each screen putting itself together a piece at a
 time: titles wiping in, figures coming into focus as they count, rows arriving one after another, and
 figures that change rolling from the old amount to the new). English and Spanish, following the phone.
 
 **Colours, 60 / 30 / 10.** Muted and earthy, each taken from the owner's own palette. The ground is dark (60%): the page
-black, its cards and buttons a step or two up from it, in a warm black. Ecru is its opposite in lightness (30%, with the
+a deep taupe (`#0F0C0B`, the taupe scale let down almost to black), its cards (`#1A1513`) and buttons a step or two up from it. Ecru is its opposite in lightness (30%, with the
 open section's money colour), for words and figures only: no card, bar or button is filled with it. The tab bar is the
-charts' black, and a switch's chosen cell a warm grey (`#4A463E`). Burnt sienna is the accent (10% at most): the chosen piece of a page's switch, the one filled button;
-its lighter step, clay, draws lines and words on black (how far the pay period has run, whatever runs short). It is
+cards' ground, and a switch's chosen cell a warm grey (`#49413E`). Burnt sienna is the accent (10% at most): the chosen piece of a page's switch, the one filled button;
+its lighter step, clay, draws lines and words on the ground (how far the pay period has run, whatever runs short). It is
 never a kind of money.
+
+**The picture.** Every page opens on a picture (`assets/ground.webp`), corner to corner from the very top of the screen,
+under the status bar. It ends halfway down the page's switch (Settings: its Back up now button), where the solid page
+rises over it; nothing is see-through, and charts stay in their cards below. It scrolls away with the page and stands
+still while a page comes in (`.stage` in `css/app.css`).
 
 **Shapes.** Nova's rules as its repository now has them: one curve, 12 px, for every shape that stands on its own (a card,
 a tile, a switch, a box); half of it inside a card or a dialog, and never less than 4; a line's twelve months and the
@@ -25,7 +30,7 @@ shape for every kind of money, only its colours change. `tools/glow.py` draws it
 Each kind of money has one family, in the charts and on its section's total: sand for income, navy for expenses and the
 money to spend from, olive for savings, chestnut for debt, stone for funds. Each line, account or fund is a step of its
 family; with more of them than the family has colours, they take colours in between (`FAMILY` in `js/app.js`). Charts
-stay on the black. All twelve scales, 100 to 900, are at the top of `css/app.css`; a number is close to one lightness in
+stay on the cards' ground. All twelve scales, 100 to 900, are at the top of `css/app.css`; a number is close to one lightness in
 every one, so families can be swapped step for step.
 
 **Install:** [Budgetwise.apk](https://github.com/daveroz/Budgetwise/releases/download/latest/Budgetwise.apk), the
