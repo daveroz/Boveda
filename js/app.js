@@ -236,7 +236,7 @@
     const add = `<button class="row add" data-act="add-line" data-group="${g}" data-key="add-${g}">${icon('plus', { cls: 'plus' })}<span class="words"><span class="name">${T(groupAdd[g])}</span></span></button>`;
     const share = g !== 'income' && mo.income > 0 ? ` · ${T('{p} of the income', { p: pct(total / mo.income) })}` : '';
     return `<div class="card bal-panel plan-panel tone-${groupFamily[g]}" role="region" aria-label="${esc(T(groupName[g]))}" data-key="plan-panel-${g}">
-        <div class="bal-sum">
+        <div class="bal-sum">${VEIL}
           <span class="lbl">${T(groupName[g])}${share}</span>
           <span class="bal-fig fig">${num(total)}</span>
           ${split(live.map((l, k) => ({ v: c.values[l.id][m], c: hues[k] })), 'in')}
@@ -427,7 +427,9 @@
   const compact = (v) => new Intl.NumberFormat(I.lang === 'es' ? 'es-CO' : 'en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(v); // 20M, not 20m
   const percentOf = (v, total) => (total > 0 ? Math.max(0, Math.min(100, (v / total) * 100)) : 0);
   /** The picture behind a page's top; it goes up slower than the page does (css/app.css, .scene). */
-  const SCENE = '<div class="scene" aria-hidden="true"><i></i></div>';
+  const SCENE = '<div class="scene" aria-hidden="true"><i data-keep></i></div>';
+  /** The light on a section's total, in its money's colour (css/app.css, .veil). */
+  const VEIL = '<i class="veil" data-keep aria-hidden="true"></i>';
   const swatch = (c, ring) => `<i class="sw${ring ? ' ring' : ''}" style="background:${c}" aria-hidden="true"></i>`;
   /** A bar in parts, 2px apart, each as long as its share: [{ v, c }]; parts with nothing in them are left out. */
   function split(parts, cls) {
@@ -468,7 +470,7 @@
         <span class="words"><span class="name">${c ? swatch(c) : swatch('none', true)}${esc(a.name || T('Untitled'))}</span>${aside ? `<span class="detail">${aside}</span>` : ''}</span>
         <span class="value${a.amount ? '' : ' zero'}">${num(a.kind === 'credit' ? -a.amount : a.amount)}</span></button>`;
     }).join('');
-    return `<div class="bal-sum">
+    return `<div class="bal-sum">${VEIL}
         <span class="lbl">${T('What you have')}</span>
         <span class="bal-fig fig${b.have < 0 ? ' short' : ''}">${num(b.have)}</span>
         ${counted.length ? split(counted.map((a) => ({ v: a.amount, c: colour(a) })), 'in') : ''}
@@ -488,7 +490,7 @@
     const saving = b.accounts.filter((a) => a.kind === 'savings'), hues = shades(kindFamily.savings, saving.length); // the steps they have under Accounts
     const accts = saving.map((a, i) => `<button class="row" data-act="open" data-dlg="account" data-id="${esc(a.id)}" data-key="sav-${esc(a.id)}">
         <span class="words"><span class="name">${esc(a.name || T('Untitled'))}</span><span class="detail">${swatch(hues[i])}${T('Savings account')}</span></span><span class="value${a.amount ? '' : ' zero'}">${num(a.amount)}</span></button>`).join('');
-    return `<div class="bal-sum">
+    return `<div class="bal-sum">${VEIL}
         <span class="lbl">${T('Saved')}</span>
         <span class="bal-fig fig">${num(b.saved)}</span>
         ${december > 0 ? `<span class="track bal-prog" aria-hidden="true"><span style="width:${percentOf(b.saved, december).toFixed(2)}%"></span></span>
@@ -501,7 +503,7 @@
     const hues = shades('stone', b.funds.length); // each fund a step of stone, in the funds' order
     const rows = b.funds.map((f, i) => `<button class="row" data-act="open" data-dlg="fund" data-id="${esc(f.id)}" data-key="fund-${esc(f.id)}">
         <span class="words"><span class="name">${esc(f.name || T('Untitled'))}</span><span class="detail">${swatch(hues[i])}${T(fundKind[f.kind])}</span></span><span class="value${f.amount ? '' : ' zero'}">${num(f.amount)}</span></button>`).join('');
-    return `<div class="bal-sum">
+    return `<div class="bal-sum">${VEIL}
         <span class="lbl">${T('In funds')}</span>
         <span class="bal-fig fig">${num(b.fundsTotal)}</span>
         ${b.funds.length ? split(b.funds.map((f, i) => ({ v: f.amount, c: hues[i] })), 'in') : ''}
@@ -521,7 +523,7 @@
     const listed = (chart ? b.salaries.filter((r) => !fromIso(r.date)) : b.salaries.slice().reverse()).map((r) => salaryRow(r)).join('');
     const cur = b.currentSalary;
     const about = cur ? [esc(cur.company || T('Untitled')), cur.date ? T('since {when}', { when: esc(monthYear(cur.date)) }) : '', riseText(cur)].filter(Boolean).join(' · ') : '';
-    const head = chart ? '' : `<div class="bal-sum">
+    const head = chart ? '' : `<div class="bal-sum">${VEIL}
         <span class="lbl">${T('Salary now')}</span>
         ${cur ? `<span class="bal-fig fig">${num(cur.amount)}</span><span class="bal-note">${about}</span>` : `<span class="bal-note">${T('Add your salary to see it over the years.')}</span>`}
       </div>`;
@@ -624,7 +626,7 @@
         + (yrs >= 1 ? ` · ${T('{p} a year on average', { p: pct(Math.pow(k, 1 / yrs) - 1) })}` : '');
     }
     const key = `${shown ? `<span><i class="k-run"></i>${T('Salary')}</span>` : ''}${ahead.length > 1 ? `<span><i class="k-ahead"></i>${later.some((m, k) => dated[n - later.length + k].est) ? T('Estimate') : T('Still to come')}</span>` : ''}`;
-    return `<div class="sal-heads">${heads}</div>
+    return `<div class="sal-heads">${VEIL}${heads}</div>
       <div class="sal" data-key="sal-chart">
         <div class="sal-chart">
           <svg class="line-chart" viewBox="0 0 ${W} ${H + 18}" aria-hidden="true">${out.join('')}${sel}</svg>
@@ -1100,6 +1102,7 @@
     renderDialog();
     fitSwitches();
     rollChanged();
+    window.Light.place(); // the living pictures go to the page that shows (js/light.js)
   }
   function renderTabs() {
     const late = backupLate(backupState());

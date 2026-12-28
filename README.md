@@ -12,13 +12,14 @@ cards' ground, and a switch's chosen cell a lighter teal (`#2D3939`). Burnt sien
 its lighter step, clay, draws lines and words on the ground (how far the pay period has run, whatever runs short). It is
 never a kind of money.
 
-**The picture.** Every page opens on a picture (`assets/ground.webp`, drawn by `tools/ground.py`: lines running out from a pole over an edge of light), corner to corner from the very top of the screen,
+**The picture.** Every page opens on a picture (`assets/ground.webp`, drawn by `tools/light.py`: silk hung as a loose curtain, near black teal with copper where it catches the light, and a film's grain), corner to corner from the very top of the screen,
 under the status bar. No page has a title or keeps room for one: the first thing stands right under the clock, and the round buttons
 are on the switch's line. The picture ends halfway down that line (Planner: the switch of sections under the chart, whose card stands on the picture; Settings: its Back up now
 button), where the solid page
 rises over it; nothing is see-through, and charts stay in their cards below. As in Koma, the page goes up over it and
 the picture drifts after it a fifth as far (with reduced motion it goes with the page). It stands
-still while a page comes in (`.stage` in `css/app.css`).
+still while a page comes in (`.stage` in `css/app.css`). Where the phone can, it is alive: a wind sways the silk and its grain moves, never the same twice
+(`js/light.js`; the sections' totals have it too); it rests when out of sight or when the phone's animations are off.
 
 **Shapes.** Nova's rules as its repository now has them: one curve, 12 px, for every shape that stands on its own (a card,
 a tile, a switch, a box); half of it inside a card or a dialog, and never less than 4; a line's twelve months and the
@@ -27,8 +28,9 @@ guides (between rows, an axis). A switch's chosen piece slides to the word tappe
 box being typed in lightens. Type has seven sizes: 44, 34, 22, 16, 14, 12 and 11. Nova's four checkers
 (`tools/check-*.js` there) pass on every page and dialog.
 
-A section's total is lit by one sweep of light from the top right, fading to near black behind the words: the same
-shape for every kind of money, only its colours change. `tools/glow.py` draws it from the scales (`assets/glow/`).
+A section's total is lit by two soft swirls over the whole card, swaying where they are, quieter behind the words and the bar:
+the same shape for every kind of money, only its colours change. `tools/light.py` draws them still (`assets/veil-*.webp`)
+and, for `js/light.js`, their colours (`assets/ramp.png`).
 
 Each kind of money has one family, in the charts and on its section's total: sand for income, navy for expenses and the
 money to spend from, olive for savings, chestnut for debt, stone for funds. Each line, account or fund is a step of its
