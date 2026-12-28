@@ -1,18 +1,18 @@
 # Budgetwise
 
 A year's money, month by month, on the phone: the Finance Book workbook as an app, in Nova's shapes and motion and
-its own colours (deep taupe, ecru, one burnt sienna accent and a muted colour for each kind of money; the car's lights in its motion, and beside them each screen putting itself together a piece at a
+its own colours (deep teal, ecru, one burnt sienna accent and a muted colour for each kind of money; the car's lights in its motion, and beside them each screen putting itself together a piece at a
 time: titles wiping in, figures coming into focus as they count, rows arriving one after another, and
 figures that change rolling from the old amount to the new). English and Spanish, following the phone.
 
 **Colours, 60 / 30 / 10.** Muted and earthy, each taken from the owner's own palette. The ground is dark (60%): the page
-a deep taupe (`#0B0808`, the taupe scale let down almost to black), its cards (`#15100E`) and buttons a step or two up from it. Ecru is its opposite in lightness (30%, with the
+a deep teal (`#010505`, the spruce scale let down almost to black), its cards (`#040D0D`) and buttons a step or two up from it. Ecru is its opposite in lightness (30%, with the
 open section's money colour), for words and figures only: no card, bar or button is filled with it. The tab bar is the
-cards' ground, and a switch's chosen cell a warm grey (`#433B38`). Burnt sienna is the accent (10% at most): the chosen piece of a page's switch, the one filled button;
+cards' ground, and a switch's chosen cell a lighter teal (`#2D3939`). Burnt sienna is the accent (10% at most): the chosen piece of a page's switch, the one filled button;
 its lighter step, clay, draws lines and words on the ground (how far the pay period has run, whatever runs short). It is
 never a kind of money.
 
-**The picture.** Every page opens on a picture (`assets/ground.webp`), corner to corner from the very top of the screen,
+**The picture.** Every page opens on a picture (`assets/ground.webp`, drawn by `tools/ground.py`: lines running out from a pole over an edge of light), corner to corner from the very top of the screen,
 under the status bar. No page has a title or keeps room for one: the first thing stands right under the clock, and the round buttons
 are on the switch's line. The picture ends halfway down that line (Planner: the switch of sections under the chart, whose card stands on the picture; Settings: its Back up now
 button), where the solid page

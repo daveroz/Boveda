@@ -59,7 +59,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#0B0808"));
+        web.setBackgroundColor(Color.parseColor("#010505"));
         setContentView(underStatusBar(web));
 
         WebSettings s = web.getSettings();
