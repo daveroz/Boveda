@@ -12,13 +12,13 @@ cards' ground, and a switch's chosen cell a lighter teal (`#2D3939`). Burnt sien
 its lighter step, clay, draws lines and words on the ground (how far the pay period has run, whatever runs short). It is
 never a kind of money.
 
-**The picture.** Every page opens on a picture (`assets/ground.webp`, drawn by `tools/light.py`: silk hung as a loose curtain, near black teal with copper where it catches the light, and a film's grain), corner to corner from the very top of the screen,
+**The picture.** Every page opens on a picture (`assets/ground.webp`, drawn by `tools/light.py`: silk falling in long folds, near black teal with copper where it catches the light, and a film's grain), corner to corner from the very top of the screen,
 under the status bar. No page has a title or keeps room for one: the first thing stands right under the clock, and the round buttons
 are on the switch's line. The picture ends halfway down that line (Planner: the switch of sections under the chart, whose card stands on the picture; Settings: its Back up now
 button), where the solid page
 rises over it; nothing is see-through, and charts stay in their cards below. As in Koma, the page goes up over it and
 the picture drifts after it a fifth as far (with reduced motion it goes with the page). It stands
-still while a page comes in (`.stage` in `css/app.css`). Where the phone can, it is alive: a wind sways the silk and its grain moves, never the same twice
+still while a page comes in (`.stage` in `css/app.css`). Where the phone can, it is alive: the folds sway where they are and the grain moves, never the same twice
 (`js/light.js`; the sections' totals have it too); it rests when out of sight or when the phone's animations are off.
 
 **Shapes.** Nova's rules as its repository now has them: one curve, 12 px, for every shape that stands on its own (a card,
