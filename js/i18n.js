@@ -149,11 +149,11 @@
     'Monthly salary': 'Salario mensual',
     'Balance sections': 'Secciones del balance', 'What you have': 'Lo que tienes',
     'In funds': 'En fondos',
-    "{p} of December's": '{p} de lo previsto a diciembre', 'Salary now': 'Salario actual', 'since {when}': 'desde {when}',
+    "{p} of December's": '{p} de diciembre', 'Salary now': 'Salario actual', 'since {when}': 'desde {when}',
     'Add your salary to see it over the years.': 'Agrega tu salario para verlo a lo largo de los años.',
     'Salaries': 'Salarios', 'Still to come': 'Por venir',
     'Salary in {y}': 'Salario en {y}', 'Estimate for {y}': 'Estimado para {y}', 'Salary from {when}': 'Salario desde {when}', 'from {when}': 'desde {when}',
-    '1 day left': 'queda 1 día', '{n} days left': 'quedan {n} días', 'Paid {d}': 'Pago {d}', 'Day {n} of {t}': 'Día {n} de {t}', 'Payday {d}': 'Próximo pago {d}',
+    '1 day left': 'queda 1 día', '{n} days left': 'quedan {n} días', 'Paid {d}': 'Pagado {d}', 'Day {n} of {t}': 'Día {n}/{t}', 'Payday {d}': 'Pago {d}',
 
     // settings and backups
     'Google Drive': 'Google Drive',

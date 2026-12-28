@@ -113,10 +113,10 @@ h1, h2, p { margin: 0; }
 /* when the last backup went (Settings): a card on the picture, as free to use is */
 .last { margin-bottom: var(--block); padding: var(--pad); }
 .last .lbl, .last-say { display: block; }
-.last-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 10px; }
+.last-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 4px; }
 .last-when { font: 500 22px/1.1 var(--font); color: var(--ink); }
 .last-more, .last-say { font: 400 14px/1.4 var(--font); color: var(--soft); }
-.last-say { margin-top: 6px; overflow-wrap: anywhere; }
+.last-say { margin-top: 4px; overflow-wrap: anywhere; }
 .last-say .icon { width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; color: var(--warn); }
 .stage > .btn.seam { display: flex; width: 100%; margin-bottom: var(--block); }
 .stage > .btn.seam:disabled { opacity: 1; background: var(--rust-800); color: var(--soft); } /* solid: the edge runs behind it */
@@ -254,7 +254,7 @@ button.row:active { background: var(--press); }
 .well:focus::placeholder, .money input:focus::placeholder { color: var(--label); }
 .well::selection, .well input::selection { background: rgb(139 83 51 / 0.6); }
 .money { display: flex; align-items: center; gap: 10px; padding: 0 var(--pad); }
-.money .code { font: 700 14px/1 var(--font); color: var(--soft); }
+.money .code { font: 400 14px/1 var(--font); color: var(--soft); }
 .money input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--ink); text-align: right;
   font: 500 22px/1.3 var(--fig); padding: 10px 0; }
 
@@ -266,14 +266,14 @@ button.row:active { background: var(--press); }
 .layer .dialog { position: relative; width: min(92vw, 410px); padding: 20px var(--pad) var(--pad); background: var(--card); outline: none; }
 .dhead { margin: 0 0 16px; }
 .dhead .title { font-size: 22px; letter-spacing: 0.04em; margin: 0; }
-.dhead .sub { margin-top: 6px; font-size: 14px; }
+.dhead .sub { margin-top: 4px; font-size: 14px; }
 .field { margin-top: 16px; }
 .field > .lbl { display: block; padding: 0 0 8px; }
 .field .seg + .seg { margin-top: 8px; }
 .stepper { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 60px; padding: 8px var(--pad-s) 8px var(--pad); }
 .stepper .words { flex: 1; min-width: 0; }
 .stepper .name { font: 400 16px/1.25 var(--font); color: var(--ink); }
-.stepper .detail { font: 400 14px/1.4 var(--font); color: var(--soft); }
+.stepper .detail { margin-top: 4px; font: 400 14px/1.4 var(--font); color: var(--soft); }
 .stepper .count { min-width: 30px; text-align: center; font: 500 22px/1 var(--fig); color: var(--ink); }
 .result { display: flex; align-items: center; gap: var(--gap); margin-top: 16px; padding: 14px var(--pad); background: var(--ground); }
 .result .math { flex: 1; min-width: 0; font: 400 14px/1.45 var(--font); color: var(--soft); }
@@ -338,7 +338,7 @@ button.tile:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 
 .tile-fig { font: 500 22px/1 var(--fig); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tile-fig.over { color: var(--short); }
 .tile .track { margin-top: auto; height: 4px; background: var(--track); }
-.tile-foot { font: 400 12px/1.3 var(--font); color: var(--label); }
+.tile-foot { font: 400 14px/1.4 var(--font); color: var(--soft); }
 button.tile.add { justify-content: center; align-items: flex-start; background: var(--ground); font: 400 14px/1.3 var(--font); color: var(--soft); }
 button.tile.add:active { background: var(--chosen); }
 button.tile.add .plus { width: 16px; height: 16px; }
@@ -375,14 +375,14 @@ button.free:active { background: var(--press); }
 button.free:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 2px; }
 .free .lbl { display: block; }
 .free .lbl .icon { width: 11px; height: 11px; margin-left: 5px; vertical-align: -1px; }
-.free-fig { display: block; margin-top: 12px; font: 500 34px/1 var(--fig); letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
+.free-fig { display: block; margin-top: 4px; font: 500 34px/1 var(--fig); letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
 .free-fig.short { color: var(--short); }
 /* the sum behind free to use, in its dialog */
 .ledger { margin-top: 4px; }
 .ledger-row { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; }
 .ledger-row .words { flex: 1; min-width: 0; }
 .ledger-row .name { display: block; font: 400 16px/1.3 var(--font); color: var(--soft); }
-.ledger-row .detail { display: block; margin-top: 3px; font: 400 12px/1.35 var(--font); color: var(--label); }
+.ledger-row .detail { display: block; margin-top: 4px; font: 400 14px/1.4 var(--font); color: var(--soft); }
 .ledger-row .fig { font-size: 16px; white-space: nowrap; }
 .ledger-row.total { border-top: 1px solid var(--edge); }
 .ledger-row.total .name { color: var(--ink); font-weight: 500; }
@@ -459,7 +459,7 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 /* where the words after the figure don't fit beside the title (Spanish on a narrow phone) they drop under it */
 .sec-head .sec-sum small { font: 500 12px/1 var(--font); letter-spacing: 0; color: var(--label); }
 .sec-head .section i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; vertical-align: 0; }
-.row .value small { display: block; margin-top: 4px; font: 400 12px/1 var(--font); color: var(--label); text-align: right; }
+.row .value small { display: block; margin-top: 4px; font: 400 14px/1.4 var(--font); color: var(--soft); text-align: right; }
 .row .name .tag { margin-left: 8px; vertical-align: 1px; }
 .tag { display: inline-block; font: 500 11px/1 var(--font); letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 6px 2px; background: var(--chosen); color: var(--soft); }
 
@@ -487,7 +487,7 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .mcell .mname { font: 500 12px/1.2 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); white-space: nowrap; overflow: hidden; }
 .mcell .mname span { letter-spacing: 0; text-transform: none; color: var(--tick); }
 .mcell input { flex: none; font-size: 16px; line-height: 1.2; padding: 0; }
-.calc { display: block; padding: 8px 0 0; font: 400 12px/1.3 var(--font); color: var(--soft); overflow-wrap: anywhere; }
+.calc { display: block; padding: 8px 0 0; font: 400 14px/1.4 var(--font); color: var(--soft); overflow-wrap: anywhere; }
 .calc.bad { color: var(--short); }
 .money input.bad { color: var(--short); }
 .field-row { display: flex; gap: 8px; align-items: flex-end; }
@@ -505,13 +505,12 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 :root { --c-aside: var(--olive-400); }
 
 /* the free card on Balance: the days left and what that is a day beside the figure, and the pay period so far */
-.free-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-top: 12px; }
+.free-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-top: 4px; }
 .free-top .free-fig { flex: none; margin-top: 0; }
 .free-pace { flex: 0 1 auto; min-width: 0; font: 400 14px/1.4 var(--font); color: var(--soft); text-align: right; }
 .free-run { display: flex; height: 4px; margin-top: 16px; background: var(--edge); }
 .free-run i { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; }
-.free-days { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font: 400 12px/1.2 var(--font); color: var(--label); }
-.free-days span:nth-child(2) { color: var(--soft); }
+.free-days { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font: 400 14px/1.4 var(--font); color: var(--soft); }
 
 /* the four sections in a switch, as the pay periods are on Spending */
 .bal-strip { margin-top: var(--block); }
@@ -525,9 +524,9 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .bal-panel > .row::before { content: ''; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: var(--div); }
 .bal-sum { display: block; padding: 14px 16px; }
 .bal-sum .lbl { display: block; }
-.bal-fig { display: block; margin-top: 8px; font-size: 34px; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bal-fig { display: block; margin-top: 4px; font-size: 34px; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bal-note { display: block; margin-top: 8px; font: 400 14px/1.4 var(--font); color: var(--soft); }
-/* inside a coloured total: as tall as the bars of the rows under it (.pot-track) */
+/* inside a coloured total: 8; the rows under it have the small bar, 4 (.pot-track), as the budgets' tiles */
 .bal-split.in { height: 8px; margin-top: 12px; }
 .bal-split.in.empty { opacity: .45; } /* nothing planned: a faint track, not a full bar */
 .sw { display: inline-block; flex: none; width: 8px; height: 8px; margin-right: 7px; vertical-align: 0; }
@@ -538,8 +537,8 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .row.pot { padding-top: 14px; padding-bottom: 14px; }
 .row.pot .pot-top { display: flex; align-items: baseline; gap: 12px; }
 .row.pot .pot-top .name { flex: 1; min-width: 0; }
-.pot-track { height: 8px; margin-top: 10px; background: var(--track); }
-.pot-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 7px; font: 400 12px/1.25 var(--font); color: var(--label); }
+.pot-track { height: 4px; margin-top: 10px; background: var(--track); }
+.pot-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font: 400 14px/1.4 var(--font); color: var(--soft); }
 
 /* the salary picked on the chart, on top of it: every salary's drawn in the same place and only the picked one seen,
    so the space is the tallest's and the chart never moves; a tap opens it */
@@ -557,7 +556,7 @@ button.sal-head:focus-visible { outline: 1.5px solid var(--accent); outline-offs
 .sal-pick:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 6px; }
 .line-chart .sal-sel { display: none; }
 .line-chart .sal-sel.on { display: inline; }
-.sal-sum { margin-top: 12px; font: 400 12px/1.4 var(--font); color: var(--soft); }
+.sal-sum { margin-top: 12px; font: 400 14px/1.4 var(--font); color: var(--soft); }
 
 /* a note across the top of a page (a backup to restore, a backup that is late) */
 .notice { display: flex; gap: 12px; align-items: flex-start; margin-bottom: var(--block); padding: var(--pad); background: var(--card); }
