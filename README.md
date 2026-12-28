@@ -6,9 +6,9 @@ time: titles wiping in, figures coming into focus as they count, rows arriving o
 figures that change rolling from the old amount to the new). English and Spanish, following the phone.
 
 **Colours, 60 / 30 / 10.** Muted and earthy, each taken from the owner's own palette. The ground is dark (60%): the page
-a deep teal (`#020B0B`, the spruce scale let down almost to black), its cards (`#081414`) and buttons a step or two up from it. Ecru is its opposite in lightness (30%, with the
+a deep teal (`#010505`, the spruce scale let down almost to black), its cards (`#040D0D`) and buttons a step or two up from it. Ecru is its opposite in lightness (30%, with the
 open section's money colour), for words and figures only: no card, bar or button is filled with it. The tab bar is the
-cards' ground, and a switch's chosen cell a lighter teal (`#334040`). Burnt sienna is the accent (10% at most): the chosen piece of a page's switch, the one filled button;
+cards' ground, and a switch's chosen cell a lighter teal (`#2D3939`). Burnt sienna is the accent (10% at most): the chosen piece of a page's switch, the one filled button;
 its lighter step, clay, draws lines and words on the ground (how far the pay period has run, whatever runs short). It is
 never a kind of money.
 
