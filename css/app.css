@@ -526,7 +526,7 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .bal-sum .lbl { display: block; }
 .bal-fig { display: block; margin-top: 4px; font-size: 34px; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bal-note { display: block; margin-top: 8px; font: 400 14px/1.4 var(--font); color: var(--soft); }
-/* inside a coloured total: as tall as the bars of the rows under it (.pot-track) */
+/* inside a coloured total: 8; the rows under it have the small bar, 4 (.pot-track), as the budgets' tiles */
 .bal-split.in { height: 8px; margin-top: 12px; }
 .bal-split.in.empty { opacity: .45; } /* nothing planned: a faint track, not a full bar */
 .sw { display: inline-block; flex: none; width: 8px; height: 8px; margin-right: 7px; vertical-align: 0; }
@@ -537,7 +537,7 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .row.pot { padding-top: 14px; padding-bottom: 14px; }
 .row.pot .pot-top { display: flex; align-items: baseline; gap: 12px; }
 .row.pot .pot-top .name { flex: 1; min-width: 0; }
-.pot-track { height: 8px; margin-top: 10px; background: var(--track); }
+.pot-track { height: 4px; margin-top: 10px; background: var(--track); }
 .pot-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font: 400 14px/1.4 var(--font); color: var(--soft); }
 
 /* the salary picked on the chart, on top of it: every salary's drawn in the same place and only the picked one seen,
