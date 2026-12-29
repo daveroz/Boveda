@@ -1,8 +1,8 @@
 /*
  * The app's light, alive. Behind the top of every page it is silk: long folds falling side by side, teal, then a
- * pale line, then copper in their heart (opposite colours never touch), swaying where they are, each at its own pace, so it never repeats. On the open section's total two soft swirls in its money's colour sway where
- * they are, quieter behind the words. Over both the grain lives, as a film's does: new grains all the time, each fading
- * into the next, so it shimmers and never flickers.
+ * line of soft yellow, then copper in their heart, both as vivid (opposite colours never touch), swaying where they are, each at its own pace, so it never repeats. On the open section's total two soft swirls in its money's colour sway where
+ * they are, quieter behind the words. Over both lies the grain of film (assets/grain.png): each grain a little more or a little less of
+ * the light there, as often one as the other, so the light and its colours stay as they are; new in every picture, as on film.
  * Each comes in over its still picture (assets/ground.webp and veil-*.webp, drawn by tools/light.py with the same
  * figures); assets/ramp.png holds their colours. All is drawn with WebGL, 30 times a second, and only while it can be
  * seen: not in the background, not scrolled away, not under a dialog. Where the phone can't, or its animations are off,
@@ -10,18 +10,18 @@
  */
 (function (root) {
   'use strict';
-  const GRAIN = 11;    // new grains a second
   const EVERY = 1000 / 30; // ms between two pictures
   const VERTEX = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }';
   const FILM = `precision highp float;
-    uniform sampler2D ramp; uniform float grain, row; // row: whose colours, of the ramp's 6
+    uniform sampler2D ramp, grain; uniform vec3 roll; uniform float row; // roll: how the grain's tile lies now; row: whose colours, of the ramp's 6
     float hash(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
-    float bell(vec2 p, float n) { return (hash(vec3(p, n)) + hash(vec3(p, n + 311.)) + hash(vec3(p, n + 623.)) - 1.5) * 2.; }
-    vec4 film(float v, vec2 at, float dim) { // the light's colour, with its grain: strongest midway, faint in the dark
+    vec4 film(float v, vec2 at, float dim) { // the light's colour, with its grain: strongest midway, none in the dark
       vec3 c = texture2D(ramp, vec2(v, (row + .5) / 6.)).rgb * dim;
-      float n = floor(grain), k = smoothstep(0., 1., grain - n);
-      float g = mix(bell(at, mod(n, 300.)), bell(at, mod(n + 1., 300.)), k) / sqrt(k * k + (1. - k) * (1. - k));
-      return vec4(c + g * (.009 + .046 * smoothstep(.05, .42, (c.r + c.g + c.b) / 3.)), 1.);
+      vec2 p = roll.z > 3.5 ? at.yx : at; // one of its eight ways round, a pixel of it to a pixel of the screen
+      p = (floor(p) * vec2(mod(roll.z, 2.) > .5 ? -1. : 1., mod(roll.z, 4.) > 1.5 ? -1. : 1.) + roll.xy + .5) / 512.;
+      float light = dot(c, vec3(.2126, .7152, .0722));
+      vec3 far = min(vec3(.52 * light * (1. - light)), min(c, 1. - c)); // as far one way as the other, or the light would change
+      return vec4(c + (texture2D(grain, fract(p)).r * 2. - 1.) * far, 1.);
     }
 `;
   // two soft swirls over the whole card, swaying where they are; its units are 346 across and 101 down (tools/light.py's)
@@ -83,44 +83,48 @@
       gl.bindAttribLocation(prog, 0, 'p');
       gl.linkProgram(prog);
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('no program');
-      /** Draws with these figures: a number, a pair, or a picture. */
+      /** Draws with these figures: a number, two or three, or a picture. */
       return (values) => {
         gl.useProgram(prog);
         for (const [name, v] of Object.entries(values)) {
           if (!(name in at)) at[name] = gl.getUniformLocation(prog, name);
-          if (v instanceof WebGLTexture) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(at[name], 0); }
+          if (v instanceof WebGLTexture) { const u = name === 'grain' ? 1 : 0; gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(at[name], u); }
           else if (typeof v === 'number') gl.uniform1f(at[name], v);
-          else gl.uniform2fv(at[name], v);
+          else gl[`uniform${v.length}fv`](at[name], v);
         }
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       };
     }
-    function image(img) {
+    /** A picture; `sharp`: its own pixels, not blended. */
+    function image(img, sharp) {
       const t = gl.createTexture();
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
       for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
-      for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+      for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, sharp ? gl.NEAREST : gl.LINEAR);
       return t;
     }
     return { program, image };
   }
 
+  /** The grain's tile laid anywhere, one of its eight ways round. */
+  const roll = () => [Math.floor(Math.random() * 512), Math.floor(Math.random() * 512), Math.floor(Math.random() * 8)];
+
   /** The total's light, in its money's colours. */
-  function veil(gl, [ramp]) {
-    const { program, image } = tools(gl), show = program(VEIL), r = image(ramp);
+  function veil(gl, [ramp, film]) {
+    const { program, image } = tools(gl), show = program(VEIL), r = image(ramp), grain = image(film, true);
     let row = 1;
     return {
       /** Takes the colours of the section it lies on (--light, css/app.css); whether they are new. */
       wear(home) { const was = row; row = +getComputedStyle(home).getPropertyValue('--light') || 1; return row !== was; },
-      draw: (clock, box) => show({ ramp: r, row, box, t: clock / 1000, grain: clock / 1000 * GRAIN }),
+      draw: (clock, box) => show({ ramp: r, grain, roll: roll(), row, box, t: clock / 1000 }),
     };
   }
 
   /** The silk: it begins at some other moment each time. */
-  function silk(gl, [ramp]) {
-    const { program, image } = tools(gl), show = program(SILK), r = image(ramp), from = Math.random() * 900;
-    return { draw: (clock, box) => show({ ramp: r, row: 0, box, t: from + clock / 1000, grain: clock / 1000 * GRAIN }) };
+  function silk(gl, [ramp, film]) {
+    const { program, image } = tools(gl), show = program(SILK), r = image(ramp), grain = image(film, true), from = Math.random() * 900;
+    return { draw: (clock, box) => show({ ramp: r, grain, roll: roll(), row: 0, box, t: from + clock / 1000 }) };
   }
 
   /** A living picture: `where` finds the element it lies in, on the page that shows; `make` draws it from its pictures. */
@@ -179,8 +183,8 @@
   }
 
   const pictures = [
-    picture('.page:not([hidden]) > .stage > .scene > i', silk, ['assets/ramp.png']),
-    picture('.page:not([hidden]) .veil', veil, ['assets/ramp.png']),
+    picture('.page:not([hidden]) > .stage > .scene > i', silk, ['assets/ramp.png', 'assets/grain.png']),
+    picture('.page:not([hidden]) .veil', veil, ['assets/ramp.png', 'assets/grain.png']),
   ];
   const go = () => pictures.forEach((x) => x.go());
   /** Puts the living pictures on the page that shows (they go with you from tab to tab), and starts or rests them; to
