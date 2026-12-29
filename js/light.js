@@ -1,6 +1,6 @@
 /*
- * The app's light, alive. Behind the top of every page it is silk: long folds falling side by side, copper where they
- * catch the light, swaying where they are, each at its own pace, so it never repeats. On the open section's total two soft swirls in its money's colour sway where
+ * The app's light, alive. Behind the top of every page it is silk: long folds falling side by side, teal, then a
+ * pale line, then copper in their heart (opposite colours never touch), swaying where they are, each at its own pace, so it never repeats. On the open section's total two soft swirls in its money's colour sway where
  * they are, quieter behind the words. Over both the grain lives, as a film's does: new grains all the time, each fading
  * into the next, so it shimmers and never flickers.
  * Each comes in over its still picture (assets/ground.webp and veil-*.webp, drawn by tools/light.py with the same

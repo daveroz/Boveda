@@ -7,7 +7,7 @@ soft at theirs.
     assets/ramp.png      the orders of colour, a row each (the page's, then each kind of money's), for js/light.js, which draws the same moving
     assets/veil-*.webp   on a section's total: two soft swirls over the whole card, in its money's colour
 
-The rules: most of it stays near black; the colours keep one order, as heat has; the grain is strongest midway and faint in the
+The rules: most of it stays near black; the colours keep one order, as heat has, and two opposite ones meet only through a pale one; the grain is strongest midway and faint in the
 dark. On the total the light is quieter behind the words, so they read."""
 import os
 
@@ -16,7 +16,8 @@ from PIL import Image
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets')
 K = 3                        # pixels to each of a picture's units (a phone's px)
-HEAT = [(0, '#030A0A'), (.18, '#0A1B1B'), (.34, '#234140'), (.50, '#6E6A5D'), (.62, '#C18B68'), (.75, '#ECCDB9'), (.90, '#8B5333'), (1, '#25150E')]
+# the page's: teal, then a pale line, then copper in the heart of a fold, so the two opposite colours never touch
+HEAT = [(0, '#030A0A'), (.20, '#0A1B1B'), (.32, '#1F4B4A'), (.405, '#5E908A'), (.47, '#EADFCA'), (.545, '#DDA27C'), (.63, '#A85F36'), (.73, '#5A2E1A'), (.84, '#25150E')]
 # each kind of money, in its family's steps (css/app.css): from the same near black through its colour in the charts (js/app.js,
 # FAMILY), a step lighter at the brightest, and back into the dark. css/app.css numbers them as here (--light)
 TONES = dict(
@@ -45,7 +46,7 @@ def ramp(t, stops):
 
 
 def tone(name):
-    return [HEAT[0]] + [(p, c) for (p, _), c in zip(HEAT[1:], TONES[name])]
+    return [HEAT[0]] + list(zip((.18, .34, .50, .62, .75, .90, 1), TONES[name]))
 
 
 def save(name, rgb):
