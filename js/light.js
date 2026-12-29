@@ -69,7 +69,7 @@
     }
     float fbm(vec2 n) { float a = .2, all = 0.; for (int i = 0; i < 3; i++) { n = rotate(n, .3); all += valueNoiseR(n) * a; n *= 1.99; a *= .6; } return all; }
     void main() {
-      vec2 g = vec2(gl_FragCoord.x, box.y - gl_FragCoord.y) * wide / box.x; // specks of about a phone's pixel
+      vec2 g = vec2(gl_FragCoord.x, box.y - gl_FragCoord.y) * wide / box.x * 1.25; // the specks' size: more is finer
       float base = snoise(g * .5);
       float edge = base * snoise(g * .2) - fbm(.002 * g + 10.) - fbm(.003 * g);
       float specks = .75 * base - fbm(.001 * g) - fbm(rotate(.4 * g, 2.));
