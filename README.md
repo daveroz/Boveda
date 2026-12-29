@@ -12,7 +12,7 @@ cards' ground, and a switch's chosen cell a lighter teal (`#2D3939`). Burnt sien
 its lighter step, clay, draws lines and words on the ground (how far the pay period has run, whatever runs short). It is
 never a kind of money.
 
-**The picture.** Every page opens on a picture (`assets/ground.webp`, drawn by `tools/light.py`: silk falling in long folds, near black teal with copper where it catches the light, and a film's grain), corner to corner from the very top of the screen,
+**The picture.** Every page opens on a picture (`assets/ground.webp`, drawn by `tools/light.py`: silk falling in long folds, near black teal that rises to a pale line, with copper in the heart of each fold, so the two opposite colours never touch, and a film's grain), corner to corner from the very top of the screen,
 under the status bar. No page has a title or keeps room for one: the first thing stands right under the clock, and the round buttons
 are on the switch's line. The picture ends halfway down that line (Planner: the switch of sections under the chart, whose card stands on the picture; Settings: its Back up now
 button), where the solid page
