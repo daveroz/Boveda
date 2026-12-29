@@ -5,10 +5,11 @@ soft at theirs.
 
     assets/ground.webp   behind the top of every page: silk, falling in long folds
     assets/ramp.png      the orders of colour, a row each (the page's, then each kind of money's), for js/light.js, which draws the same moving
+    assets/grain.png     a tile of film's grain, for js/light.js too
     assets/veil-*.webp   on a section's total: two soft swirls over the whole card, in its money's colour
 
-The rules: most of it stays near black; the colours keep one order, as heat has, and two opposite ones meet only through a pale one; the grain is strongest midway and faint in the
-dark. On the total the light is quieter behind the words, so they read."""
+The rules: most of it stays near black; the colours keep one order, as heat has, and two opposite ones, as vivid, meet only through a soft yellow; the grain is
+film's: each a little more or less of the light there, strongest midway and none in the dark. On the total the light is quieter behind the words, so they read."""
 import os
 
 import numpy as np
@@ -16,8 +17,10 @@ from PIL import Image
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets')
 K = 3                        # pixels to each of a picture's units (a phone's px)
-# the page's: teal, then a pale line, then copper in the heart of a fold, so the two opposite colours never touch
-HEAT = [(0, '#030A0A'), (.20, '#0A1B1B'), (.32, '#1F4B4A'), (.405, '#5E908A'), (.47, '#EADFCA'), (.545, '#DDA27C'), (.63, '#A85F36'), (.73, '#5A2E1A'), (.84, '#25150E')]
+# the page's: teal, then a line of soft yellow, then copper in the heart of a fold, as vivid: each turns towards the yellow first,
+# so the two opposite colours never touch
+HEAT = [(0, '#030A0A'), (.20, '#001B1B'), (.31, '#015957'), (.395, '#09B89B'), (.47, '#FFDA7E'), (.55, '#FFC489'), (.635, '#F87724'), (.74, '#753515'), (.85, '#140804')]
+SOFT = 22.6                  # how far they run into each other
 # each kind of money, in its family's steps (css/app.css): from the same near black through its colour in the charts (js/app.js,
 # FAMILY), a step lighter at the brightest, and back into the dark. css/app.css numbers them as here (--light)
 TONES = dict(
@@ -35,10 +38,10 @@ def ease(x, a, b):
     return t * t * (3 - 2 * t)
 
 
-def ramp(t, stops):
+def ramp(t, stops, soft=26):
     """The stops as one continuous blend, smoothed, so that none of them leaves a ring."""
     g = np.linspace(-.2, 1.2, 1024)
-    k = np.exp(-.5 * (np.arange(-120, 121) / 26) ** 2)
+    k = np.exp(-.5 * (np.arange(-120, 121) / soft) ** 2)
     k /= k.sum()
     cols = np.array([[int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)] for _, c in stops])
     return np.stack([np.interp(t, g, np.convolve(np.pad(np.interp(g, [p for p, _ in stops], cols[:, i]), 120, 'edge'), k, 'valid'))
@@ -49,10 +52,31 @@ def tone(name):
     return [HEAT[0]] + list(zip((.18, .34, .50, .62, .75, .90, 1), TONES[name]))
 
 
+def film():
+    """A tile of film's grain, going on at every side without a seam: thousands of tiny round clouds of dye, anywhere, no two the
+    same size (theirs spread as silver crystals' do), each giving light or taking it. Its wide blotches are taken out."""
+    n, size, spread = 512, .24 * K, .3
+    r = size * np.exp(spread * np.clip(rng.normal(size=int(3 * n * n / (np.pi * size ** 2 * np.exp(2 * spread ** 2)))), -2.5, 2.5))
+    x, y, sign, out = rng.random(len(r)) * n, rng.random(len(r)) * n, rng.choice([-1., 1.], len(r)), np.zeros((n, n))
+    for j in range(-3, 4):
+        for i in range(-3, 4):                                                                          # each cloud's pixels, by how much of each it covers
+            px, py = np.floor(x) + i, np.floor(y) + j
+            np.add.at(out, (py.astype(int) % n, px.astype(int) % n), sign * np.clip(r + .5 - np.hypot(px + .5 - x, py + .5 - y), 0, 1))
+    reach = 4
+    wide = sum(np.roll(out, i, 1) for i in range(-reach, reach + 1)) / (2 * reach + 1)
+    out -= sum(np.roll(wide, i, 0) for i in range(-reach, reach + 1)) / (2 * reach + 1)
+    out /= out.std()
+    out /= np.sqrt(1 + .15 * out ** 2)                                                                   # the rare clump is held back
+    out = np.round(np.clip(.5 + .24 * (out - out.mean()) / out.std(), 0, 1) * 30) / 30                   # 31 steps are plenty, and a smaller file
+    Image.fromarray((out * 254 + .5).astype(np.uint8)).save(os.path.join(OUT, 'grain.png'), optimize=True)
+    return out
+
+
 def save(name, rgb):
-    lum = rgb.mean(-1)
-    grain = (.010 + .052 * ease(lum, .05, .42) * (1 - .45 * ease(lum, .6, .95)))[..., None]
-    rgb = rgb + rng.normal(size=lum.shape)[..., None] * grain + rng.normal(size=rgb.shape) * grain * .25
+    light = rgb @ (.2126, .7152, .0722)
+    h, w = light.shape
+    tile = np.tile(GRAIN, (h // 512 + 1, w // 512 + 1))[:h, :w, None]
+    rgb = rgb + (tile * 2 - 1) * np.minimum((.52 * light * (1 - light))[..., None], np.minimum(rgb, 1 - rgb))
     Image.fromarray((np.clip(rgb, 0, 1) * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, name), quality=80, method=6)
 
 
@@ -60,7 +84,7 @@ def ground():
     """A moment of js/light.js's silk, by the same figures."""
     w, h, t = 390, 850, MOMENT
     line = np.linspace(0, 1, 256)
-    rows = np.stack([ramp(line, HEAT)] + [ramp(line, tone(t)) for t in TONES])
+    rows = np.stack([ramp(line, HEAT, SOFT)] + [ramp(line, tone(t)) for t in TONES])
     Image.fromarray((np.clip(rows, 0, 1) * 255 + .5).astype(np.uint8)).save(os.path.join(OUT, 'ramp.png'), optimize=True)
     y, x = (np.mgrid[0:h * K, 0:w * K] + .5) / K
 
@@ -77,7 +101,7 @@ def ground():
         d = (ry - (i + .35 * (own - .5)) * 118 - 20 * (np.sin(a) + .8 * np.sin(b))) / np.sqrt(1 + lean ** 2)
         on = .42 + .58 * (.5 + .5 * np.sin(rx * .0105 + 4 * g + 1.9 * i + t * .17))
         v = np.maximum(v, (.5 + .16 * g) * on * np.where(d > 0, np.exp(-(np.abs(d) / (30 * (.8 + .5 * own))) ** 1.7), np.exp(-(np.abs(d) / (62 * (.8 + .5 * g))) ** 1.4)))
-    save('ground.webp', ramp(.10 + .92 * v, HEAT) * (.66 + .34 * ease(y, 14, 50))[..., None])            # quieter behind the clock
+    save('ground.webp', ramp(.10 + .92 * v, HEAT, SOFT) * (.66 + .34 * ease(y, 14, 50))[..., None])            # quieter behind the clock
 
 
 def swirl(x, y, x0, y0, x1, y1, peak, soft, melt, curl):
@@ -102,5 +126,6 @@ def veil():
         save(f'veil-{t}.webp', ramp(v, tone(t)))
 
 
+GRAIN = film()
 ground()
 veil()
