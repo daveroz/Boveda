@@ -19,7 +19,7 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 K = 3                        # pixels to each of a picture's units (a phone's px)
 # the page's: teal, then a line of soft yellow, then copper in the heart of a fold, as vivid: each turns towards the yellow first,
 # so the two opposite colours never touch
-HEAT = [(0, '#030A0A'), (.20, '#001B1B'), (.31, '#015957'), (.395, '#09B89B'), (.47, '#FFDA7E'), (.55, '#FFC489'), (.635, '#F87724'), (.74, '#753515'), (.85, '#140804')]
+HEAT = [(0, '#030A0A'), (.20, '#001B1B'), (.31, '#015957'), (.395, '#09B89B'), (.47, '#FFDA7E'), (.55, '#FDB269'), (.635, '#C7622C'), (.74, '#652D12'), (.85, '#140804')]
 SOFT = 22.6                  # how far they run into each other
 # each kind of money, in its family's steps (css/app.css): from the same near black through its colour in the charts (js/app.js,
 # FAMILY), a step lighter at the brightest, and back into the dark. css/app.css numbers them as here (--light)
