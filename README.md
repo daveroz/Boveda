@@ -12,7 +12,7 @@ cards' ground, and a switch's chosen cell a lighter teal (`#2D3939`). Burnt sien
 its lighter step, clay, draws lines and words on the ground (how far the pay period has run, whatever runs short). It is
 never a kind of money.
 
-**The picture.** Every page opens on a picture (`assets/ground.webp`, drawn by `tools/light.js`: silk falling in long folds, near black teal that turns vivid, meets a line of soft yellow, and glows copper in the heart of each fold, so the two opposite colours never touch, in the colours' blend and sprayed grain of Paper's [Grain Gradient](https://shaders.paper.design/grain-gradient)), corner to corner from the very top of the screen,
+**The picture.** Every page opens on a picture (`assets/ground.webp`, drawn by `tools/light.js`: silk falling in long folds, near black teal that turns vivid, meets a line of soft yellow, and glows copper in the heart of each fold, so the two opposite colours never touch, under the sprayed grain of Paper's [Grain Gradient](https://shaders.paper.design/grain-gradient)), corner to corner from the very top of the screen,
 under the status bar. No page has a title or keeps room for one: the first thing stands right under the clock, and the round buttons
 are on the switch's line. The picture ends halfway down that line (Planner: the switch of sections under the chart, whose card stands on the picture; Settings: its Back up now
 button), where the solid page
@@ -167,6 +167,6 @@ python3 tools/icon.py            # the app icon, Android and web (needs numpy, P
   `DriveBackup.java` and the schedule in `BackupJob.java`.
 - `vendor/nova/icons/icons.js`: Nova's line icons, from [Nova_Visuals](https://github.com/daveroz/Nova_Visuals).
 - `vendor/paper/`: the noise, licence and notice of [Paper Shaders](https://github.com/paper-design/shaders) (Copyright 2026 Paper, Apache License 2.0).
-  `js/light.js` has its Grain Gradient's grain and colour blend, changed as it says there.
+  `js/light.js` has its Grain Gradient's grain, changed as it says there.
 - Fonts: Futura 100 (TypeTogether, licensed: in the repository only locked, unlocked into the APK by its key, see above;
   `fonts/futura100-*` is ignored); Jost (SIL Open Font License, `fonts/JOST-OFL.txt`) where Futura 100 is missing.
