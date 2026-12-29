@@ -141,7 +141,7 @@ h1, h2, p { margin: 0; }
 /* ------------------------------------------------------------------ buttons */
 /* a section's total wears the colour of its money (js/app.js tone), as its part of the chart does: navy to spend,
    olive saved, chestnut owed, stone for funds, sand for what comes in, in words of ecru: two soft swirls of light over the
-   whole card, with a film's grain (assets/veil-*.webp, drawn by tools/light.py; --light is its row in assets/ramp.png);
+   whole card, with a sprayed grain (assets/veil-*.webp, drawn by tools/light.js; --light is its row of COLOURS in js/light.js);
    they are quieter behind the words and the bar */
 .bal-sum, .sal-heads { --ink: var(--ecru); --short: var(--ecru); --edge: var(--track); --accent: var(--ecru); --card: #030A0A; color: var(--ink);
   position: relative; isolation: isolate; background: var(--card) var(--veil) left top / 100% 100% no-repeat; }

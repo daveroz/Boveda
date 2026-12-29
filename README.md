@@ -12,13 +12,13 @@ cards' ground, and a switch's chosen cell a lighter teal (`#2D3939`). Burnt sien
 its lighter step, clay, draws lines and words on the ground (how far the pay period has run, whatever runs short). It is
 never a kind of money.
 
-**The picture.** Every page opens on a picture (`assets/ground.webp`, drawn by `tools/light.py`: silk falling in long folds, near black teal that turns vivid, meets a line of soft yellow, and glows copper in the heart of each fold, so the two opposite colours never touch, and a film's grain), corner to corner from the very top of the screen,
+**The picture.** Every page opens on a picture (`assets/ground.webp`, drawn by `tools/light.js`: silk falling in long folds, near black teal that turns vivid, meets a line of soft yellow, and glows copper in the heart of each fold, so the two opposite colours never touch, under the sprayed grain of Paper's [Grain Gradient](https://shaders.paper.design/grain-gradient)), corner to corner from the very top of the screen,
 under the status bar. No page has a title or keeps room for one: the first thing stands right under the clock, and the round buttons
 are on the switch's line. The picture ends halfway down that line (Planner: the switch of sections under the chart, whose card stands on the picture; Settings: its Back up now
 button), where the solid page
 rises over it; nothing is see-through, and charts stay in their cards below. As in Koma, the page goes up over it and
 the picture drifts after it a fifth as far (with reduced motion it goes with the page). It stands
-still while a page comes in (`.stage` in `css/app.css`). Where the phone can, it is alive: the folds sway where they are and the grain moves, never the same twice
+still while a page comes in (`.stage` in `css/app.css`). Where the phone can, it is alive: the folds sway under a grain that holds still, never the same twice
 (`js/light.js`; the sections' totals have it too); it rests when out of sight or when the phone's animations are off.
 
 **Shapes.** Nova's rules as its repository now has them: one curve, 12 px, for every shape that stands on its own (a card,
@@ -29,8 +29,8 @@ box being typed in lightens. Type has seven sizes: 44, 34, 22, 16, 14, 12 and 11
 (`tools/check-*.js` there) pass on every page and dialog.
 
 A section's total is lit by two soft swirls over the whole card, swaying where they are, quieter behind the words and the bar:
-the same shape for every kind of money, only its colours change. `tools/light.py` draws them still (`assets/veil-*.webp`)
-and, for `js/light.js`, their colours (`assets/ramp.png`).
+the same shape for every kind of money, only its colours change. `node tools/light.js` draws them still (`assets/veil-*.webp`),
+by the shaders and colours of `js/light.js`.
 
 Each kind of money has one family, in the charts and on its section's total: sand for income, navy for expenses and the
 money to spend from, olive for savings, chestnut for debt, stone for funds. Each line, account or fund is a step of its
@@ -166,5 +166,7 @@ python3 tools/icon.py            # the app icon, Android and web (needs numpy, P
 - `android/`: the app around the page (a WebView serving the bundled files), with the Drive backups in
   `DriveBackup.java` and the schedule in `BackupJob.java`.
 - `vendor/nova/icons/icons.js`: Nova's line icons, from [Nova_Visuals](https://github.com/daveroz/Nova_Visuals).
+- `vendor/paper/`: the noise, licence and notice of [Paper Shaders](https://github.com/paper-design/shaders) (Copyright 2026 Paper, Apache License 2.0).
+  `js/light.js` has its Grain Gradient's grain, changed as it says there.
 - Fonts: Futura 100 (TypeTogether, licensed: in the repository only locked, unlocked into the APK by its key, see above;
   `fonts/futura100-*` is ignored); Jost (SIL Open Font License, `fonts/JOST-OFL.txt`) where Futura 100 is missing.
