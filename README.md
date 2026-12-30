@@ -43,6 +43,13 @@ stay on the cards' ground. The three in the planner's chart (silver, emerald, bu
 are lit from the foot, with the silk's grain, and hold still (`bars` in `js/light.js`; `assets/bars-*.webp` while they grow). All twelve scales, 100 to 900, are at the top of `css/app.css`; a number is close to one lightness in
 every one, so families can be swapped step for step.
 
+**The lock.** The Android app opens with your fingerprint. The vault's door (`js/vault.js`, the same drawing as the icon's,
+`tools/icon.js`) stands over the whole app, above the phone's own sheet that asks for the finger (`js/lock.js`; the asking
+and whether it is locked are Android's, in `MainActivity`). The right finger turns the wheel, draws the rods back and swings the door
+open on the app; a wrong one makes the wheel jerk, the door shake and its groove light red. It locks when the app opens and after
+more than a minute away. The phone's PIN, pattern or password always works too; on a phone with no screen lock there is
+nothing to ask, so it opens. Settings turns it off. While it is on, the list of recent apps shows no figures (Android 13 and later).
+
 **Install:** [Budgetwise.apk](https://github.com/daveroz/Budgetwise/releases/download/latest/Budgetwise.apk), the
 newest build, signed with the same key every time, so each one installs over the last.
 
