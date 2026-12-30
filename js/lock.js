@@ -1,6 +1,6 @@
 /*
  * The lock: the vault's door over the whole app until the phone knows its owner. The Android app listens for the
- * finger and keeps whether it is locked (MainActivity, the lock); this only shows the door, in the dark, under one light from above,
+ * finger and keeps whether it is locked (MainActivity, the lock); this only shows the door, in a dark room, under one lamp,
  * above the place of the sensor, or of the phone's own sheet where it shows one:
  *   finger()     it listens: says so, and offers the phone's PIN
  *   opened()     the wheel turns, the rods and bolts draw back, the door comes ajar on the light inside, and the app is there
@@ -18,19 +18,19 @@
   const SIDE = 420, ACROSS = 620, LEFT = V.X - SIDE / 2, TOP = V.Y - SIDE / 2; // the square around the door, its middle in the middle; the solid one's canvas, with room to swing
   const part = (cls, inner) => `<svg class="${cls}" viewBox="${LEFT} ${TOP} ${SIDE} ${SIDE}">${inner}</svg>`;
   const el = document.getElementById('lock');
-  let locked = false, pin = false, opening = null, behind = null, solid = null, going = 0;
+  let locked = false, pin = false, opening = null, behind = null, solid = null, going = 0, roomed = '';
 
   function draw() {
     if (el.firstChild) return;
-    el.innerHTML = `<div class="v-room" aria-hidden="true"><div class="v-wall"></div><div class="v-jamb"></div><div class="v-dark"></div>
-        <div class="v-shake"><div class="v-cast"></div><canvas></canvas></div></div>
+    el.innerHTML = `<div class="v-room" aria-hidden="true"><div class="v-wall"><canvas></canvas></div><div class="v-jamb"></div><div class="v-dark"></div>
+        <div class="v-shake"><div class="v-cast"></div><canvas class="v-solid"></canvas></div></div>
       <div class="v-say"><p role="status"></p><button class="btn lit" hidden>${T('Unlock')}</button></div>`;
     root.addEventListener('resize', fit);
     $('button').addEventListener('click', () => { if (pin) app().lockPin(); else ask(); });
-    try { solid = root.Door.make($('canvas'), ACROSS, 1); } catch (e) { solid = null; }
+    try { solid = root.Door.make($('.v-solid'), ACROSS, 1); } catch (e) { solid = null; }
     if (solid) {
-      new ResizeObserver(() => solid && solid.show()).observe($('canvas'));
-      $('canvas').addEventListener('webglcontextlost', flat); // the phone took the graphics back
+      new ResizeObserver(() => solid && solid.show()).observe($('.v-solid'));
+      $('.v-solid').addEventListener('webglcontextlost', flat); // the phone took the graphics back
     } else flat();
   }
   /** Puts the door on the screen's own pixels, so that no edge of a layer falls between two and shows as a line. */
@@ -40,11 +40,13 @@
     const px = root.devicePixelRatio || 1, even = (v) => 2 * Math.round(v * px / 2) / px, room = $('.v-room').getBoundingClientRect(), side = even($('.v-shake').offsetWidth);
     const at = { side, wide: even(side * ACROSS / SIDE), mid: Math.round(room.left * px) / px, at: Math.round(room.top * px) / px };
     for (const k in at) el.style.setProperty('--' + k, at[k] + 'px');
+    const now = [root.innerWidth, root.innerHeight, px, ...Object.values(at)].join();
+    if (now !== roomed) { roomed = now; root.Door.room($('.v-wall canvas'), at); }
   }
   function flat() {
     solid = null;
-    if (!$('canvas')) return;
-    $('canvas').remove();
+    if (!$('.v-solid')) return;
+    $('.v-solid').remove();
     $('.v-shake').insertAdjacentHTML('beforeend', `<svg width="0" height="0" class="v-defs"><defs>${V.DEFS}</defs></svg><div class="v-door" style="transform-origin:${((V.HINGE - LEFT) / SIDE * 100).toFixed(2)}% 50%">
       ${part('v-plate', `${V.face}<path class="v-groove" d="${V.groove}"/>${V.arm}`)}${V.RODS.map((t) => part('v-rod', V.rod(t))).join('')}${part('v-pivots', V.pivots)}${part('v-wheel', V.wheel)}</div>${part('v-hinges', V.hinges)}`);
   }

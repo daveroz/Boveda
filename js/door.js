@@ -255,5 +255,69 @@
     }
     return { show };
   }
-  root.Door = { make };
+  // ---------------------------------------------------------------- the room it stands in
+  const FLOOR = .415; // where the wall meets the floor, just under the door: in the door's squares, from its middle down
+  const ROOM = `#version 300 es
+    precision highp float;
+    uniform vec2 size, door; uniform float side, dot1; out vec4 o; // the door's middle and its square, and one of the page's pixels, in the picture's
+    float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y); }
+    float bell(float x) { return exp(-x * x); }
+    void main() {
+      vec2 at = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y), p = (at - door) / side; // from the door's middle, down
+      float px = dot1 / side, top = -door.y / side, fall = p.y - top;
+      vec3 lamp = vec3(.80, .90, .79), c;
+      // the lamp is let into the ceiling: its light falls as a cone, wider and fainter, with a brighter heart
+      float wide = .060 + .42 * fall, beam = (.55 * bell(p.x / wide) + .45 * bell(p.x / (wide * .55))) * exp(-fall * 2.1) * .78 + bell(p.x / (.085 + .5 * fall)) * exp(-fall * 15.) * .75;
+      beam *= .92 + .16 * grain(vec2(p.x * 3. / (fall + .3), fall * 1.6)); // the air isn't quite even
+      if (p.y < ${FLOOR}) {
+        float lit = .030 + .16 * exp(-fall * 1.5) * bell(p.x / .62) + .05 * bell(length(p - vec2(0., -.1)) / .7), rough = .9 + .2 * grain(at / dot1 * .9) * grain(at / dot1 * .06);
+        c = vec3(.34, .50, .41) * lit * rough;
+        for (int i = 0; i < 2; i++) { // the joints of its panels: a dark line, and an edge that catches the light
+          float x = p.x - (i == 0 ? -.605 : .605);
+          c *= 1. - .75 * bell(x / (px * .8)); c += lamp * (.012 + .10 * lit) * bell((x - (i == 0 ? 1. : -1.) * px * 1.5) / (px * .6));
+        }
+        float ceiling = p.y - top - 7. * px;
+        if (ceiling < 0.) c *= .45;
+        c += lamp * .10 * bell(ceiling / (px * .7)) * bell(p.x / .5);
+        c *= 1. - .55 * exp(-(${FLOOR} - p.y) * 26.); // darker where it meets the floor
+        c += lamp * beam;
+        vec2 cell = floor(p * 15.), mote = vec2(hash(cell + 3.), hash(cell + 41.)) * .8 + .1; // a little dust in the beam
+        float speck = step(.86, hash(cell + 90.)) * (.25 + .75 * hash(cell + 17.));
+        c += lamp * speck * smoothstep(.95, .1, length(fract(p * 15.) - mote) / 15. / px) * min(1., beam * 5.) * .55 * smoothstep(.06, .2, fall);
+      } else {
+        float down = p.y - ${FLOOR}, far = .10 / (down + .035); // dark polished stone, seen low: its marks lie long and flat, closer together far off
+        vec2 q = vec2(p.x * (2.2 + far * 1.6), far * 5.);
+        float cloud = .6 * grain(q * vec2(1.6, 1.4)) + .4 * grain(q * vec2(4.3, 3.1) + 9.), fine = grain(vec2(p.x * 26., far * 34.) + 31.); // its clouds, and the wear on it
+        float scratch = pow(grain(vec2(p.x * 5. + down * 9., down * 210.)), 7.) * .9, polish = .30 + .95 * smoothstep(.2, .85, cloud) * (.80 + .4 * fine) + scratch;
+        float x = p.x + (cloud - .5) * .045; // what stands above it, drawn down and blurred by the stone
+        float seen = bell(x / (.052 + .34 * down)) + .34 * bell(x / (.20 + .3 * down)) + .50 * bell((x + .367) / (.036 + .20 * down)) + .16 * bell((x - .26) / .12);
+        c = vec3(.020, .028, .023) * (.5 + cloud) * exp(-down * 5.) + vec3(.80, .79, .62) * seen * polish * (exp(-down * 9.) * .75 + bell((down - .035) / .045) * bell(p.x / .16) * .55) * smoothstep(-.010, .022, down);
+        c += vec3(.62, .68, .56) * bell((down - px * .7) / (px * .7)) * (.07 + .30 * bell(p.x / .30)); // the edge of it
+        c *= bell(p.x / .80);
+      }
+      c = mix(vec3(.0078, .0196, .0118), c, bell(p.x / 1.5)) * mix(1., .0, smoothstep(.62, .80, p.y)) + vec3(.0078, .0196, .0118) * smoothstep(.55, .80, p.y);
+      o = vec4(c + (hash(at) + hash(at + 57.) - 1.) / 255., 1.); // so that the dark has no rings
+    }`;
+  /** Draws the room on `canvas`, once: the page's own colour at its foot. `door`: its square and its middle, in the page's pixels. */
+  function room(canvas, { side, mid, at }) {
+    const px = Math.min(root.devicePixelRatio || 1, 3), w = Math.round(canvas.clientWidth * px), h = Math.round(canvas.clientHeight * px);
+    if (!w || !h) return;
+    const from = Object.assign(document.createElement('canvas'), { width: w, height: h }), gl = from.getContext('webgl2', { alpha: false, antialias: false, depth: false });
+    if (!gl) return; // the wall is the page's gradient there (css/app.css)
+    const prog = gl.createProgram();
+    for (const [type, text] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main() { gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0., 1.); }'], [gl.FRAGMENT_SHADER, ROOM]]) { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(prog, s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) root.console.warn(gl.getShaderInfoLog(s)); }
+    gl.linkProgram(prog);
+    if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      gl.useProgram(prog); gl.viewport(0, 0, w, h);
+      const at2 = (n) => gl.getUniformLocation(prog, n);
+      gl.uniform2f(at2('size'), w, h); gl.uniform2f(at2('door'), mid * px, at * px); gl.uniform1f(at2('side'), side * px); gl.uniform1f(at2('dot1'), px);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(from, 0, 0);
+    }
+    const lose = gl.getExtension('WEBGL_lose_context');
+    if (lose) lose.loseContext(); // it is only needed once
+  }
+  root.Door = { make, room };
 })(window);
