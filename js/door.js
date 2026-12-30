@@ -1,7 +1,7 @@
 /*
  * The vault's door in three dimensions, for the lock (js/lock.js): the icon's door (js/vault.js), whose every part is a solid: a thick
- * door with a stepped plug and its bolts behind it, an arm that lies on it, round hinges, pivots and rods, and a wheel on a shaft. Steel and
- * gold reflect one light from the upper left, and each part throws its shadow on what is under it. Drawn with WebGL 2, only when
+ * door with a stepped plug and its bolts behind it, an arm that lies on it, round hinges, pivots and rods, and a wheel on a shaft. Its
+ * colours are the drawing's own, laid on satin metal lit from the upper left, and each part throws its shadow on what is under it. Drawn with WebGL 2, only when
  * something changes: at rest it costs nothing. Its units are the icon's, from the door's middle: x right, y up, z toward you.
  */
 (function (root) {
@@ -109,6 +109,7 @@
   }
 
   // ---------------------------------------------------------------- the light on them
+  const rgb = (c) => `vec3(${[1, 3, 5].map((i) => (parseInt(c.slice(i, i + 2), 16) / 255).toFixed(4)).join(', ')})`;
   const VERTEX = `#version 300 es
     in vec3 at, no; in float metal; uniform mat4 place; uniform vec2 view; out vec3 world, way, own; flat out float stuff;
     void main() {
@@ -130,7 +131,7 @@
       }
       return s * sqrt(d);
     }
-    float under(float d, float high) { return 1. - .62 * (1. - smoothstep(-.35 * high, .75 * high + 2., d)); } // what a thing so high above leaves of the light
+    float under(float d, float high) { return 1. - .52 * (1. - smoothstep(-.35 * high, .75 * high + 2., d)); } // what a thing so high above leaves of the light
     float shade(vec2 p, float z) { // the light falls from the upper left, so a shadow lies lower the higher its thing is
       vec2 l = vec2(-.16, .42); float s = 1., h;
       h = ${TURN}. - z; { vec2 q = p + l * h; s *= under(abs(length(q) - ${V.WHEEL}.) - 8., h * .55); s *= under(length(q) - 19., h * .6); }
@@ -140,30 +141,36 @@
       if (z < ${ARM - 2}.) s *= under(plate(p + l * 14.), 12.);
       return s;
     }
-    float room(vec3 r) { // what the metal sees around it: a wide light above on the left, a strip on the left, a dark floor
-      float up = dot(r, normalize(vec3(-.42, .72, .55)));
-      return .30 + .50 * smoothstep(-.55, .95, up) + .62 * exp(-pow((dot(r, normalize(vec3(-.62, .28, .73))) - 1.) * 7., 2.)) + .20 * exp(-pow((r.x - .72) * 5., 2.)) * step(0., r.z);
-    }
+    // the drawing's own blends (js/vault.js): four colours along a line
+    vec3 along(float u, vec4 at, vec3 a, vec3 b, vec3 c, vec3 d) { return u < at.y ? mix(a, b, clamp((u - at.x) / (at.y - at.x), 0., 1.)) : u < at.z ? mix(b, c, (u - at.y) / (at.z - at.y)) : mix(c, d, clamp((u - at.z) / (at.w - at.z), 0., 1.)); }
+    float line(vec2 p, vec2 a, vec2 b) { a = vec2(a.x - ${V.X}., ${V.Y}. - a.y); b = vec2(b.x - ${V.X}., ${V.Y}. - b.y); return dot(p - a, b - a) / dot(b - a, b - a); }
     void main() {
-      vec3 n = normalize(way), v = normalize(vec3(0., 0., ${FAR}.) - world), glow = vec3(0.); int m = int(stuff + .5);
-      bool face = group > .5 && m == ${STEEL} && own.z > -.5 && own.z < .5; float wide = length(own.xy), lit = 1.;
-      if (face) n = normalize(n + .16 * vec3(own.xy / ${V.DOOR}., 0.)); // a little domed, so the light runs over it
-      if (group > .5 && m == ${DARK}) n = normalize(n + .10 * vec3((own.xy - vec2(-80., 0.)) / 130., 0.));
-      float k = room(reflect(-v, n)), edge = pow(1. - max(dot(n, v), 0.), 4.);
-      vec3 c = m == ${GOLD} ? mix(vec3(.40, .24, .05), vec3(1.05, .80, .38), smoothstep(.28, 1.05, k)) + vec3(.55, .48, .30) * smoothstep(1.02, 1.5, k)
-        : m == ${DARK} ? mix(vec3(.17, .26, .20), vec3(.70, .84, .74), smoothstep(.25, 1.25, k))
-        : m == ${HOLE} ? vec3(.10, .09, .05) * (.6 + k)
-        : mix(vec3(.24, .34, .28), vec3(.92, .965, .93), smoothstep(.22, m == ${STEEL} ? .96 : 1.12, k));
-      c += edge * .12;
+      vec3 n = normalize(way), glow = vec3(0.), c; int m = int(stuff + .5);
+      float round = .5 + .52 * clamp(4. * dot(n.xy, vec2(.707, -.707)), -1., 1.) * length(n.xy), lit = 1., front = smoothstep(-.1, .95, n.z), slide = n.x * .55; // where on a round bar; how much it faces us; the light slides over the door as it swings
+      vec3 steel = along(round, vec4(0., .32, .62, 1.), ${rgb('#6F9079')}, ${rgb('#FFFFFF')}, ${rgb('#CFE0D3')}, ${rgb('#5C7C66')});
+      bool face = group > .5 && m == ${STEEL} && own.z > -.5 && own.z < .5;
       if (face) {
-        float groove = abs(wide - ${V.DOOR - 19}.);
+        float groove = abs(length(own.xy) - ${V.DOOR - 19}.);
+        c = along(line(own.xy, vec2(150., 90.), vec2(400., 420.)) + slide, vec4(0., .45, .6, 1.), ${rgb('#FFFFFF')}, ${rgb('#E6F1E8')}, ${rgb('#F8FCF9')}, ${rgb('#B9D3BF')});
+        c = mix(${rgb('#8FB199')}, c, smoothstep(1.4, 2.6, groove)) * mix(vec3(.46, .60, .52), vec3(1.), front); // a groove all round
         lit = shade(own.xy, 0.);
-        c *= mix(vec3(.50, .64, .55), vec3(1.), smoothstep(1.2, 2.8, groove)); // a groove all round
-        float line = red * exp(-pow(groove / 4.6, 4.));
-        c = mix(c, vec3(.06, .01, .02), line); glow = vec3(.86, .22, .30) * line; // the groove alone lights red
-      } else if (group > .5 && m == ${DARK} && way.z > -.2) lit = shade(own.xy, own.z);
-      if (m == ${STEEL} && own.z < -29.) c *= .72; // the plug, that the wall holds
-      o = vec4(c * mix(vec3(.10, .20, .15), vec3(1.), lit) + glow, 1.);
+        float red1 = red * exp(-pow(groove / 4.6, 4.));
+        c = mix(c, vec3(.06, .01, .02), red1); glow = vec3(.86, .22, .30) * red1; // the groove alone lights red
+      } else if (m == ${DARK}) {
+        c = along(line(own.xy, vec2(100., 120.), vec2(270., 400.)) + slide, vec4(0., .45, .65, 1.), ${rgb('#A9C4B0')}, ${rgb('#7D9C87')}, ${rgb('#9DBAA5')}, ${rgb('#5F7F6A')});
+        c *= way.z > .9 || front > .9 ? 1. : mix(.58, 1.22, clamp(.5 + .6 * dot(n, vec3(-.5, .72, .3)), 0., 1.)); // its eased edge: light above, dark below
+        c *= mix(.68, 1., front); lit = shade(own.xy, own.z);
+      } else if (m == ${GOLD}) {
+        float bar = 1. - smoothstep(48., 54., length(own.xy)); // the spokes are lit across, as bars; the rim and the hub as the drawing's disc, and round
+        vec3 disc = along(line(world.xy, vec2(170., 160.), vec2(340., 350.)), vec4(0., .45, .62, 1.), ${rgb('#FFDC8A')}, ${rgb('#E0A63A')}, ${rgb('#F6CC72')}, ${rgb('#9A650F')});
+        vec3 spoke = along(round, vec4(0., .35, .7, 1.), ${rgb('#A66E12')}, ${rgb('#FFE09A')}, ${rgb('#D09E45')}, ${rgb('#9A650F')});
+        float up = dot(n, normalize(vec3(-.42, .62, .66)));
+        disc = disc * mix(.56, 1.04, smoothstep(-.5, .8, up)) + vec3(.06, .08, .11) * smoothstep(.84, 1., up);
+        c = mix(disc, spoke, length(own.xy) < 21. ? 0. : bar);
+      } else if (m == ${HOLE}) c = own.z > 50. ? ${rgb('#7A500C')} : ${rgb('#4C6656')};
+      else c = mix(steel, steel * vec3(.74, .86, .79), m == ${STEEL} && own.z < -1. ? 1. : 0.);
+      if (m == ${STEEL} && own.z < -29.) c = mix(c, ${rgb('#8FB199')}, .5) * .86; // the plug, that the wall holds
+      o = vec4(c * mix(vec3(.30, .42, .35), vec3(1.), lit) + glow, 1.);
     }`;
 
   const turnZ = (t) => { const c = Math.cos(t), s = Math.sin(t); return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; };
