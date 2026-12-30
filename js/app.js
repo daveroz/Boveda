@@ -106,9 +106,9 @@
    */
   const FAMILY = {
     sand: ['#B5A18A', '#8D7A61', '#6F5D44'], // income
-    navy: ['#8DB6E4', '#5E95D6', '#3A78BE', '#1F4F90'], // expenses, and the money to spend from
-    olive: ['#D3C968', '#BDB347', '#A9A033', '#716C20'], // savings
-    chestnut: ['#F0A09F', '#DC7179', '#CB5560', '#963642'], // debt
+    navy: ['#9CB8D9', '#7699C4', '#567CAA', '#32537F'], // expenses, and the money to spend from
+    olive: ['#C8C184', '#B4AC6A', '#99924F', '#6A6335'], // savings
+    chestnut: ['#E0A8A5', '#CB8183', '#B56266', '#88464A'], // debt
     stone: ['#BCB7AC', '#A09B90', '#827D73', '#57534B'], // funds, the long term
   };
   // each section of Balance: the family its total wears, as a group's total on the planner wears its own
