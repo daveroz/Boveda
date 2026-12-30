@@ -642,20 +642,18 @@ textarea.well { resize: vertical; min-height: 80px; }
    one square (--side) around the door's middle; the wall has the doorway cut out of it, and the app is behind that */
 .locked body > :not(.lock), .locked .sal-head { visibility: hidden !important; }
 .locked body { overflow: hidden; }
-.lock { position: fixed; inset: 0; z-index: 50; overflow: hidden; --side: min(92vw, 46vh, 380px); --at: max(calc(var(--inset-top) + var(--side) / 2), 30vh);
+.lock { position: fixed; inset: 0; z-index: 50; overflow: hidden; --side: min(78vw, 39vh, 322px); --at: max(calc(var(--inset-top) + var(--side) / 2), 31vh); --wide: calc(var(--side) * 1.476); /* js/lock.js puts them on whole pixels */
   --mid: calc(50vw + var(--side) * 0.0167); } /* the door's middle: a little right, so that the door and its hinges together stand in the screen's */
 .lock[hidden] { display: none; }
 .v-defs { position: absolute; }
 .v-room { position: absolute; left: var(--mid); top: var(--at); width: 0; height: 0; will-change: transform; }
 .v-shake { position: absolute; width: var(--side); height: var(--side); left: calc(var(--side) / -2); top: calc(var(--side) / -2); perspective: 1100px; will-change: transform; }
-.v-shake canvas { position: absolute; left: 50%; top: 50%; width: calc(var(--side) * var(--across)); height: calc(var(--side) * var(--across)); transform: translate(-50%, -50%); }
-/* the wall: the app's silk in its greens (assets/wall.webp, and js/light.js moving it), sinking into the dark toward the foot; the screen's size, as it only ever grows.
+.v-shake canvas { position: absolute; left: calc((var(--side) - var(--wide)) / 2); top: calc((var(--side) - var(--wide)) / 2); width: var(--wide); height: var(--wide); }
+/* the wall: near black, with one quiet green light behind the door, and a little grain so that it melts away without a ring. Only as big as the screen, as it only ever grows.
    The doorway is 0.345 of the square, a little inside the door's rim (0.386) */
 .v-wall, .v-jamb { position: absolute; left: calc(var(--mid) * -1); top: calc(var(--at) * -1); width: 100vw; height: 100vh; }
-.v-wall { background: var(--bg); -webkit-mask-image: radial-gradient(circle at var(--mid) var(--at), transparent calc(var(--side) * 0.35), #000 calc(var(--side) * 0.35 + 1px)); mask-image: radial-gradient(circle at var(--mid) var(--at), transparent calc(var(--side) * 0.35), #000 calc(var(--side) * 0.35 + 1px)); }
-.v-silk { position: absolute; inset: 0; background: url('../assets/wall.webp') top / cover no-repeat; }
-.v-silk canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.v-wall::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(2 5 3 / 0.1), rgb(2 5 3 / 0.2) 45%, rgb(2 5 3 / 0.82)); }
+.v-wall { background: radial-gradient(circle at var(--mid) calc(var(--at) - var(--side) * 0.12), #1A3527 0%, #14291E 22%, #0D1C14 42%, #08110C 64%, #040906 84%, var(--bg) 100%); -webkit-mask-image: radial-gradient(circle at var(--mid) var(--at), transparent calc(var(--side) * 0.35), #000 calc(var(--side) * 0.35 + 1px)); mask-image: radial-gradient(circle at var(--mid) var(--at), transparent calc(var(--side) * 0.35), #000 calc(var(--side) * 0.35 + 1px)); }
+.v-wall::after { content: ''; position: absolute; inset: 0; background: url('../vendor/paper/noise.png') 0 0 / 64px; opacity: 0.05; mix-blend-mode: soft-light; }
 .v-jamb { background: radial-gradient(circle at var(--mid) var(--at), transparent calc(var(--side) * 0.345), #C9DECE calc(var(--side) * 0.345 + 1px), #7D9C87 calc(var(--side) * 0.357), #2C4636 calc(var(--side) * 0.37), rgb(4 12 8 / 0.7) calc(var(--side) * 0.375), rgb(4 12 8 / 0) calc(var(--side) * 0.43)); }
 /* the door's shadow on it */
 .v-cast { position: absolute; left: -9%; top: -3%; width: 122%; height: 122%; border-radius: 50%; background: radial-gradient(circle closest-side, rgb(0 8 4 / 0.75) 58%, rgb(0 8 4 / 0.5) 70%, rgb(0 8 4 / 0.16) 86%, transparent); }

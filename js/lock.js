@@ -1,6 +1,6 @@
 /*
  * The lock: the vault's door over the whole app until the phone knows its owner. The Android app listens for the
- * finger and keeps whether it is locked (MainActivity, the lock); this only shows the door, on a wall of the app's silk in its greens,
+ * finger and keeps whether it is locked (MainActivity, the lock); this only shows the door, on a dark wall with one quiet light behind it,
  * above the place of the sensor, or of the phone's own sheet where it shows one:
  *   finger()     it listens: says so, and offers the phone's PIN
  *   opened()     the wheel turns, the rods and bolts draw back, the door comes ajar on the light inside, and the app is there
@@ -22,15 +22,24 @@
 
   function draw() {
     if (el.firstChild) return;
-    el.innerHTML = `<div class="v-room" aria-hidden="true"><div class="v-wall"><i class="v-silk"></i></div><div class="v-jamb"></div><div class="v-dark"></div>
-        <div class="v-shake"><div class="v-cast"></div><canvas style="--across:${ACROSS / SIDE}"></canvas></div></div>
+    el.innerHTML = `<div class="v-room" aria-hidden="true"><div class="v-wall"></div><div class="v-jamb"></div><div class="v-dark"></div>
+        <div class="v-shake"><div class="v-cast"></div><canvas></canvas></div></div>
       <div class="v-say"><p role="status"></p><button class="btn lit" hidden>${T('Unlock')}</button></div>`;
+    root.addEventListener('resize', fit);
     $('button').addEventListener('click', () => { if (pin) app().lockPin(); else ask(); });
     try { solid = root.Door.make($('canvas'), ACROSS); } catch (e) { solid = null; }
     if (solid) {
       new ResizeObserver(() => solid && solid.show()).observe($('canvas'));
       $('canvas').addEventListener('webglcontextlost', flat); // the phone took the graphics back
     } else flat();
+  }
+  /** Puts the door on the screen's own pixels, so that no edge of a layer falls between two and shows as a line. */
+  function fit() {
+    if (el.hidden) return;
+    for (const k of ['side', 'at', 'mid', 'wide']) el.style.removeProperty('--' + k);
+    const px = root.devicePixelRatio || 1, even = (v) => 2 * Math.round(v * px / 2) / px, room = $('.v-room').getBoundingClientRect(), side = even($('.v-shake').offsetWidth);
+    const at = { side, wide: even(side * ACROSS / SIDE), mid: Math.round(room.left * px) / px, at: Math.round(room.top * px) / px };
+    for (const k in at) el.style.setProperty('--' + k, at[k] + 'px');
   }
   function flat() {
     solid = null;
@@ -45,7 +54,7 @@
     $('.v-say p').textContent = text || ''; b.hidden = !button; pin = button === 'pin';
     b.textContent = T(pin ? 'Use screen lock' : 'Unlock'); b.classList.toggle('lit', !pin);
   };
-  const silk = () => { if (root.Light) root.Light.place(); }; // it moves on the wall, or on the page, never on both (js/light.js)
+  const silk = () => { if (root.Light) root.Light.place(); }; // the page's rests while the door is shut (js/light.js)
   function calm() {
     cancelAnimationFrame(going); going = 0;
     for (const a of el.getAnimations({ subtree: true })) a.cancel();
@@ -74,7 +83,7 @@
     if (opening) opening.stop();
     locked = true;
     el.hidden = false;
-    calm(); say('');
+    fit(); calm(); say('');
     document.documentElement.classList.add('locked'); // nothing behind it can be seen, tapped or read out
     if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     silk();

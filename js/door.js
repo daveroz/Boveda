@@ -146,6 +146,7 @@
     }
     void main() {
       vec3 n = normalize(way), v = normalize(vec3(0., 0., ${FAR}.) - world), glow = vec3(0.); int m = int(stuff + .5);
+      if (m == ${DARK} && dot(way, vec3(0., 0., ${FAR}.) - world) < 0.) discard; // a side of the arm that faces away, seen edge-on, would show through as a line
       bool face = group > .5 && m == ${STEEL} && own.z > -.5 && own.z < .5; float wide = length(own.xy), lit = 1.;
       if (face) n = normalize(n + .16 * vec3(own.xy / ${V.DOOR}., 0.)); // a little domed, so the light runs over it
       if (group > .5 && m == ${DARK}) n = normalize(n + .10 * vec3((own.xy - vec2(-80., 0.)) / 130., 0.));
