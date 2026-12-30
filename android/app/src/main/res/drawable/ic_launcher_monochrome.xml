@@ -1,11 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The themed icon's silhouette: the vault's door, drawn by tools/icon.js -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <group android:translateX="54" android:translateY="54" android:scaleX="0.14063" android:scaleY="0.14063">
-        <group android:translateX="-256" android:translateY="-256">
-            <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.3" android:fillType="evenOdd" android:pathData="M158 74H354A84 84 0 0 1 438 158V354A84 84 0 0 1 354 438H158A84 84 0 0 1 74 354V158A84 84 0 0 1 158 74ZM106 256A150 150 0 1 0 406 256A150 150 0 1 0 106 256Z" />
-            <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M100.0 256.0A156 156 0 1 0 412.0 256.0A156 156 0 1 0 100.0 256.0ZM156.0 256.0A100 100 0 1 0 356.0 256.0A100 100 0 1 0 156.0 256.0ZM363.2 305.4A12 12 0 1 0 387.2 305.4A12 12 0 1 0 363.2 305.4ZM293.4 375.2A12 12 0 1 0 317.4 375.2A12 12 0 1 0 293.4 375.2ZM194.6 375.2A12 12 0 1 0 218.6 375.2A12 12 0 1 0 194.6 375.2ZM124.8 305.4A12 12 0 1 0 148.8 305.4A12 12 0 1 0 124.8 305.4ZM124.8 206.6A12 12 0 1 0 148.8 206.6A12 12 0 1 0 124.8 206.6ZM194.6 136.8A12 12 0 1 0 218.6 136.8A12 12 0 1 0 194.6 136.8ZM293.4 136.8A12 12 0 1 0 317.4 136.8A12 12 0 1 0 293.4 136.8ZM363.2 206.6A12 12 0 1 0 387.2 206.6A12 12 0 1 0 363.2 206.6Z" />
-            <path android:fillColor="#FFFFFFFF" android:pathData="M225.0 256.0A31 31 0 1 0 287.0 256.0A31 31 0 1 0 225.0 256.0ZM246.0 256.0L266.0 256.0L266.0 190.0L246.0 190.0ZM239.0 190.0A17 17 0 1 0 273.0 190.0A17 17 0 1 0 239.0 190.0ZM261.0 247.3L251.0 264.7L308.2 297.7L318.2 280.3ZM296.2 289.0A17 17 0 1 0 330.2 289.0A17 17 0 1 0 296.2 289.0ZM261.0 264.7L251.0 247.3L193.8 280.3L203.8 297.7ZM181.8 289.0A17 17 0 1 0 215.8 289.0A17 17 0 1 0 181.8 289.0Z" />
+    <group android:translateX="12.698" android:translateY="14.4" android:scaleX="0.15469" android:scaleY="0.15469">
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:fillAlpha="0.4" android:pathData="M110 256A162 162 0 1 0 434 256A162 162 0 1 0 110 256ZM192 256A80 80 0 1 0 352 256A80 80 0 1 0 192 256Z" />
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M110 256A162 162 0 1 0 434 256A162 162 0 1 0 110 256ZM122 256A150 150 0 1 0 422 256A150 150 0 1 0 122 256Z" />
+        <group android:rotation="-148" android:pivotX="272" android:pivotY="256">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M267.5,338h9a3,3 0 0 1 3,3v42a3,3 0 0 1 -3,3h-9a3,3 0 0 1 -3,-3v-42a3,3 0 0 1 3,-3z" />
         </group>
+        <group android:rotation="-148" android:pivotX="272" android:pivotY="256">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M257,372h30a3,3 0 0 1 3,3v22a3,3 0 0 1 -3,3h-30a3,3 0 0 1 -3,-3v-22a3,3 0 0 1 3,-3z" />
+        </group>
+        <group android:rotation="-32" android:pivotX="272" android:pivotY="256">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M267.5,338h9a3,3 0 0 1 3,3v42a3,3 0 0 1 -3,3h-9a3,3 0 0 1 -3,-3v-42a3,3 0 0 1 3,-3z" />
+        </group>
+        <group android:rotation="-32" android:pivotX="272" android:pivotY="256">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M257,372h30a3,3 0 0 1 3,3v22a3,3 0 0 1 -3,3h-30a3,3 0 0 1 -3,-3v-22a3,3 0 0 1 3,-3z" />
+        </group>
+        <group android:rotation="90" android:pivotX="272" android:pivotY="256">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M267.5,338h9a3,3 0 0 1 3,3v62a3,3 0 0 1 -3,3h-9a3,3 0 0 1 -3,-3v-62a3,3 0 0 1 3,-3z" />
+        </group>
+        <path android:fillColor="#FFFFFFFF" android:pathData="M103,100h30a7,7 0 0 1 7,7v90a7,7 0 0 1 -7,7h-30a7,7 0 0 1 -7,-7v-90a7,7 0 0 1 7,-7z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M103,308h30a7,7 0 0 1 7,7v90a7,7 0 0 1 -7,7h-30a7,7 0 0 1 -7,-7v-90a7,7 0 0 1 7,-7z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M259,88h26a7,7 0 0 1 7,7v86a7,7 0 0 1 -7,7h-26a7,7 0 0 1 -7,-7v-86a7,7 0 0 1 7,-7z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M259,324h26a7,7 0 0 1 7,7v86a7,7 0 0 1 -7,7h-26a7,7 0 0 1 -7,-7v-86a7,7 0 0 1 7,-7z" />
+        <group android:rotation="-60" android:pivotX="272" android:pivotY="256">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M269.5,256h5a3,3 0 0 1 3,3v58a3,3 0 0 1 -3,3h-5a3,3 0 0 1 -3,-3v-58a3,3 0 0 1 3,-3z" />
+        </group>
+        <group android:rotation="0" android:pivotX="272" android:pivotY="256">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M269.5,256h5a3,3 0 0 1 3,3v58a3,3 0 0 1 -3,3h-5a3,3 0 0 1 -3,-3v-58a3,3 0 0 1 3,-3z" />
+        </group>
+        <group android:rotation="60" android:pivotX="272" android:pivotY="256">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M269.5,256h5a3,3 0 0 1 3,3v58a3,3 0 0 1 -3,3h-5a3,3 0 0 1 -3,-3v-58a3,3 0 0 1 3,-3z" />
+        </group>
+        <group android:rotation="120" android:pivotX="272" android:pivotY="256">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M269.5,256h5a3,3 0 0 1 3,3v58a3,3 0 0 1 -3,3h-5a3,3 0 0 1 -3,-3v-58a3,3 0 0 1 3,-3z" />
+        </group>
+        <group android:rotation="180" android:pivotX="272" android:pivotY="256">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M269.5,256h5a3,3 0 0 1 3,3v58a3,3 0 0 1 -3,3h-5a3,3 0 0 1 -3,-3v-58a3,3 0 0 1 3,-3z" />
+        </group>
+        <group android:rotation="240" android:pivotX="272" android:pivotY="256">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M269.5,256h5a3,3 0 0 1 3,3v58a3,3 0 0 1 -3,3h-5a3,3 0 0 1 -3,-3v-58a3,3 0 0 1 3,-3z" />
+        </group>
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M200 256A72 72 0 1 0 344 256A72 72 0 1 0 200 256ZM216 256A56 56 0 1 0 328 256A56 56 0 1 0 216 256Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M254 256A18 18 0 1 0 290 256A18 18 0 1 0 254 256Z" />
     </group>
 </vector>

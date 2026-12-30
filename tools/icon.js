@@ -1,4 +1,4 @@
-/* Budgetwise's icon: a vault's round door, white, with its bolts and a gold handle, in a see-through frame on a banknote's green.
+/* Budgetwise's icon: a vault's round door on a banknote's green, hung on a steel arm with two heavy hinges, a gold wheel at its middle and three rods.
  *
  *     node tools/icon.js [<file.png>]      writes the app's icons, or one 512 px picture of it (needs Playwright and its Chromium)
  *
@@ -8,32 +8,57 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), RES = path.join(ROOT, 'android/app/src/main/res');
-const DOOR = 'M100.0 256.0A156 156 0 1 0 412.0 256.0A156 156 0 1 0 100.0 256.0ZM156.0 256.0A100 100 0 1 0 356.0 256.0A100 100 0 1 0 156.0 256.0ZM363.2 305.4A12 12 0 1 0 387.2 305.4A12 12 0 1 0 363.2 305.4ZM293.4 375.2A12 12 0 1 0 317.4 375.2A12 12 0 1 0 293.4 375.2ZM194.6 375.2A12 12 0 1 0 218.6 375.2A12 12 0 1 0 194.6 375.2ZM124.8 305.4A12 12 0 1 0 148.8 305.4A12 12 0 1 0 124.8 305.4ZM124.8 206.6A12 12 0 1 0 148.8 206.6A12 12 0 1 0 124.8 206.6ZM194.6 136.8A12 12 0 1 0 218.6 136.8A12 12 0 1 0 194.6 136.8ZM293.4 136.8A12 12 0 1 0 317.4 136.8A12 12 0 1 0 293.4 136.8ZM363.2 206.6A12 12 0 1 0 387.2 206.6A12 12 0 1 0 363.2 206.6Z'; // its bolts and its middle are holes in it (even-odd)
-const HANDLE = 'M225.0 256.0A31 31 0 1 0 287.0 256.0A31 31 0 1 0 225.0 256.0ZM246.0 256.0L266.0 256.0L266.0 190.0L246.0 190.0ZM239.0 190.0A17 17 0 1 0 273.0 190.0A17 17 0 1 0 239.0 190.0ZM261.0 247.3L251.0 264.7L308.2 297.7L318.2 280.3ZM296.2 289.0A17 17 0 1 0 330.2 289.0A17 17 0 1 0 296.2 289.0ZM261.0 264.7L251.0 247.3L193.8 280.3L203.8 297.7ZM181.8 289.0A17 17 0 1 0 215.8 289.0A17 17 0 1 0 181.8 289.0Z'; // a hub, three rods and their knobs
-const FRAME = 'M158 74H354A84 84 0 0 1 438 158V354A84 84 0 0 1 354 438H158A84 84 0 0 1 74 354V158A84 84 0 0 1 158 74ZM106 256A150 150 0 1 0 406 256A150 150 0 1 0 106 256Z'; // open behind the door (even-odd)
-const PLACE = [0, 0], SIZE = 1;
-const ON = `translate(256 256) scale(${SIZE}) translate(${PLACE[0] - 256} ${PLACE[1] - 256})`;
+// The door in its own units: its middle, where the wheel turns, is at X, Y
+const X = 272, Y = 256;
+const PLACE = [267, 256], SIZE = 1.1; // what stands in the icon's middle: the wheel, as the eye goes to it, but for the little the hinges stick out
+const ON = `translate(256 256) scale(${SIZE}) translate(${-PLACE[0]} ${-PLACE[1]})`;
 
-const blend = (id, line, stops) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" ${line}>${stops.map(([at, c]) => `<stop offset="${at}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+const blend = (id, line, stops, units = 'userSpaceOnUse') => `<linearGradient id="${id}" gradientUnits="${units}" ${line}>${stops.map(([at, c]) => `<stop offset="${at}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+const ACROSS = 'x1="0" y1="0" x2="1" y2="0"', OWN = 'objectBoundingBox'; // a round bar's light, from one side of it to the other
+const drop = (id, dy, blur, much) => `<filter id="${id}" filterUnits="userSpaceOnUse" x="-60" y="-60" width="640" height="640" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="${dy}" stdDeviation="${blur}" flood-color="#000" flood-opacity="${much}"/></filter>`;
 const DEFS = `<defs>${blend('ground', 'x1="0" x2="0" y1="0" y2="512"', [[0, '#1F5136'], [1, '#07170E']])}
-  ${blend('white', 'x1="0" x2="0" y1="100" y2="412"', [[0, '#FFFFFF'], [.3, '#FFFFFF'], [.5, '#F9FDF9'], [.7, '#ECF7EE'], [.86, '#DBEFDF'], [1, '#C9E6D0']])}
-  ${blend('gold', 'x1="196" y1="196" x2="316" y2="316"', [[0, '#FFE08C'], [1, '#C48A22']])}
-  <filter id="shade" filterUnits="userSpaceOnUse" x="-60" y="-60" width="640" height="640" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000" flood-opacity=".42"/></filter></defs>`;
-const MARK = `<g transform="${ON}"><path d="${FRAME}" fill="#CDF3D3" fill-opacity=".28" fill-rule="evenodd"/>
-  <path d="${DOOR}" fill="url(#white)" fill-rule="evenodd" filter="url(#shade)"/><path d="${HANDLE}" fill="url(#gold)" filter="url(#shade)"/></g>`;
+  ${blend('door', 'x1="150" y1="90" x2="400" y2="420"', [[0, '#FFFFFF'], [.45, '#E6F1E8'], [.6, '#F8FCF9'], [1, '#B9D3BF']])}
+  ${blend('arm', 'x1="100" y1="120" x2="270" y2="400"', [[0, '#A9C4B0'], [.45, '#7D9C87'], [.65, '#9DBAA5'], [1, '#5F7F6A']])}
+  ${blend('barrel', ACROSS, [[0, '#6F9079'], [.3, '#FFFFFF'], [.6, '#CFE0D3'], [1, '#5C7C66']], OWN)}
+  ${blend('rod', ACROSS, [[0, '#8FB199'], [.35, '#FFFFFF'], [1, '#7F9F88']], OWN)}
+  ${blend('spoke', ACROSS, [[0, '#A66E12'], [.35, '#FFE09A'], [1, '#9A650F']], OWN)}
+  ${blend('gold', 'x1="170" y1="160" x2="340" y2="350"', [[0, '#FFDC8A'], [.45, '#E0A63A'], [.62, '#F6CC72'], [1, '#9A650F']])}
+  ${drop('shade', 14, 14, .42)}${drop('near', 5, 5, .5)}</defs>`;
+
+const disc = (r) => `M${X - r} ${Y}A${r} ${r} 0 1 0 ${X + r} ${Y}A${r} ${r} 0 1 0 ${X - r} ${Y}Z`;
+const ARM = 'M120 128H208L240 160H280V198H232L212 218V294L232 314H280V352H240L208 384H120V316H142L156 302V210L142 196H120Z';
+const BARRELS = [[118, 100, 44, 104], [118, 308, 44, 104], [272, 88, 40, 100], [272, 324, 40, 100]]; // its two hinges, and the pivots at the door's middle: x of the middle, top, width, height
+const RODS = [-58, 58], REACH = 130, WHEEL = 64, RIM = 16, SPOKES = 6; // degrees; how far the rods go; the wheel's radius, thickness and arms
+const bar = (turn, from, to, w, fill) => { // a round bar from the door's middle outwards, at so many degrees
+  return `<rect x="${X - w / 2}" y="${Y + from}" width="${w}" height="${to - from}" rx="3" fill="url(#${fill})" transform="rotate(${turn - 90} ${X} ${Y})"/>`;
+};
+const near = (inner) => `<g filter="url(#near)">${inner}</g>`;
+const MARK = `<g transform="${ON}"><path d="${disc(162)}" fill="url(#door)" filter="url(#shade)"/><path d="${disc(143)}" fill="none" stroke="#8FB199" stroke-width="4"/>
+  <path d="${ARM}" fill="url(#arm)" stroke="url(#arm)" stroke-width="10" stroke-linejoin="round" filter="url(#near)"/>
+  ${RODS.map((t) => near(bar(t, 4, REACH, 15, 'rod') + bar(t, REACH - 30, REACH - 4, 26, 'rod') + bar(t, REACH - 10, REACH + 16, 38, 'barrel'))).join('')}${near(bar(180, 10, 158, 15, 'rod'))}
+  ${BARRELS.map(([x, y, w, h]) => near(`<rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" rx="7" fill="url(#barrel)"/><rect x="${x - w / 2}" y="${y + h / 2 - 2.5}" width="${w}" height="5" fill="#2C4636" fill-opacity=".75"/>`)).join('')}
+  ${near(`${Array.from({ length: SPOKES }, (_, i) => bar(30 + i * 360 / SPOKES, 0, WHEEL, RIM * .8, 'spoke')).join('')}<path d="${disc(WHEEL + RIM / 2)}${disc(WHEEL - RIM / 2)}" fill="url(#gold)" fill-rule="evenodd"/><circle cx="${X}" cy="${Y}" r="${RIM * 1.15}" fill="url(#gold)"/><circle cx="${X}" cy="${Y}" r="${RIM * .45}" fill="#7A500C"/>`)}</g>`;
 const GROUND = '<rect x="-128" y="-128" width="768" height="768" fill="url(#ground)"/>';
 const SHOWN = [0, 512], WHOLE = [-128, 768];
 
-/** The silhouette for themed icons, on the 108 grid: the frame see-through, as in the icon. */
+/** The silhouette for themed icons, on the 108 grid: one colour, so the door and its arm are see-through and the rest is solid. */
 function silhouette() {
-  const k = 72 / 512, group = (inner) => `    <group android:translateX="${18 + 256 * k}" android:translateY="${18 + 256 * k}" android:scaleX="${(SIZE * k).toFixed(5)}" android:scaleY="${(SIZE * k).toFixed(5)}">
-        <group android:translateX="${PLACE[0] - 256}" android:translateY="${PLACE[1] - 256}">\n${inner}\n        </group>\n    </group>`;
+  const k = 72 / 512 * SIZE, full = 'android:fillColor="#FFFFFFFF"';
+  const solid = (d, more = '') => `        <path ${full}${more} android:pathData="${d}" />`;
+  const box = (x, y, w, h, r) => `M${x + r},${y}h${w - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${h - 2 * r}a${r},${r} 0 0 1 -${r},${r}h-${w - 2 * r}a${r},${r} 0 0 1 -${r},-${r}v-${h - 2 * r}a${r},${r} 0 0 1 ${r},-${r}z`;
+  const turned = (turn, from, to, w) => `        <group android:rotation="${turn - 90}" android:pivotX="${X}" android:pivotY="${Y}">\n    ${solid(box(X - w / 2, Y + from, w, to - from, 3))}\n        </group>`;
+  const even = ' android:fillType="evenOdd"';
   return `<?xml version="1.0" encoding="utf-8"?>
 <!-- The themed icon's silhouette: the vault's door, drawn by tools/icon.js -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-${group(`            <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.3" android:fillType="evenOdd" android:pathData="${FRAME}" />
-            <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="${DOOR}" />
-            <path android:fillColor="#FFFFFFFF" android:pathData="${HANDLE}" />`)}
+    <group android:translateX="${+(54 - PLACE[0] * k).toFixed(3)}" android:translateY="${+(54 - PLACE[1] * k).toFixed(3)}" android:scaleX="${k.toFixed(5)}" android:scaleY="${k.toFixed(5)}">
+${[solid(disc(162) + disc(WHEEL + RIM / 2 + 8), even + ' android:fillAlpha="0.4"'),
+    solid(disc(162) + disc(150), even),
+    ...RODS.flatMap((t) => [turned(t, WHEEL + 18, REACH, 15), turned(t, REACH - 14, REACH + 14, 36)]), turned(180, WHEEL + 18, 150, 15),
+    ...BARRELS.map(([x, y, w, h]) => solid(box(x - w / 2, y, w, h, 7))),
+    ...Array.from({ length: SPOKES }, (_, i) => turned(30 + i * 360 / SPOKES, 0, WHEEL, 11)),
+    solid(disc(WHEEL + RIM / 2) + disc(WHEEL - RIM / 2), even), solid(disc(18))].join('\n')}
+    </group>
 </vector>
 `;
 }
