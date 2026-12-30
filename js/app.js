@@ -589,7 +589,7 @@
     // where that light lies, as wide as what the line's draw-in uncovers: each salary's side to side and top, and the shape it stays in (js/light.js spray)
     const steps = dated.map((r, i) => [X(ms[i]), X(Math.min(cut, i < n - 1 ? ms[i + 1] : t1)), Y(r.amount)]).filter(([x, to, y]) => to > x && H - y > 0.5);
     const light = shown ? `<span class="sal-light sweep" data-keep style="left:${f(x0 / W * 100)}%;width:${f((x1 - x0) / W * 100)}%;height:${f(H / (H + 18) * 100)}%"
-            data-from="${f(x0)}" data-wide="${f(x1 - x0)}" data-tall="${H}" data-steps="${steps.map((q) => q.map(f).join(' ')).join(',')}" data-shape="${under}"></span>` : '';
+            data-from="${f(x0)}" data-wide="${f(x1 - x0)}" data-tall="${H}" data-near="${f(dotX[pick])}" data-steps="${steps.map((q) => q.map(f).join(' ')).join(',')}" data-shape="${under}"></span>` : '';
     out.push(`<g class="sweep"><rect class="box" x="${f(x0)}" y="-6" width="${f(x1 - x0)}" height="${H + 12}"/>`
       + `${shown ? `<path class="run" d="${path(past)}"/>` : ''}`
       + `${ahead.length > 1 ? `<path class="ahead" d="${path(ahead)}"/>` : ''}</g>`);
@@ -645,6 +645,8 @@
     el.setAttribute('aria-valuenow', i);
     el.setAttribute('aria-valuetext', JSON.parse(el.dataset.says)[i]);
     ui.salId = el.dataset.ids.split(' ')[i];
+    const light = $('.sal-light', panel);
+    if (light) { light.dataset.near = $('.sal-sel.on .dot', panel).getAttribute('cx'); window.Light.spray(light); }
     MO.pop($('.sal-sel.on .dot', panel));
     MO.roll($('.sal-head.on .bal-fig', panel));
   }
