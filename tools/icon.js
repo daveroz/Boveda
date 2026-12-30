@@ -2,6 +2,7 @@
  *
  *     node tools/icon.js [<file.png>]      writes the app's icons, or one 512 px picture of it (needs Playwright and its Chromium)
  *
+ * The door is the lock's own, solid (js/door.js), pictured as it stands shut, so the icon and the lock are one thing in one light.
  * Its units are 512 across what launchers show, about the middle 72 dp of the adaptive icon's 108.
  */
 'use strict';
@@ -10,10 +11,11 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), RES = path.join(ROOT, 'android/app/src/main/res');
 const V = require('../js/vault.js'); // the door itself, shared with the app's lock
 const { X, Y, WHEEL, RIM, REACH, SPOKES, disc } = V, BARRELS = [...V.HINGES, ...V.PIVOTS];
-const PLACE = [267, 256], SIZE = 1.1; // what stands in the icon's middle: the wheel, as the eye goes to it, but for the little the hinges stick out
+const PLACE = [267, 256], SIZE = 1.075; // what stands in the icon's middle: the wheel, as the eye goes to it, but for the little the hinges stick out
 const ON = `translate(256 256) scale(${SIZE}) translate(${-PLACE[0]} ${-PLACE[1]})`;
 const DEFS = `<defs>${V.blend('ground', 'x1="0" x2="0" y1="0" y2="512"', [[0, '#1F5136'], [1, '#07170E']])}${V.DEFS}</defs>`;
-const MARK = `<g transform="${ON}">${V.plate}${V.RODS.map(V.rod).join('')}${V.hinges}${V.pivots}${V.wheel}</g>`;
+const ACROSS = 440; // the square around the door that is pictured
+const mark = (door) => `<g transform="${ON}"><image href="${door}" x="${X - ACROSS / 2}" y="${Y - ACROSS / 2}" width="${ACROSS}" height="${ACROSS}" filter="url(#v-shade)"/></g>`;
 const GROUND = '<rect x="-128" y="-128" width="768" height="768" fill="url(#ground)"/>';
 const SHOWN = [0, 512], WHOLE = [-128, 768];
 
@@ -40,10 +42,14 @@ ${[solid(disc(V.DOOR) + disc(WHEEL + RIM / 2 + 8), even + ' android:fillAlpha="0
 }
 
 (async () => {
-  const browser = await chromium.launch(), page = await browser.newPage();
-  const draw = async (file, px, { view = SHOWN, mark = true, back = true, round = 0 }) => {
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), page = await browser.newPage();
+  await page.setContent('<canvas style="width:1760px;height:1760px"></canvas>');
+  for (const f of ['vault', 'door']) await page.addScriptTag({ path: path.join(ROOT, `js/${f}.js`) });
+  const MARK = mark(await page.evaluate((across) => { const c = document.querySelector('canvas'); window.Door.make(c, across).show({}); return c.toDataURL(); }, ACROSS));
+  const draw = async (file, px, { view = SHOWN, door = true, back = true, round = 0 }) => {
     await page.setViewportSize({ width: px, height: px });
-    await page.setContent(`<style>html,body{margin:0;background:none}svg{display:block;border-radius:${round * 100}%}</style><svg width="${px}" height="${px}" viewBox="${view[0]} ${view[0]} ${view[1]} ${view[1]}">${DEFS}${back ? GROUND : ''}${mark ? MARK : ''}</svg>`);
+    await page.setContent(`<style>html,body{margin:0;background:none}svg{display:block;border-radius:${round * 100}%}</style><svg width="${px}" height="${px}" viewBox="${view[0]} ${view[0]} ${view[1]} ${view[1]}">${DEFS}${back ? GROUND : ''}${door ? MARK : ''}</svg>`);
+    await page.evaluate(() => Promise.all([...document.querySelectorAll('image')].map((i) => i.decode && i.decode())));
     await page.screenshot({ path: file, omitBackground: true });
   };
   if (process.argv[2]) await draw(process.argv[2], 512, { round: .22 });
@@ -51,7 +57,7 @@ ${[solid(disc(V.DOOR) + disc(WHEEL + RIM / 2 + 8), even + ' android:fillAlpha="0
     for (const [dpi, k] of [['mdpi', 1], ['hdpi', 1.5], ['xhdpi', 2], ['xxhdpi', 3], ['xxxhdpi', 4]]) {
       const to = (name) => path.join(RES, `mipmap-${dpi}`, name + '.png');
       await draw(to('ic_launcher_foreground'), 108 * k, { view: WHOLE, back: false });
-      await draw(to('ic_launcher_background'), 108 * k, { view: WHOLE, mark: false });
+      await draw(to('ic_launcher_background'), 108 * k, { view: WHOLE, door: false });
       await draw(to('ic_launcher'), 48 * k, { round: .22 });
       await draw(to('ic_launcher_round'), 48 * k, { round: .5 });
     }
