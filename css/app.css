@@ -2,7 +2,7 @@
  * Budgetwise in Nova, the driver display, as Nova's repository now draws it: one curve for every shape that stands on its
  * own, halved for what is inside it (see "the corner rule" at the end), pills and discs for buttons, small marks square;
  * no borders, only guides; seven sizes of type; a switch whose chosen piece slides. Its colours are its own, split
- * 60 / 30 / 10: black for the ground, ecru for the words, rust for what is chosen or needs a look; and one colour for each
+ * 60 / 30 / 10: a green near black for the ground under silk the colour of a banknote, ecru for the words, old gold for what is chosen, copper for what runs short; and one colour for each
  * kind of money in the charts (spent, saved, owed). Motion lives in js/motion.js.
  */
 
@@ -26,17 +26,17 @@
    * they stay warm and read as one black field.
    * 30: ecru, the other end of the scale in lightness, for words and figures only, never a fill; and the one money
    * colour of the open section's total. The tab bar and every other card are the charts' black.
-   * 10: rust: the chosen cell of a strip, the one filled button, what runs short. Rust is never a kind of money, so in a
+   * 10: old gold: the chosen cell of a strip, the one filled button. Copper (rust) is what runs short: never a kind of money, so in a
    * chart it always means "look here". Only money has more colours, in the charts and on its total (js/app.js FAMILY, the same scales).
    */
-  /* the scales, light to dark, muted and earthy, but for the bars' three (navy, olive, chestnut), halfway to the silk behind them: every other colour of the
+  /* the scales, light to dark, muted and earthy, but for the bars' three (silver, emerald, burgundy), halfway to the silk behind them: every other colour of the
      palette they come from (its ivories, taupes, olives, rusts and navies) is one of the steps as it is, with steps
      between them, and six more families (stone to plum) mixed to match; a number is close to one lightness in every family, so any two swap step for step */
-  --navy-100: #E5EDF7; --navy-200: #C7D8EC; --navy-300: #9CB8D9; --navy-400: #7699C4; --navy-500: #567CAA; --navy-600: #32537F; --navy-700: #1D3455; --navy-800: #162640; --navy-900: #0F1829;
+  --silver-100: #F7FAFC; --silver-200: #DEE4E9; --silver-300: #BAC3CB; --silver-400: #99A4AE; --silver-500: #7B8792; --silver-600: #515C67; --silver-700: #323B42; --silver-800: #252C32; --silver-900: #181C20;
   --rust-100: #F6E8DD; --rust-200: #ECCDB9; --rust-300: #DAAC90; --rust-400: #C18B68; --rust-500: #A96C49; --rust-600: #8B5333; --rust-700: #60402E; --rust-800: #3B251A; --rust-900: #25150E;
-  --olive-100: #EFEED8; --olive-200: #DEDAB3; --olive-300: #C8C184; --olive-400: #B4AC6A; --olive-500: #99924F; --olive-600: #6A6335; --olive-700: #494825; --olive-800: #2F2F19; --olive-900: #19190D;
+  --emerald-100: #E9FEF2; --emerald-200: #C8EED8; --emerald-300: #9EDAB9; --emerald-400: #85C5A2; --emerald-500: #69AB88; --emerald-600: #49765E; --emerald-700: #335543; --emerald-800: #22382C; --emerald-900: #131E18;
   --sand-100: #F3EBDD; --sand-200: #D6C3A5; --sand-300: #C8B499; --sand-400: #B5A18A; --sand-500: #8D7A61; --sand-600: #6F5D44; --sand-700: #4E4130; --sand-800: #322A1E; --sand-900: #1F180F;
-  --chestnut-100: #F8E8E6; --chestnut-200: #EDCFCD; --chestnut-300: #E0A8A5; --chestnut-400: #CB8183; --chestnut-500: #B56266; --chestnut-600: #88464A; --chestnut-700: #633236; --chestnut-800: #391C1F; --chestnut-900: #211011;
+  --burgundy-100: #E8D7D9; --burgundy-200: #DDBEC2; --burgundy-300: #D196A0; --burgundy-400: #BC6F7E; --burgundy-500: #A65063; --burgundy-600: #7C3746; --burgundy-700: #5A2732; --burgundy-800: #33151C; --burgundy-900: #1D0B0F;
   --taupe-100: #F0EAE5; --taupe-200: #DDD2CA; --taupe-300: #C5B4A7; --taupe-400: #B09B88; --taupe-500: #847773; --taupe-600: #685E5B; --taupe-700: #463F3D; --taupe-800: #292321; --taupe-900: #1E1816;
   --stone-100: #EFEBE2; --stone-200: #D8D4CA; --stone-300: #BCB7AC; --stone-400: #A09B90; --stone-500: #827D73; --stone-600: #57534B; --stone-700: #45423B; --stone-800: #2D2B26; --stone-900: #1B1916;
   --ochre-100: #F1EBDB; --ochre-200: #DFD3B8; --ochre-300: #C7B68F; --ochre-400: #AF9967; --ochre-500: #937A44; --ochre-600: #745D2B; --ochre-700: #544018; --ochre-800: #36290E; --ochre-900: #211807;
@@ -46,15 +46,15 @@
   --plum-100: #F3E8EC; --plum-200: #E2CED6; --plum-300: #CAAFBA; --plum-400: #B1919F; --plum-500: #947282; --plum-600: #755665; --plum-700: #533B47; --plum-800: #36262E; --plum-900: #20161B;
   --ecru: #E9E0D0;
   /* 60: the ground. No frames: what can be tapped sits a step up, a box to type in one more, what's chosen or held
-     lighter still. Deep teal: the spruce scale let down almost to black, so the copper, its opposite, leads */
-  --bg: #010505; --card: #040D0D; --ground: #0B1717; --raised: #101C1C; --chosen: #1C2828; --picked: #2D3939; --press: #0B1717;
-  --div: #121E1E; --edge: #1C2828; --track: #1F2A2A; --ring: #485555;
+     lighter still. A banknote's green let down almost to black, so the gold leads on it */
+  --bg: #020503; --card: #060D09; --ground: #0D1811; --raised: #121D16; --chosen: #1E2A22; --picked: #2F3B33; --press: #0D1811;
+  --div: #141F18; --edge: #1E2A22; --track: #212C25; --ring: #4A564E;
   /* 30: ecru, and the quieter steps of it for the smaller words */
   --ink: var(--ecru); --soft: #BDB6A9; --label: #9C958A; --tick: #7F796F;
   --on-light: #000000;
-  /* 10: rust */
-  --accent: var(--rust-400); --fill: var(--rust-600); --on-accent: var(--ecru); --short: var(--rust-400); /* burnt sienna filled; clay, its lighter step, for lines and words on black */
-  --ok: var(--olive-400); --warn: var(--rust-400);
+  /* 10: old gold, filled; a paler step of it for lines and words on black. Clay for what runs short, and for nothing else */
+  --accent: #C2A25F; --fill: #745D2B; --held: #59461E; --on-accent: var(--ecru); --short: var(--rust-400);
+  --ok: var(--emerald-400); --warn: var(--rust-400);
   /* type */
   --font: 'Futura 100 Installed', 'Jost', 'Futura', 'Century Gothic', system-ui, sans-serif;
   --fig: 'Futura 100 Figures', 'Futura 100 Installed', 'Jost', 'Futura', 'Century Gothic', system-ui, sans-serif;
@@ -131,10 +131,10 @@ h1, h2, p { margin: 0; }
 .last-say { margin-top: 4px; overflow-wrap: anywhere; }
 .last-say .icon { width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; color: var(--warn); }
 .stage > .btn.seam { display: flex; width: 100%; margin-bottom: var(--block); }
-.stage > .btn.seam:disabled { opacity: 1; background: var(--rust-800); color: var(--soft); } /* solid: the edge runs behind it */
+.stage > .btn.seam:disabled { opacity: 1; background: #35290F; color: var(--soft); } /* solid: the edge runs behind it */
 /* the light that opens along the top when the page changes (js/motion.js) */
 .nav-sweep { position: fixed; left: 0; right: 0; top: 0; height: 1px; z-index: 8; opacity: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgb(193 139 104 / 0), var(--accent) 35%, var(--accent) 65%, rgb(193 139 104 / 0)); }
+  background: linear-gradient(90deg, rgb(194 162 95 / 0), var(--accent) 35%, var(--accent) 65%, rgb(194 162 95 / 0)); }
 
 @media (min-width: 720px) {
   .shell, .tabbar, .page-shade, .page-fade, #pill-slot, .layer { zoom: 1.18; }
@@ -163,20 +163,20 @@ h1, h2, p { margin: 0; }
 
 
 /* ------------------------------------------------------------------ buttons */
-/* a section's total wears the colour of its money (js/app.js tone), as its part of the chart does: navy to spend,
-   olive saved, chestnut owed, stone for funds, sand for what comes in, in words of ecru: two soft swirls of light over the
+/* a section's total wears the colour of its money (js/app.js tone), as its part of the chart does: silver to spend,
+   emerald saved, burgundy owed, heather for funds, sand for what comes in, in words of ecru: two soft swirls of light over the
    whole card, with a sprayed grain (assets/veil-*.webp, drawn by tools/light.js; --light is its row of COLOURS in js/light.js);
    they are quieter behind the words and the bar */
-.bal-sum, .sal-heads { --ink: var(--ecru); --short: var(--ecru); --edge: var(--track); --accent: var(--ecru); --card: #030A0A; color: var(--ink);
+.bal-sum, .sal-heads { --ink: var(--ecru); --short: var(--ecru); --edge: var(--track); --accent: var(--ecru); --card: #040A06; color: var(--ink);
   position: relative; isolation: isolate; background: var(--card) var(--veil) left top / 100% 100% no-repeat; }
 .veil { position: absolute; inset: 0; z-index: -1; overflow: hidden; } /* the same light, alive (js/light.js) */
 .veil canvas { display: block; width: 100%; height: 100%; }
-.tone-navy > :is(.bal-sum, .sal-heads) { --light: 1; --veil: url('../assets/veil-navy.webp'); --soft: var(--navy-200); --label: var(--navy-300); --track: var(--navy-600); }
-.tone-olive > :is(.bal-sum, .sal-heads) { --light: 2; --veil: url('../assets/veil-olive.webp'); --soft: var(--olive-200); --label: var(--olive-200); --track: var(--olive-600); }
-.tone-chestnut > :is(.bal-sum, .sal-heads) { --light: 3; --veil: url('../assets/veil-chestnut.webp'); --soft: var(--chestnut-200); --label: var(--chestnut-200); --track: var(--chestnut-600); }
-.tone-stone > :is(.bal-sum, .sal-heads) { --light: 4; --veil: url('../assets/veil-stone.webp'); --soft: var(--stone-200); --label: var(--stone-200); --track: var(--stone-500); }
+.tone-silver > :is(.bal-sum, .sal-heads) { --light: 1; --veil: url('../assets/veil-silver.webp'); --soft: var(--silver-200); --label: var(--silver-300); --track: var(--silver-600); }
+.tone-emerald > :is(.bal-sum, .sal-heads) { --light: 2; --veil: url('../assets/veil-emerald.webp'); --soft: var(--emerald-200); --label: var(--emerald-200); --track: var(--emerald-600); }
+.tone-burgundy > :is(.bal-sum, .sal-heads) { --light: 3; --veil: url('../assets/veil-burgundy.webp'); --soft: var(--burgundy-200); --label: var(--burgundy-200); --track: var(--burgundy-600); }
+.tone-heather > :is(.bal-sum, .sal-heads) { --light: 4; --veil: url('../assets/veil-heather.webp'); --soft: var(--heather-200); --label: var(--heather-200); --track: var(--heather-500); }
 .tone-sand > :is(.bal-sum, .sal-heads) { --light: 5; --veil: url('../assets/veil-sand.webp'); --soft: var(--sand-200); --label: var(--sand-200); --track: var(--sand-600); }
-/* no frames: a button sits on the switch's ground, lighter while held; the one that does the thing is filled in burnt sienna.
+/* no frames: a button sits on the switch's ground, lighter while held; the one that does the thing is filled in old gold.
    Round icon buttons are discs on the same ground; pressed, a light runs once round the edge (js/motion.js) */
 /* every button with words is a pill, the shape of the floating Add expense: its ends half its height round (22 at
    44). Only the shape: its ground, its ink and its type are its own. Everything else has the one curve (the corner rule) */
@@ -185,11 +185,11 @@ h1, h2, p { margin: 0; }
   font: 700 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; transition: background-color 360ms ease; }
 .btn:active { background: var(--chosen); transition: none; }
 .btn.lit { background: var(--fill); color: var(--on-accent); }
-.btn.lit:active { background: var(--rust-700); }
+.btn.lit:active { background: var(--held); }
 .btn .icon { width: 17px; height: 17px; }
 .btn.round { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; flex: none; }
 .btn.round::after { content: ''; position: absolute; inset: 0; border-radius: 50%; opacity: 0; pointer-events: none;
-  background: conic-gradient(rgb(193 139 104 / 0) 0deg, var(--accent) 60deg, rgb(193 139 104 / 0) 110deg);
+  background: conic-gradient(rgb(194 162 95 / 0) 0deg, var(--accent) 60deg, rgb(194 162 95 / 0) 110deg);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
           mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); }
 .btn.round .icon { width: 16px; height: 16px; }
@@ -209,7 +209,7 @@ h1, h2, p { margin: 0; }
 /* ------------------------------------------------------------------ the switch, after the car's mode selector */
 /* one track on the ground; the chosen word stands on a lighter piece that slides to the next choice (--n cells, standing at
    --k). Tap a word or swipe across. Words read as sentences, the chosen one bold. A page's own switch (.lead: the
-   year, the pay period, the section) has its piece filled in burnt sienna */
+   year, the pay period, the section) has its piece filled in old gold */
 .seg, .strip { position: relative; display: flex; height: 44px; padding: 4px; background: var(--ground); user-select: none; -webkit-user-select: none; }
 .seg { touch-action: pan-y; }
 .seg button, .chip { position: relative; border: 0; background: none; color: var(--label); font: 400 14px/1.15 var(--font); transition: color 320ms ease, background-color 320ms ease; }
@@ -322,7 +322,7 @@ button.row:active { background: var(--press); }
 .tabbar button .icon { width: 22px; height: 22px; }
 .tabbar button[aria-selected='true'] { color: var(--accent); font-weight: 600; }
 .tabbar .glide { position: absolute; top: -1px; left: 0; width: 25%; height: 2px; opacity: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgb(193 139 104 / 0), var(--accent) 30%, var(--accent) 70%, rgb(193 139 104 / 0)); }
+  background: linear-gradient(90deg, rgb(194 162 95 / 0), var(--accent) 30%, var(--accent) 70%, rgb(194 162 95 / 0)); }
 
 @media (prefers-reduced-motion: reduce) {
   .btn, .well, .tick, .seg button, .seg .thumb, .flip, .flip i, .chip, .tabbar button { transition: none; }
@@ -336,9 +336,9 @@ button.row:active { background: var(--press); }
 }
 
 /* ------------------------------------------------------------------ Budgetwise */
-/* the pay period running now has a small rust mark beside its name */
+/* the pay period running now has a small gold mark beside its name */
 .now { flex: none; display: inline-block; width: 4px; height: 4px; margin-left: 6px; vertical-align: 2px; background: var(--accent); }
-[aria-pressed='true'] > .now { background: var(--rust-200); }
+[aria-pressed='true'] > .now { background: #F6E6B4; }
 
 /* a figure turns rust when the month spends more than it brings in, or nothing is left free */
 .fig.short, .value.short, .sub b.short { color: var(--short); }
@@ -437,9 +437,9 @@ button.seccap:focus-visible, button.yweeks:focus-visible { outline: 1.5px solid 
    (assets/bars-*.webp, tools/light.js), and over it one drawn at the bars' very size, in .ylight (js/light.js). The chosen month has no light of its own,
    only its name and its share. The track up to 100% is a step up from the card, the zone above it rust */
 .ychart { --plot: 136px; --zone: var(--rust-400); --free: #231E1C; }
-.y-expense { --light-in: url('../assets/bars-expense.webp'); --key: var(--navy-500); --foot: var(--expense-foot); --head: var(--expense-head); }
-.y-saving { --light-in: url('../assets/bars-saving.webp'); --key: var(--olive-500); --foot: var(--saving-foot); --head: var(--saving-head); }
-.y-debt { --light-in: url('../assets/bars-debt.webp'); --key: var(--chestnut-500); --foot: var(--debt-foot); --head: var(--debt-head); }
+.y-expense { --light-in: url('../assets/bars-expense.webp'); --key: var(--silver-500); --foot: var(--expense-foot); --head: var(--expense-head); }
+.y-saving { --light-in: url('../assets/bars-saving.webp'); --key: var(--emerald-500); --foot: var(--saving-foot); --head: var(--saving-head); }
+.y-debt { --light-in: url('../assets/bars-debt.webp'); --key: var(--burgundy-500); --foot: var(--debt-foot); --head: var(--debt-head); }
 .ykey { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font: 400 12px/1 var(--font); color: var(--soft); }
 .ykey span { display: inline-flex; align-items: center; gap: 5px; }
 .ykey span + span::before { content: ''; display: block; width: 1px; height: 10px; margin-right: 3px; background: var(--ring); }
@@ -494,9 +494,9 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .row .name .tag { margin-left: 8px; vertical-align: 1px; }
 .tag { display: inline-block; font: 500 11px/1 var(--font); letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 6px 2px; background: var(--chosen); color: var(--soft); }
 
-/* budgets: a thin track under each one, filling in the expenses' navy as it is spent; rust past the budget */
+/* budgets: a thin track under each one, filling in the expenses' silver as it is spent; rust past the budget */
 .track { margin-top: 8px; height: 3px; background: var(--edge); display: flex; }
-.track span { display: block; height: 100%; background: var(--navy-400); transform-origin: 0 50%; }
+.track span { display: block; height: 100%; background: var(--silver-400); transform-origin: 0 50%; }
 .track.over span { background: var(--short); }
 .row .value.over { color: var(--short); }
 
@@ -531,9 +531,9 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .by-done .btn { flex: none; }
 
 /* ------------------------------------------------------------------ Balance */
-/* one colour family for each kind of money, in the charts only (js/app.js FAMILY): navy to spend from, olive set
-   aside, stone for the long term; the savings bars take the olive of the scale's middle */
-:root { --c-aside: var(--olive-400); }
+/* one colour family for each kind of money, in the charts only (js/app.js FAMILY): silver to spend from, emerald set
+   aside, heather for the long term; the savings bars take the emerald of the scale's middle */
+:root { --c-aside: var(--emerald-400); }
 
 /* the free card on Balance: the days left and what that is a day beside the figure, and the pay period so far */
 .free-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-top: 4px; }
@@ -597,7 +597,7 @@ button.sal-head:focus-visible { outline: 1.5px solid var(--accent); outline-offs
 .notice .words { flex: 1; min-width: 0; font: 400 14px/1.45 var(--font); color: var(--soft); }
 .notice .words b { display: block; margin-bottom: 4px; color: var(--ink); font-weight: 600; }
 .notice .actions { margin-top: 12px; }
-.dot-tab { position: absolute; top: 14px; margin-left: 16px; width: 6px; height: 6px; background: var(--rust-600); }
+.dot-tab { position: absolute; top: 14px; margin-left: 16px; width: 6px; height: 6px; background: var(--rust-400); }
 .tabbar button { position: relative; }
 
 .card .pad { padding: 0 16px 16px; }

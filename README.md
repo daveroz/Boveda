@@ -1,18 +1,18 @@
 # Budgetwise
 
 A year's money, month by month, on the phone: the Finance Book workbook as an app, in Nova's shapes and motion and
-its own colours (deep teal, ecru, one burnt sienna accent and a muted colour for each kind of money; the car's lights in its motion, and beside them each screen putting itself together a piece at a
+its own colours (silk in a banknote's green and gold, ecru, old gold for what's chosen, and a colour for each kind of money; the car's lights in its motion, and beside them each screen putting itself together a piece at a
 time: titles wiping in, figures rolling in digit by digit, rows arriving one after another, and
 figures that change rolling from the old amount to the new). English and Spanish, following the phone.
 
 **Colours, 60 / 30 / 10.** Muted and earthy, each taken from the owner's own palette. The ground is dark (60%): the page
-a deep teal (`#010505`, the spruce scale let down almost to black), its cards (`#040D0D`) and buttons a step or two up from it. Ecru is its opposite in lightness (30%, with the
+a green near black (`#020503`), its cards (`#060D09`) and buttons a step or two up from it. Ecru is its opposite in lightness (30%, with the
 open section's money colour), for words and figures only: no card, bar or button is filled with it. The tab bar is the
-cards' ground, and a switch's chosen cell a lighter teal (`#2D3939`). Burnt sienna is the accent (10% at most): the chosen piece of a page's switch, the one filled button;
-its lighter step, clay, draws lines and words on the ground (how far the pay period has run, whatever runs short). It is
-never a kind of money.
+cards' ground, and a switch's chosen cell a lighter step (`#2F3B33`). Old gold (`#745D2B`) is the accent (10% at most): the chosen piece of a page's switch, the one filled button;
+its paler step (`#C2A25F`) draws lines and words on the ground (how far the pay period has run). Clay (`#C18B68`) is kept for
+whatever runs short, and is never a kind of money.
 
-**The picture.** Every page opens on a picture (`assets/ground.webp`, drawn by `tools/light.js`: silk falling in long folds, near black teal that turns vivid, meets a line of soft yellow, and glows copper in the heart of each fold, so the two opposite colours never touch, under the sprayed grain of Paper's [Grain Gradient](https://shaders.paper.design/grain-gradient)), corner to corner from the very top of the screen,
+**The picture.** Every page opens on a picture (`assets/ground.webp`, drawn by `tools/light.js`: silk falling in long folds, near black that opens into a banknote's pale green, meets a line of soft yellow, and turns gold in the heart of each fold, all neighbours on the wheel, under the sprayed grain of Paper's [Grain Gradient](https://shaders.paper.design/grain-gradient)), corner to corner from the very top of the screen,
 under the status bar. No page has a title or keeps room for one: the first thing stands right under the clock, and the round buttons
 are on the switch's line. The picture ends halfway down that line (Planner: the switch of sections under the chart, whose card stands on the picture; Settings: its Back up now
 button), where the solid page
@@ -36,10 +36,10 @@ A section's total is lit by two soft swirls over the whole card, swaying where t
 the same shape for every kind of money, only its colours change. `node tools/light.js` draws them still (`assets/veil-*.webp`),
 by the shaders and colours of `js/light.js`.
 
-Each kind of money has one family, in the charts and on its section's total: sand for income, navy for expenses and the
-money to spend from, olive for savings, chestnut for debt, stone for funds. Each line, account or fund is a step of its
+Each kind of money has one family, in the charts and on its section's total: sand for income, silver for expenses and the
+money to spend from, emerald for savings, burgundy for debt, heather for funds. Each line, account or fund is a step of its
 family; with more of them than the family has colours, they take colours in between (`FAMILY` in `js/app.js`). Charts
-stay on the cards' ground. The three in the planner's chart (navy, olive, chestnut) are clearer than the rest, halfway to the page's silk; its bars
+stay on the cards' ground. The three in the planner's chart (silver, emerald, burgundy) are the "platinum" set: the emerald a little lighter and the burgundy deeper, so they are told apart by brightness too; its bars
 are lit from the foot, with the silk's grain, and hold still (`bars` in `js/light.js`; `assets/bars-*.webp` while they grow). All twelve scales, 100 to 900, are at the top of `css/app.css`; a number is close to one lightness in
 every one, so families can be swapped step for step.
 
