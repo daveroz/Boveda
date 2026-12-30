@@ -2,7 +2,7 @@
  * The app's light, alive. Behind the top of every page it is silk: long folds falling side by side, teal, then a
  * line of soft yellow, then copper in their heart (opposite colours never touch), swaying where they are, each at its
  * own pace, so it never repeats. The planner's bars have the same grain and softer colours, lit
- * from the foot, and hold still. On the open section's total two soft swirls in its money's colour sway where they are,
+ * from the foot, and hold still; under the salary's line the grain scatters away. On the open section's total two soft swirls in its money's colour sway where they are,
  * quieter behind the words. Over both lies the grain of Paper's Grain Gradient (vendor/paper): it gives
  * the light a little more or less, as spray does, with a few specks of the next colour, and holds still while the light moves under it.
  * So it is drawn once for each size, and only the light 30 times a second.
@@ -334,12 +334,50 @@
     picture('.page:not([hidden]) .veil', veil, ['vendor/paper/noise.png']),
     picture('.page:not([hidden]) .ylight', bars, ['vendor/paper/noise.png']),
   ];
+
+  /*
+   * The light under the salary's line: sand specks, thick at each salary's top and scattering until only the card is left (never a
+   * darker colour on their way), the brightest toward soft yellow. No WebGL and nothing moving: painted once,
+   * at its very size, and again only when the salaries or the size change.
+   */
+  const REACH = 70, sprayed = new WeakMap(); // how far down it goes, in the chart's units; what each was painted from
+  function spray(el) {
+    const { from, wide, tall, steps, shape } = el.dataset, r = el.getBoundingClientRect(), px = Math.min(root.devicePixelRatio || 1, 3);
+    const w = Math.round(r.width * px), h = Math.round(r.height * px), now = [w, h, from, wide, steps, shape].join();
+    if (!w || !h || sprayed.get(el) === now) return;
+    sprayed.set(el, now);
+    const canvas = el.firstChild || el.appendChild(document.createElement('canvas'));
+    canvas.width = w; canvas.height = h;
+    const pen = canvas.getContext('2d'), out = pen.createImageData(w, h), kx = w / wide, ky = h / tall, all = steps.split(',').map((s) => s.split(' ').map(Number));
+    const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), own = hex(getComputedStyle(el).getPropertyValue('--sal').trim()), yellow = hex('#FFE08E');
+    const step = Array.from({ length: w }, (_, x) => all.find(([a, b]) => x / kx + +from >= a && x / kx + +from < b));
+    for (let y = 0; y < h; y++) {
+      let seed = (y + 1) * 7919, bright = 0; // so it is the same each time
+      const chance = () => { seed = (seed + 0x6D2B79F5) | 0; let k = Math.imul(seed ^ seed >>> 15, 1 | seed); k = k + Math.imul(k ^ k >>> 7, 61 | k) ^ k; return ((k ^ k >>> 14) >>> 0) / 4294967296; };
+      for (let x = 0; x < w; x++) {
+        bright = chance() < .05 ? chance() : bright * .45;
+        const speck = chance(), s = step[x];
+        if (!s || y / ky < s[2] - 3) continue;
+        const left = 1 - Math.min(1, Math.max(0, (y / ky - s[2]) / Math.min(REACH, tall - s[2]))), much = .72 * Math.pow(left, 1.5), glint = bright * .5 * left, i = (y * w + x) * 4;
+        for (let k = 0; k < 3; k++) out.data[i + k] = own[k] + (yellow[k] - own[k]) * glint;
+        out.data[i + 3] = 255 * (much * .35 + (speck < much * .8 ? .6 * (.45 + .55 * left) : 0));
+      }
+    }
+    pen.putImageData(out, 0, 0);
+    pen.globalCompositeOperation = 'destination-in'; // within the line and its eased corners
+    pen.setTransform(kx, 0, 0, ky, -from * kx, 0);
+    pen.fill(new Path2D(shape));
+  }
+  const spraying = root.ResizeObserver && new ResizeObserver((all) => all.forEach((x) => spray(x.target)));
+  const sprays = () => document.querySelectorAll('.sal-light').forEach((el) => { if (spraying) spraying.observe(el); spray(el); });
+
   const go = () => pictures.forEach((x) => x.go());
   /** Puts the living pictures on the page that shows (they go with you from tab to tab), and starts or rests them; to
    *  call whenever the pages are drawn. */
   function place() {
     if (!layer && (layer = document.getElementById('layer'))) new MutationObserver(go).observe(layer, { attributes: true, attributeFilter: ['hidden'] });
     pictures.forEach((x) => x.place());
+    sprays();
   }
   document.addEventListener('visibilitychange', go);
   if (calm.addEventListener) calm.addEventListener('change', () => { if (calm.matches) pictures.forEach((x) => x.rest()); else place(); });

@@ -582,20 +582,16 @@
     ticks.forEach((v) => out.push(`<path class="grid" d="M${pl} ${f(Y(v))}H${W}"/><text x="${pl - 6}" y="${f(Y(v) + 3.5)}" text-anchor="end">${esc(compact(v))}</text>`));
     // drawn in from the left as the chart comes in (js/motion.js draw), each salary's dot popping in as the line reaches it
     const shown = past.length > 1, x0 = X(t0) - 3, x1 = X(t1) + 3, along = (x) => ((x - x0) / (x1 - x0)).toFixed(3);
-    // under the line, a soft light of its own colour that follows each step and fades below it
+    // under the line, a light of its own colour that follows each step, its grain scattering away below it
     const want = [ui.salId, b.currentSalary && b.currentSalary.id].map((id) => dated.findIndex((r) => r.id === id)).find((k) => k >= 0);
     const pick = want != null ? want : n - 1;
     const under = shown ? `${path(past)}V${H}H${f(X(t0))}Z` : '';
-    if (shown) {
-      out.push(`<defs><linearGradient id="sal-run" gradientUnits="userSpaceOnUse" x1="${f(X(t0))}" x2="${f(X(cut))}" y1="0" y2="0"><stop stop-color="#625241"/><stop offset="0.45" stop-color="#7E6C54"/><stop offset="1" stop-color="#B5A18A"/></linearGradient>
-        <linearGradient id="sal-soft" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7E6C54" stop-opacity="0.42"/><stop offset="0.4" stop-color="#7E6C54" stop-opacity="0.17"/><stop offset="1" stop-color="#7E6C54" stop-opacity="0"/></linearGradient><clipPath id="sal-under"><path d="${under}"/></clipPath></defs>`);
-    }
-    const soft = shown ? `<g clip-path="url(#sal-under)">${dated.map((r, i) => {
-      const x = X(ms[i]), to = X(Math.min(cut, i < n - 1 ? ms[i + 1] : t1)), y = Y(r.amount);
-      return to > x && H - y > 0.5 ? `<rect x="${f(x)}" y="${f(y)}" width="${f(to - x)}" height="${f(Math.min(38, H - y))}" fill="url(#sal-soft)"/>` : '';
-    }).join('')}</g>` : '';
+    // where that light lies, as wide as what the line's draw-in uncovers: each salary's side to side and top, and the shape it stays in (js/light.js spray)
+    const steps = dated.map((r, i) => [X(ms[i]), X(Math.min(cut, i < n - 1 ? ms[i + 1] : t1)), Y(r.amount)]).filter(([x, to, y]) => to > x && H - y > 0.5);
+    const light = shown ? `<span class="sal-light sweep" data-keep style="left:${f(x0 / W * 100)}%;width:${f((x1 - x0) / W * 100)}%;height:${f(H / (H + 18) * 100)}%"
+            data-from="${f(x0)}" data-wide="${f(x1 - x0)}" data-tall="${H}" data-steps="${steps.map((q) => q.map(f).join(' ')).join(',')}" data-shape="${under}"></span>` : '';
     out.push(`<g class="sweep"><rect class="box" x="${f(x0)}" y="-6" width="${f(x1 - x0)}" height="${H + 12}"/>`
-      + `${shown ? `${soft}<path class="run" d="${path(past)}"/>` : ''}`
+      + `${shown ? `<path class="run" d="${path(past)}"/>` : ''}`
       + `${ahead.length > 1 ? `<path class="ahead" d="${path(ahead)}"/>` : ''}</g>`);
     if (later.length) out.push(`<path class="mark" d="M${f(X(tm))} 0V${H}"/>`);
     out.push(`<path class="axis" d="M${pl} ${H}H${W}"/>`);
@@ -629,7 +625,7 @@
     const key = `${shown ? `<span><i class="k-run"></i>${T('Salary')}</span>` : ''}${ahead.length > 1 ? `<span><i class="k-ahead"></i>${later.some((m, k) => dated[n - later.length + k].est) ? T('Estimate') : T('Still to come')}</span>` : ''}`;
     return `<div class="sal-heads">${VEIL}${heads}</div>
       <div class="sal" data-key="sal-chart">
-        <div class="sal-chart">
+        <div class="sal-chart">${light}
           <svg class="line-chart" viewBox="0 0 ${W} ${H + 18}" aria-hidden="true">${out.join('')}${sel}</svg>
           <div class="sal-pick" tabindex="0" role="slider" aria-label="${T('Salaries')}" aria-valuemin="0" aria-valuemax="${n - 1}" aria-valuenow="${pick}" aria-valuetext="${esc(tell(pick))}"
             data-xs="${ms.map((m) => f(X(m))).join(' ')}" data-w="${W}" data-says="${esc(JSON.stringify(dated.map((r, i) => tell(i))))}" data-ids="${esc(dated.map((r) => r.id).join(' '))}"></div>
