@@ -37,7 +37,8 @@
       if (document.activeElement !== x && x.value !== v) x.value = v;
       return;
     }
-    if (x.hasAttribute('data-keep')) return;
+    if (x.hasAttribute('data-keep') || (x.rolls != null && x.rolls === y.textContent)) return; // a figure still rolling to the same amount
+    x.rolls = null;
     children(x, y);
   }
 
