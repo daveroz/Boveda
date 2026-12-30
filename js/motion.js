@@ -146,11 +146,11 @@
   // ---------------------------------------------------------------- charts
   // a duration in ms, or for each bar its own: (i) => ms
   const lasting = (duration, i, ms) => typeof duration === 'function' ? duration(i) : duration || ms;
-  /** The flash every chart starts with: it comes in bright, is whole a little past halfway, and settles to its own colours. */
-  const flash = (from, whole) => [{ ...from, filter: 'brightness(2.05)' }, { ...whole, filter: 'brightness(1.75)', offset: 0.55 }, { ...whole, filter: 'brightness(1)' }];
-  /** Bars light up one after another, left to right, with that flash. */
+  /** How every chart starts, in its own colours all along: it is whole a little past halfway, and rests. */
+  const open = (from, whole) => [from, { ...whole, offset: 0.55 }, whole];
+  /** Bars open one after another, left to right. */
   function ignite(spans, delay, step, duration) {
-    Array.from(spans).forEach((s, i) => play(s, flash({ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }),
+    Array.from(spans).forEach((s, i) => play(s, open({ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }),
       { duration: lasting(duration, i, 760), easing: LAND, delay: (delay || 0) + i * (step == null ? 110 : step) }));
   }
   /** Bars fill from the left. */
@@ -159,8 +159,8 @@
   }
 
   /*
-   * A line chart draws itself from the left with the same flash: its marks (a `.sweep` group, whose box spans the part
-   * drawn) are uncovered left to right, bright, and settle to their own colours once the line is whole; each dot on them (`data-at`, how far along the sweep it sits, 0 to 1) pops in as the line reaches
+   * A line chart draws itself from the left: its marks (a `.sweep` group, whose box spans the part
+   * drawn) are uncovered left to right; each dot on them (`data-at`, how far along the sweep it sits, 0 to 1) pops in as the line reaches
    * it.
    */
   const POP = 200;
@@ -171,15 +171,14 @@
   function draw(svg, delay, end) {
     if (!svg) return;
     const dur = Math.max(1, end - delay), WHOLE = 0.75;
-    play(svg.querySelector('.sweep'), [{ clipPath: 'inset(0 100% 0 0)', filter: 'brightness(2.05)' }, { clipPath: 'inset(0 0 0 0)', filter: 'brightness(1.75)', offset: WHOLE },
-      { clipPath: 'inset(0 0 0 0)', filter: 'brightness(1)' }], { duration: dur, easing: LAND, delay });
+    play(svg.querySelector('.sweep'), [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)', offset: WHOLE }, { clipPath: 'inset(0 0 0 0)' }], { duration: dur, easing: LAND, delay });
     // LAND is close to 1 - (1 - t)², so the line is a fraction p along at t = 1 - √(1 - p WHOLE)
     svg.querySelectorAll('[data-at]').forEach((el) => pop(el, delay + dur * (1 - Math.sqrt(1 - WHOLE * Math.max(0, Math.min(1, +el.dataset.at))))));
   }
 
-  /** Columns grow from the bottom, with the same flash. */
+  /** Columns grow from the bottom. */
   function grow(els, delay, step, duration) {
-    Array.from(els).forEach((s, i) => play(s, flash({ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }), { duration: lasting(duration, i, 820), easing: LAND, delay: (delay || 0) + i * (step == null ? 30 : step) }));
+    Array.from(els).forEach((s, i) => play(s, open({ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }), { duration: lasting(duration, i, 820), easing: LAND, delay: (delay || 0) + i * (step == null ? 30 : step) }));
   }
 
   // ---------------------------------------------------------------- a screen assembling itself

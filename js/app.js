@@ -1180,7 +1180,7 @@
     }
   }
   /*
-   * Every bar lights up from the left with a flash (js/motion.js ignite): one after another
+   * Every bar opens from the left (js/motion.js ignite): one after another
    * down the page. Those in view land together at `end`; the rest wait until they are scrolled to.
    */
   function lightBars(root, delay, end) {

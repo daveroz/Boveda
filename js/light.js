@@ -321,7 +321,8 @@
         sizes.disconnect(); looking.disconnect();
         home = to; seen = true;
         if (to) { to.appendChild(canvas); sizes.observe(to); looking.observe(to.parentNode); size(); }
-      } else if (other) draw();
+        // the bars may be about to grow (js/app.js arrive): their light waits for the next frame, which tells; drawn now, it would hide them
+      } else if (other && !(art.rests && moving())) draw();
       go();
     }
     const rest = () => { if (canvas) canvas.remove(); home = null; };
