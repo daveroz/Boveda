@@ -27,14 +27,14 @@
    * 10: rust: the chosen cell of a strip, the one filled button, what runs short. Rust is never a kind of money, so in a
    * chart it always means "look here". Only money has more colours, in the charts and on its total (js/app.js FAMILY, the same scales).
    */
-  /* the scales, light to dark, muted and earthy: every colour of the
+  /* the scales, light to dark, muted and earthy, but for the bars' three (navy, olive, chestnut), as vivid as the silk behind them: every other colour of the
      palette they come from (its ivories, taupes, olives, rusts and navies) is one of the steps as it is, with steps
      between them, and six more families (stone to plum) mixed to match; a number is close to one lightness in every family, so any two swap step for step */
-  --navy-100: #E6ECF3; --navy-200: #CBD5E3; --navy-300: #AAB9CD; --navy-400: #8E9DB2; --navy-500: #718096; --navy-600: #45566D; --navy-700: #263247; --navy-800: #1D293B; --navy-900: #151C28;
+  --navy-100: #E4EEFA; --navy-200: #C3DAF4; --navy-300: #8DB6E4; --navy-400: #5E95D6; --navy-500: #3A78BE; --navy-600: #1F4F90; --navy-700: #143563; --navy-800: #0E2344; --navy-900: #08142A;
   --rust-100: #F6E8DD; --rust-200: #ECCDB9; --rust-300: #DAAC90; --rust-400: #C18B68; --rust-500: #A96C49; --rust-600: #8B5333; --rust-700: #60402E; --rust-800: #3B251A; --rust-900: #25150E;
-  --olive-100: #EDECDF; --olive-200: #D8D5BF; --olive-300: #BCB8A0; --olive-400: #AAA58C; --olive-500: #89836B; --olive-600: #625A49; --olive-700: #454638; --olive-800: #303126; --olive-900: #1A1A10;
+  --olive-100: #F1EFD0; --olive-200: #E4DFA6; --olive-300: #D3C968; --olive-400: #BDB347; --olive-500: #A9A033; --olive-600: #716C20; --olive-700: #4C4A12; --olive-800: #2E2D0C; --olive-900: #17170A;
   --sand-100: #F3EBDD; --sand-200: #D6C3A5; --sand-300: #C8B499; --sand-400: #B5A18A; --sand-500: #8D7A61; --sand-600: #6F5D44; --sand-700: #4E4130; --sand-800: #322A1E; --sand-900: #1F180F;
-  --chestnut-100: #F4E8E6; --chestnut-200: #E4CFCC; --chestnut-300: #CFAFAB; --chestnut-400: #B9908C; --chestnut-500: #9E6F6B; --chestnut-600: #795652; --chestnut-700: #604541; --chestnut-800: #372625; --chestnut-900: #231614;
+  --chestnut-100: #FBE7E6; --chestnut-200: #F6CFCE; --chestnut-300: #F0A09F; --chestnut-400: #DC7179; --chestnut-500: #CB5560; --chestnut-600: #963642; --chestnut-700: #651F2B; --chestnut-800: #3B1219; --chestnut-900: #1F0A0E;
   --taupe-100: #F0EAE5; --taupe-200: #DDD2CA; --taupe-300: #C5B4A7; --taupe-400: #B09B88; --taupe-500: #847773; --taupe-600: #685E5B; --taupe-700: #463F3D; --taupe-800: #292321; --taupe-900: #1E1816;
   --stone-100: #EFEBE2; --stone-200: #D8D4CA; --stone-300: #BCB7AC; --stone-400: #A09B90; --stone-500: #827D73; --stone-600: #57534B; --stone-700: #45423B; --stone-800: #2D2B26; --stone-900: #1B1916;
   --ochre-100: #F1EBDB; --ochre-200: #DFD3B8; --ochre-300: #C7B68F; --ochre-400: #AF9967; --ochre-500: #937A44; --ochre-600: #745D2B; --ochre-700: #544018; --ochre-800: #36290E; --ochre-900: #211807;
@@ -406,15 +406,15 @@ button.seccap:focus-visible, button.yweeks:focus-visible { outline: 1.5px solid 
 /* the year as budget capacity: each column is its month's whole income, so with all of it assigned every column reaches
    100%, where its ground turns from the track to rust: no line is drawn there, as it would run into the columns' own */
 .ychart { container-type: inline-size; margin-top: var(--block); padding: var(--pad); background: var(--card); }
-/* lit from the ground: each kind is brightest at its foot and dark toward its value, where a thin line of its own colour
-   marks it. The light belongs to the axis, not to the column: each kind has one gradient, from the lowest it starts in the
-   year (--foot) to the highest it reaches (--head), in % of the plot, and a part shows its own stretch of it (--at, how
-   high the part starts), so the same height is the same light in every month. The chosen month has no light of its own,
+/* windows onto silk: each kind has one, in its own colour, from the lowest it starts in the year (--foot) to the highest it
+   reaches (--head), in % of the plot, and a part shows its own stretch of it (--m, its month; --at, how high it starts), so
+   a fold runs on from month to month; a thin line of its colour marks where it ends. It is still here (assets/bars-*.webp, tools/light.js),
+   and alive over it, in .yloom (js/light.js). The chosen month has no light of its own,
    only its name and its share. The track up to 100% is a step up from the card, the zone above it rust */
 .ychart { --plot: 136px; --zone: var(--rust-400); --free: #231E1C; }
-.y-expense { --lit: #5D6E84, var(--navy-600) 15%, var(--navy-800) 78%, #1A212C; --key: var(--navy-500); --foot: var(--expense-foot); --head: var(--expense-head); }
-.y-saving { --lit: #7A7360, var(--olive-600) 15%, var(--olive-800) 78%, #26261F; --key: var(--olive-500); --foot: var(--saving-foot); --head: var(--saving-head); }
-.y-debt { --lit: #8E6965, var(--chestnut-600) 15%, var(--chestnut-800) 78%, #2B201E; --key: var(--chestnut-500); --foot: var(--debt-foot); --head: var(--debt-head); }
+.y-expense { --silk: url('../assets/bars-expense.webp'); --key: var(--navy-500); --foot: var(--expense-foot); --head: var(--expense-head); }
+.y-saving { --silk: url('../assets/bars-saving.webp'); --key: var(--olive-500); --foot: var(--saving-foot); --head: var(--saving-head); }
+.y-debt { --silk: url('../assets/bars-debt.webp'); --key: var(--chestnut-500); --foot: var(--debt-foot); --head: var(--debt-head); }
 .ykey { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font: 500 11px/1 var(--font); letter-spacing: 0.06em;
   text-transform: uppercase; color: var(--soft); }
 .ykey span { display: inline-flex; align-items: center; gap: 5px; }
@@ -440,7 +440,10 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .ycol:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 3px; }
 .ystack { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; overflow: hidden; transform-origin: 50% 100%; }
 .ystack i { display: block; flex: none; width: 100%; background: linear-gradient(var(--key), var(--key)) top / 100% 1.5px no-repeat,
-  linear-gradient(to top, var(--lit)) left 0 bottom calc((var(--foot) - var(--at)) * var(--plot) / 100) / 100% calc((var(--head) - var(--foot)) * var(--plot) / 100) no-repeat; }
+  var(--silk) left calc(var(--m) * 100% / 11) bottom calc((var(--foot) - var(--at)) * var(--plot) / 100) / calc(1200% + 55px) calc((var(--head) - var(--foot)) * var(--plot) / 100) no-repeat; }
+.yloom { position: absolute; inset: 0 0 0 12px; pointer-events: none; } /* the same silk, alive (js/light.js) */
+.yloom canvas { display: block; width: 100%; height: 100%; }
+.ycols:has(+ .yloom .whole) .ystack i:not(.over) { background: none; } /* the still one goes once it is covered */
 .ystack i.over { position: absolute; left: 0; right: 0; background: rgb(0 0 0 / 0.3); }
 .ystack i.over.all { background: var(--short); }
 .ypct { position: absolute; left: -10px; right: -10px; text-align: center; font: 500 11px/1 var(--fig); color: var(--ink); pointer-events: none; }
