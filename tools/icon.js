@@ -1,4 +1,4 @@
-/* Budgetwise's icon: a vault's round door on a banknote's green, hung on a steel arm with two heavy hinges, a gold wheel at its middle and three rods.
+/* Budgetwise's icon: a vault's round door on a banknote's green, hung on a steel arm with two heavy hinges, a gold wheel at its middle and two bars across.
  *
  *     node tools/icon.js [<file.png>]      writes the app's icons, or one 512 px picture of it (needs Playwright and its Chromium)
  *
@@ -10,8 +10,8 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), RES = path.join(ROOT, 'android/app/src/main/res');
 const V = require('../js/vault.js'); // the door itself, shared with the app's lock
-const { X, Y, WHEEL, RIM, REACH, SPOKES, disc } = V, BARRELS = [...V.HINGES, ...V.PIVOTS];
-const PLACE = [267, 256], SIZE = 1.075; // what stands in the icon's middle: the wheel, as the eye goes to it, but for the little the hinges stick out
+const { X, Y, WHEEL, RIM, REACH, SPOKES, TILT, disc } = V, BARRELS = [...V.HINGES, ...V.PIVOTS];
+const PLACE = [261, 256], SIZE = 0.95; // what stands in the icon's middle: between the wheel, as the eye goes to it, and the middle of the door with its hinges
 const ON = `translate(256 256) scale(${SIZE}) translate(${-PLACE[0]} ${-PLACE[1]})`;
 const DEFS = `<defs>${V.blend('ground', 'x1="0" x2="0" y1="0" y2="512"', [[0, '#1F5136'], [1, '#07170E']])}${V.DEFS}</defs>`;
 const ACROSS = 440; // the square around the door that is pictured
@@ -19,7 +19,7 @@ const mark = (door) => `<g transform="${ON}"><image href="${door}" x="${X - ACRO
 const GROUND = '<rect x="-128" y="-128" width="768" height="768" fill="url(#ground)"/>';
 const SHOWN = [0, 512], WHOLE = [-128, 768];
 
-/** The silhouette for themed icons, on the 108 grid: one colour, so the door and its arm are see-through and the rest is solid. */
+/** The silhouette for themed icons, on the 108 grid: one colour, so the door and its arm are half see-through and the rest is solid. */
 function silhouette() {
   const k = 72 / 512 * SIZE, full = 'android:fillColor="#FFFFFFFF"';
   const solid = (d, more = '') => `        <path ${full}${more} android:pathData="${d}" />`;
@@ -30,12 +30,13 @@ function silhouette() {
 <!-- The themed icon's silhouette: the vault's door, drawn by tools/icon.js -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <group android:translateX="${+(54 - PLACE[0] * k).toFixed(3)}" android:translateY="${+(54 - PLACE[1] * k).toFixed(3)}" android:scaleX="${k.toFixed(5)}" android:scaleY="${k.toFixed(5)}">
-${[solid(disc(V.DOOR) + disc(WHEEL + RIM / 2 + 8), even + ' android:fillAlpha="0.4"'),
+${[solid(disc(V.DOOR) + disc(WHEEL + RIM / 2 + 5), even + ' android:fillAlpha="0.4"'),
     solid(disc(V.DOOR) + disc(150), even),
-    ...V.RODS.filter((t) => t !== 180).flatMap((t) => [turned(t, WHEEL + 18, REACH, 15), turned(t, REACH - 14, REACH + 14, 36)]), turned(180, WHEEL + 18, 150, 15),
-    ...BARRELS.map(([x, y, w, h]) => solid(box(x - w / 2, y, w, h, 7))),
-    ...Array.from({ length: SPOKES }, (_, i) => turned(30 + i * 360 / SPOKES, 0, WHEEL, 11)),
-    solid(disc(WHEEL + RIM / 2) + disc(WHEEL - RIM / 2), even), solid(disc(18))].join('\n')}
+    solid(V.ARM, ' android:fillAlpha="0.6"'),
+    ...V.RODS.map((y) => solid(box(X + V.ENDS[0], Y - y - 7, V.ENDS[1] - V.ENDS[0], 14, 3))),
+    ...BARRELS.map(([x, y, w, h]) => solid(box(x - w / 2 - 2, y + 2, w + 4, h - 4, 4))),
+    ...Array.from({ length: SPOKES }, (_, i) => turned(TILT + i * 360 / SPOKES, WHEEL, REACH, 9)),
+    solid(disc(WHEEL + RIM / 2 + 1) + disc(WHEEL - RIM / 2 - 3), even), solid(disc(8))].join('\n')}
     </group>
 </vector>
 `;

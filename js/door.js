@@ -1,6 +1,6 @@
 /*
  * The vault's door in three dimensions, for the lock (js/lock.js): the icon's door (js/vault.js), whose every part is a solid: a thick
- * door with a stepped plug and its bolts behind it, an arm that lies on it, round hinges, pivots and rods, and a wheel on a shaft. Steel and
+ * door with a stepped plug and its bolts behind it, a yoke of an arm that lies on it, round hinges and pivots, two bars across it, and a wheel with handles. Steel and
  * gold reflect one light from the upper left, and each part throws its shadow on what is under it. Drawn with WebGL 2, only when
  * something changes: at rest it costs nothing. Under the lock's lamp each part shows what it is made of: a door turned on a lathe, a cast and painted
  * arm rubbed bare at its edges, machined bars and a polished brass wheel. Its units are the icon's, from the door's middle: x right, y up, z toward you.
@@ -8,9 +8,9 @@
 (function (root) {
   'use strict';
   const V = root.Vault, TAU = Math.PI * 2, FAR = 1250; // how far away the eye is
-  const FACE = 0, ARM = 14, ROD = 25, TURN = 54; // how high the door's face, the arm's, the rods' middle and the wheel's stand
+  const FACE = 0, ARM = 14, ROD = 23, TURN = 45; // how high the door's face, the arm's, the rods' middle and the wheel's stand
   const HINGE = V.HINGE - V.X, AXIS = 6; // the line the door swings on: its x and its z
-  const [STEEL, DARK, BRIGHT, GOLD, HOLE, PLUG] = [0, 1, 2, 3, 4, 5];
+  const [STEEL, DARK, BRIGHT, GOLD, HOLE, PLATE] = [0, 1, 2, 3, 4, 5];
 
   // ---------------------------------------------------------------- solids: lists of [x, y, z, nx, ny, nz, metal]
   const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); };
@@ -65,47 +65,44 @@
     const inner = grow(p, -ease), n = p.length;
     for (const i of flat(inner)) out.push(...inner[i], high, 0, 0, 1, metal);
     for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n, [x, y] = unit([p[j][0] - p[i][0], p[j][1] - p[i][1]]), side = [y, -x, 0], lean = unit([y, -x, 1]);
-      const quad = (a, b, c, d, no) => { for (const q of [a, b, c, a, c, d]) out.push(...q, ...no, metal); };
-      quad([...p[i], low], [...p[j], low], [...p[j], high - ease], [...p[i], high - ease], side);
-      quad([...p[i], high - ease], [...p[j], high - ease], [...inner[j], high], [...inner[i], high], lean);
+      const j = (i + 1) % n, [x, y] = unit([p[j][0] - p[i][0], p[j][1] - p[i][1]]), own = [y, -x];
+      const at = (k) => { // round where the outline is: its corner's lean is between its two sides'
+        const a = p[(k + n - 1) % n], b = p[k], c = p[(k + 1) % n], [u, v] = [unit([b[0] - a[0], b[1] - a[1]]), unit([c[0] - b[0], c[1] - b[1]])];
+        return u[0] * v[0] + u[1] * v[1] > .9 ? unit([u[1] + v[1], -u[0] - v[0]]) : own;
+      };
+      const [a, b] = [at(i), at(j)], quad = (list) => { for (const k of [0, 1, 2, 0, 2, 3]) out.push(...list[k][0], ...list[k][1], metal); };
+      quad([[[...p[i], low], [...a, 0]], [[...p[j], low], [...b, 0]], [[...p[j], high - ease], [...b, 0]], [[...p[i], high - ease], [...a, 0]]]);
+      quad([[[...p[i], high - ease], unit([...a, 1])], [[...p[j], high - ease], unit([...b, 1])], [[...inner[j], high], unit([...b, 1])], [[...inner[i], high], unit([...a, 1])]]);
     }
   }
-  const outline = () => { // the arm's, from its path in js/vault.js (straight lines only)
-    const p = [];
-    let x = 0, y = 0;
-    for (const [, c, rest] of V.ARM.matchAll(/([MHVL])([\d. ]+)/g)) {
-      const v = rest.trim().split(' ').map(Number);
-      if (c === 'H') x = v[0]; else if (c === 'V') y = v[0]; else [x, y] = v;
-      p.push([x - V.X, V.Y - y]);
-    }
-    const area = p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - a[1] * b[0]; }, 0);
-    return grow(area > 0 ? p : p.reverse(), 4);
-  };
-  /** A hinge or a pivot: two barrels, one on the other, a hair apart. */
+  const area = (p) => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - a[1] * b[0]; }, 0);
+  const about = (p) => (area(p) > 0 ? p : p.slice().reverse()); // counter-clockwise
+  /** A hinge or a pivot: barrels one on the other, a hair apart. */
   const barrels = (out, list, z) => list.forEach(([x, y, w, h]) => {
     const top = V.Y - y, r = w / 2;
-    bar(out, [x - V.X, top - h, z], [x - V.X, top - h / 2 - 1.5, z], r, BRIGHT, 4);
-    bar(out, [x - V.X, top - h / 2 + 1.5, z], [x - V.X, top, z], r, BRIGHT, 4);
-    bar(out, [x - V.X, top - h / 2 - 3, z], [x - V.X, top - h / 2 + 3, z], r - 4, HOLE, 0);
+    bar(out, [x - V.X, top - h + 1, z], [x - V.X, top - 1, z], r, BRIGHT, 3);
+    if (list.some((b) => b[0] === x && b[1] + b[3] === y)) bar(out, [x - V.X, top - 3, z], [x - V.X, top + 3, z], r - 3, HOLE, 0); // the pin between two
   });
   function solids() {
-    const parts = { hinges: [], door: [], wheel: [], rods: [[], [], []], bolts: [] }, R = V.DOOR;
+    const parts = { hinges: [], door: [], wheel: [], rods: [[], []], guides: [], bolts: [] }, R = V.DOOR;
     barrels(parts.hinges, V.HINGES, AXIS);
     lathe(parts.door, [[0, -64], [128, -64], [134, -58], [134, -30], [R - 5, -30], [R, -25], [R, -6], [R - 2, -2], [R - 6, FACE], [0, FACE]], [0, 0, 0], [0, 0, 1], STEEL, false, 160);
-    plate(parts.door, outline(), FACE, ARM, DARK, 3);
-    barrels(parts.door, V.PIVOTS, 20);
-    V.RODS.forEach((turn, i) => {
-      const a = -turn * Math.PI / 180, at = (r) => [r * Math.cos(a), r * Math.sin(a), ROD], out = parts.rods[i];
-      bar(out, at(8), at(turn === 180 ? 158 : V.REACH), 7.5, BRIGHT);
-      if (turn !== 180) { bar(out, at(V.REACH - 32), at(V.REACH - 6), 13, BRIGHT); bar(out, at(V.REACH - 10), at(V.REACH + 14), 18, BRIGHT, 4); }
+    plate(parts.door, about(V.YOKED), FACE, ARM, DARK, 3);
+    barrels(parts.door, V.PIVOTS, 17);
+    V.RODS.forEach((y, i) => {
+      bar(parts.rods[i], [V.ENDS[0], y, ROD], [V.ENDS[1], y, ROD], V.ROD / 2, BRIGHT);
+      for (const [from, to] of V.GUIDES) bar(parts.guides, [from, y, ROD], [to, y, ROD], 8.5, BRIGHT, 2);
+      lathe(parts.door, [[V.BOSS, 0], [V.BOSS, 30], [V.BOSS - 2, 32], [0, 32]], [0, y, 0], [0, 0, 1], PLATE, false, 72);
     });
     for (let i = 0; i < 12; i++) { const a = (i + .5) / 12 * TAU, at = (r) => [r * Math.cos(a), r * Math.sin(a), -46]; bar(parts.bolts, at(110), at(150), 9, BRIGHT); }
     const w = parts.wheel;
-    ring(w, V.WHEEL, V.RIM / 2 + .5, TURN, GOLD);
-    for (let i = 0; i < V.SPOKES; i++) { const a = (30 + i * 360 / V.SPOKES) * Math.PI / 180; bar(w, [0, 0, TURN], [V.WHEEL * Math.cos(a), V.WHEEL * Math.sin(a), TURN], 5.6, GOLD, 0); }
-    lathe(w, [[0, 0], [9, 0], [9, 28], [19, 32], [20, 36], [20, 44], [17, 49], [10, 52], [0, 52]], [0, 0, ARM - 2], [0, 0, 1], GOLD, false, 60);
-    lathe(w, [[7, 0], [7, .6], [0, .6]], [0, 0, ARM + 50], [0, 0, 1], HOLE, false, 40);
+    ring(w, V.WHEEL, V.RIM / 2, TURN, GOLD);
+    lathe(w, [[0, 0], [8, 0], [8, 36], [V.WHEEL - 1, 38], [V.WHEEL - 1, 42], [0, 42]], [0, 0, 0], [0, 0, 1], GOLD, false, 60);
+    lathe(w, [[7, 0], [7, 5], [4, 9], [0, 10]], [0, 0, 42], [0, 0, 1], GOLD, false, 40);
+    for (let i = 0; i < V.SPOKES; i++) { // each handle: a pin, a swelling grip and a round end
+      const a = (V.TILT + i * 360 / V.SPOKES) * Math.PI / 180;
+      lathe(w, [[0, 0], [2.2, .1], [2.2, 7], [2.8, 8], [3.7, 11], [4.3, 15], [4.3, 19], [3.7, 23], [2.6, 25.5], [1.9, 26.3], [2.5, 27.4], [2.8, 28.8], [2.3, 30.2], [1.2, 31], [0, 31.2]], [(V.WHEEL - 1) * Math.cos(a), (V.WHEEL - 1) * Math.sin(a), TURN], [Math.cos(a), Math.sin(a), 0], GOLD, true, 24);
+    }
     return parts;
   }
 
@@ -122,11 +119,10 @@
   const FRAGMENT = `#version 300 es
     precision highp float;
     in vec3 world, way, own; flat in vec3 lamp; flat in float stuff; out vec4 o;
-    uniform vec2 arm[24]; uniform int corners; uniform float red, group, open, above; uniform mat3 aside; uniform vec3 pull; // group: 1 the door itself, -1 a rod; aside: how the part is turned; pull: how far each rod is drawn back
+    uniform vec2 arm[48]; uniform int corners; uniform float red, group, open, above; uniform mat3 aside; uniform float pull; // group: 1 the door itself, -1 a bar across; aside: how the part is turned; pull: how far the bars are drawn back
     float box(vec2 p, vec2 c, vec2 h) { vec2 d = abs(p - c) - h; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
-    float rod(vec2 p, float turn, float from, float to, float r) { vec2 a = vec2(cos(turn), -sin(turn)); float k = clamp(dot(p, a), from, to); return length(p - a * k) - r; }
     float plate(vec2 p) {
-      float d = 1e9, s = 1.;
+      p.y = abs(p.y); float d = 1e9, s = 1.; // its lower half is its upper one's mirror image
       for (int i = 0, j = corners - 1; i < corners; j = i++) {
         vec2 e = arm[j] - arm[i], w = p - arm[i], b = w - e * clamp(dot(w, e) / dot(e, e), 0., 1.); d = min(d, dot(b, b));
         bvec3 c = bvec3(p.y >= arm[i].y, p.y < arm[j].y, e.x * w.y > e.y * w.x); if (all(c) || all(not(c))) s = -s;
@@ -134,13 +130,13 @@
       return s * sqrt(d);
     }
     float under(float d, float high) { return 1. - .62 * (1. - smoothstep(-.35 * high, .75 * high + 2., d)); } // what a thing so high above leaves of the light
+    float gold(vec2 q, float h) { return under(abs(length(q) - ${V.WHEEL}.) - 4., h * .5) * under(length(q) - 21., h * .6) * mix(1., under(length(q) - 46., h), .4); } // the wheel's shadow; its handles turn, so theirs is a haze
     vec2 toward(vec2 p, float z) { return above > .5 ? clamp((lamp.xy - p) / max(lamp.z - z, 40.), -1.9, 1.9) : vec2(-.16, .42); }
     float shade(vec2 p, float z) { // the light falls from the upper left, or from the lamp: a shadow lies farther from it the higher its thing is
       vec2 l = toward(p, z); float s = 1., h;
-      h = ${TURN}. - z; { vec2 q = p + l * h; s *= under(abs(length(q) - ${V.WHEEL}.) - 8., h * .55); s *= under(length(q) - 19., h * .6); }
-      h = ${ROD}. - z; { vec2 q = p + l * h; float r = rod(q, ${(V.RODS[0] * Math.PI / 180).toFixed(4)}, 10., 118. - pull.x, 7.); r = min(r, rod(q, ${(V.RODS[0] * Math.PI / 180).toFixed(4)}, 124. - pull.x, 140. - pull.x, 17.));
-        r = min(r, rod(q, ${(V.RODS[1] * Math.PI / 180).toFixed(4)}, 10., 118. - pull.y, 7.)); r = min(r, rod(q, ${(V.RODS[1] * Math.PI / 180).toFixed(4)}, 124. - pull.y, 140. - pull.y, 17.)); r = min(r, rod(q, 3.14159, 10., 152. - pull.z, 7.)); s *= under(r, h * .7); }
-      { vec2 q = p + l * 12.; s *= under(min(box(q, vec2(0., 118.), vec2(19., 49.)), box(q, vec2(0., -118.), vec2(19., 49.))), 14.); s *= under(min(box(q, vec2(${HINGE}., 104.), vec2(21., 51.)), box(q, vec2(${HINGE}., -104.), vec2(21., 51.))) + 60. * open, 14.); }
+      h = ${TURN}. - z; s *= gold(p + l * h, h);
+      h = ${ROD}. - z; { vec2 q = p + l * h; q.y = abs(q.y) - ${V.RODS[0]}.; s *= under(min(box(q, vec2(${(V.ENDS[0] + V.ENDS[1]) / 2} - pull, 0.), vec2(${(V.ENDS[1] - V.ENDS[0]) / 2}, 5.)), box(vec2(abs(q.x) - 136., q.y), vec2(0.), vec2(12., 8.))), h * .7); if (z < 2.) s *= under(length(q) - ${V.BOSS}., 12.); }
+      { vec2 q = p + l * 10.; q.y = abs(q.y); s *= under(box(q, vec2(0., 112.5), vec2(11.5, 46.5)), 12.); s *= under(box(q, vec2(${HINGE}., 148.), vec2(15., 44.)) + 60. * open, 12.); }
       if (z < ${ARM - 2}.) s *= under(plate(p + l * 14.), 12.);
       return s;
     }
@@ -185,13 +181,13 @@
           float e = .7, c0 = iron(own.xy), rim = -plate(own.xy);
           n = normalize(n + aside * vec3(vec2(c0 - iron(own.xy + vec2(e, 0.)), c0 - iron(own.xy + vec2(0., e))) * .62, 0.));
           worn = smoothstep(.42, .62, grain(own.xy * .16 + 3.) * .6 + grain(own.xy * .9) * .4) * (1. - smoothstep(1., 6.5, rim)); gloss = .55 + .7 * c0;
-        } else if (m == ${BRIGHT} || m == ${STEEL}) { // machined: marks around each bar
-          float at2 = group < -.5 ? wide : own.y, marks = .75 * grain(vec2(at2 * 2.1, 3.)) + .25 * grain(vec2(at2 * .5, 11.));
-          n = normalize(n + aside * vec3(group < -.5 ? out2 : vec2(0., 1.), 0.) * (marks - .5) * .22); gloss = .72 + .56 * marks;
+        } else if (m == ${BRIGHT} || m == ${STEEL} || m == ${PLATE}) { // machined: marks around each bar
+          float at2 = group < -.5 ? own.x : own.y, marks = .75 * grain(vec2(at2 * 2.1, 3.)) + .25 * grain(vec2(at2 * .5, 11.));
+          n = normalize(n + aside * vec3(group < -.5 ? vec2(1., 0.) : vec2(0., 1.), 0.) * (marks - .5) * .22); gloss = .72 + .56 * marks;
         } else if (m == ${GOLD}) gloss = .62 + .62 * grain(own.xy * .11 + 5.) + .12 * grain(own.xy * 1.1); // polished, and handled
         vec3 to = vec3(${LAMP}) - world, l = normalize(to), h = normalize(l + v);
         vec3 base = m == ${GOLD} ? vec3(.95, .64, .22) : m == ${DARK} ? mix(vec3(.36, .52, .43) * (.84 + .3 * gloss), vec3(.80, .86, .80), worn) : m == ${HOLE} ? vec3(.05) : vec3(.80, .88, .83);
-        if (m == ${BRIGHT}) { vec2 q = own.xy + toward(own.xy, own.z) * (${TURN}. - own.z); lit = under(abs(length(q) - ${V.WHEEL}.) - 8., 16.) * under(length(q) - 19., 16.); } // the wheel's shadow on the bars under it
+        if (m == ${BRIGHT} || m == ${PLATE}) { vec2 q = own.xy + toward(own.xy, own.z) * (${TURN}. - own.z); lit = gold(q, ${TURN}. - own.z); } // the wheel's shadow on the bars under it
         if (face) base *= mix(vec3(.45, .62, .52), vec3(1.), smoothstep(1.2, 2.8, abs(wide - ${V.DOOR - 19}.)));
         float across = world.x / (150. + .30 * (200. - world.y)), falls = 150000. / dot(to, to) * exp(-across * across * .8); // wider and fainter as it falls
         float dark = lit * lit, faces = max(dot(n, l), 0.), shine = max(dot(n, h), 0.), brushed = max(dot(n, normalize(h * vec3(1., .3, 1.))), 0.), fan = sqrt(max(1. - pow(dot(along, h), 2.), 0.)); // turned metal draws the lamp out into a line across its marks
@@ -229,11 +225,11 @@
     const at = (n) => gl.getUniformLocation(prog, n), u = Object.fromEntries(['place', 'view', 'red', 'group', 'open', 'above', 'aside', 'pull', 'corners', 'arm'].map((n) => [n, at(n)]));
     const s = solids(), all = [], runs = {};
     const add = (name, list) => { runs[name] = [all.length / 7, list.length / 7]; for (const x of list) all.push(x); };
-    add('hinges', s.hinges); add('door', s.door); add('bolts', s.bolts); add('wheel', s.wheel); s.rods.forEach((r, i) => add('rod' + i, r));
+    add('hinges', s.hinges); add('door', s.door); add('guides', s.guides); add('bolts', s.bolts); add('wheel', s.wheel); s.rods.forEach((r, i) => add('rod' + i, r));
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(all), gl.STATIC_DRAW);
     [[3, 0], [3, 12], [1, 24]].forEach(([n, from], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 28, from); });
-    const p = outline();
+    const p = about(V.HALF);
     gl.uniform1f(u.above, above); gl.uniform1i(u.corners, p.length); gl.uniform2fv(u.arm, new Float32Array(p.flat()));
     gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
     let now = { turn: 0, swing: 0, back: 0, red: 0 };
@@ -243,20 +239,21 @@
       if (!w || gl.isContextLost()) return;
       if (canvas.width !== w) canvas.width = canvas.height = w;
       gl.viewport(0, 0, w, w); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.uniform2f(u.view, across / 2, across / 2); gl.uniform1f(u.red, now.red); gl.uniform1f(u.open, Math.min(1, Math.abs(now.swing) * 4)); gl.uniform3f(u.pull, now.back, now.back, now.back);
+      gl.uniform2f(u.view, across / 2, across / 2); gl.uniform1f(u.red, now.red); gl.uniform1f(u.open, Math.min(1, Math.abs(now.swing) * 4)); gl.uniform1f(u.pull, now.back);
       const draw = (name, place, group) => { gl.uniformMatrix4fv(u.place, false, place); gl.uniformMatrix3fv(u.aside, false, [0, 1, 2, 4, 5, 6, 8, 9, 10].map((i) => place[i])); gl.uniform1f(u.group, group); gl.drawArrays(gl.TRIANGLES, ...runs[name]); };
       const door = swung(now.swing);
       draw('hinges', shift(0, 0, 0), 0);
       draw('door', door, 1);
       const s = 1 - now.back / 420; // drawn in with the rods
       draw('bolts', times(door, [s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), 0);
-      V.RODS.forEach((t, i) => { const a = -t * Math.PI / 180; draw('rod' + i, times(door, shift(-now.back * Math.cos(a), -now.back * Math.sin(a), 0)), -1); });
+      draw('guides', door, -1);
+      V.RODS.forEach((y, i) => draw('rod' + i, times(door, shift(-now.back, 0, 0)), -1));
       draw('wheel', times(door, turnZ(now.turn)), 0);
     }
     return { show };
   }
   // ---------------------------------------------------------------- the room it stands in
-  const FLOOR = .415; // where the wall meets the floor, just under the door: in the door's squares, from its middle down
+  const FLOOR = .462; // where the wall meets the floor, just under the door: in the door's squares, from its middle down
   const ROOM = `#version 300 es
     precision highp float;
     uniform vec2 size, door; uniform float side, dot1; out vec4 o; // the door's middle and its square, and one of the page's pixels, in the picture's
@@ -274,7 +271,7 @@
         float lit = .030 + .16 * exp(-fall * 1.5) * bell(p.x / .62) + .05 * bell(length(p - vec2(0., -.1)) / .7), rough = .9 + .2 * grain(at / dot1 * .9) * grain(at / dot1 * .06);
         c = vec3(.34, .50, .41) * lit * rough;
         for (int i = 0; i < 2; i++) { // the joints of its panels: a dark line, and an edge that catches the light
-          float x = p.x - (i == 0 ? -.605 : .605);
+          float x = p.x - (i == 0 ? -.66 : .66);
           c *= 1. - .75 * bell(x / (px * .8)); c += lamp * (.012 + .10 * lit) * bell((x - (i == 0 ? 1. : -1.) * px * 1.5) / (px * .6));
         }
         float ceiling = p.y - top - 7. * px;
@@ -291,7 +288,7 @@
         float cloud = .6 * grain(q * vec2(1.6, 1.4)) + .4 * grain(q * vec2(4.3, 3.1) + 9.), fine = grain(vec2(p.x * 26., far * 34.) + 31.); // its clouds, and the wear on it
         float scratch = pow(grain(vec2(p.x * 5. + down * 9., down * 210.)), 7.) * .9, polish = .30 + .95 * smoothstep(.2, .85, cloud) * (.80 + .4 * fine) + scratch;
         float x = p.x + (cloud - .5) * .045; // what stands above it, drawn down and blurred by the stone
-        float seen = bell(x / (.052 + .34 * down)) + .34 * bell(x / (.20 + .3 * down)) + .50 * bell((x + .367) / (.036 + .20 * down)) + .16 * bell((x - .26) / .12);
+        float seen = bell(x / (.052 + .34 * down)) + .34 * bell(x / (.20 + .3 * down)) + .50 * bell((x + .419) / (.036 + .20 * down)) + .16 * bell((x - .26) / .12);
         c = vec3(.020, .028, .023) * (.5 + cloud) * exp(-down * 5.) + vec3(.80, .79, .62) * seen * polish * (exp(-down * 9.) * .75 + bell((down - .035) / .045) * bell(p.x / .16) * .55) * smoothstep(-.010, .022, down);
         c += vec3(.62, .68, .56) * bell((down - px * .7) / (px * .7)) * (.07 + .30 * bell(p.x / .30)); // the edge of it
         c *= bell(p.x / .80);

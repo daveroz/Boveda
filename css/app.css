@@ -642,8 +642,8 @@ textarea.well { resize: vertical; min-height: 80px; }
    one square (--side) around the door's middle; the wall has the doorway cut out of it, and the app is behind that */
 .locked body > :not(.lock), .locked .sal-head { visibility: hidden !important; }
 .locked body { overflow: hidden; }
-.lock { position: fixed; inset: 0; z-index: 50; overflow: hidden; --side: min(68vw, 34vh, 282px); --at: max(calc(var(--inset-top) + var(--side) / 2), 31vh); --wide: calc(var(--side) * 1.476); /* js/lock.js puts them on whole pixels */
-  --mid: calc(50vw + var(--side) * 0.0167); } /* the door's middle: a little right, so that the door and its hinges together stand in the screen's */
+.lock { position: fixed; inset: 0; z-index: 50; overflow: hidden; --side: min(63vw, 31.5vh, 262px); --at: max(calc(var(--inset-top) + var(--side) / 2), 31vh); --wide: calc(var(--side) * 1.476); /* js/lock.js puts them on whole pixels */
+  --mid: calc(50vw + var(--side) * 0.026); } /* the door's middle: a little right, so that the door and its hinges together stand in the screen's */
 .lock[hidden] { display: none; }
 .v-defs { position: absolute; }
 .v-room { position: absolute; left: var(--mid); top: var(--at); width: 0; height: 0; will-change: transform; }
@@ -656,7 +656,7 @@ textarea.well { resize: vertical; min-height: 80px; }
 .v-wall canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .v-jamb { background: radial-gradient(circle at var(--mid) var(--at), transparent calc(var(--side) * 0.345), #C9DECE calc(var(--side) * 0.345 + 1px), #7D9C87 calc(var(--side) * 0.357), #2C4636 calc(var(--side) * 0.37), rgb(4 12 8 / 0.7) calc(var(--side) * 0.375), rgb(4 12 8 / 0) calc(var(--side) * 0.43)); }
 /* the door's shadow on it */
-.v-cast { clip-path: inset(0 0 31.6% 0); position: absolute; left: -11%; top: 8%; width: 122%; height: 122%; border-radius: 50%; background: radial-gradient(circle closest-side, rgb(0 8 4 / 0.75) 58%, rgb(0 8 4 / 0.5) 70%, rgb(0 8 4 / 0.16) 86%, transparent); }
+.v-cast { clip-path: inset(0 0 27.7% 0); position: absolute; left: -11%; top: 8%; width: 122%; height: 122%; border-radius: 50%; background: radial-gradient(circle closest-side, rgb(0 8 4 / 0.75) 58%, rgb(0 8 4 / 0.5) 70%, rgb(0 8 4 / 0.16) 86%, transparent); }
 .v-dark { position: absolute; left: calc(var(--side) * -0.35); top: calc(var(--side) * -0.35); width: calc(var(--side) * 0.7); height: calc(var(--side) * 0.7); border-radius: 50%;
   background: radial-gradient(circle, #6B5220 0%, #2A2110 45%, #050A07 78%); }
 /* the flat door, for a phone that can't draw the solid one */
@@ -666,7 +666,7 @@ textarea.well { resize: vertical; min-height: 80px; }
 .v-groove { fill: none; stroke: #D8485A; stroke-width: 9; opacity: 0; }
 .bad .v-groove { opacity: 1; animation: v-lit 520ms ease-out; }
 @keyframes v-lit { 0% { opacity: 0; } 18% { opacity: 1; } 45% { opacity: 0.35; } 70%, 100% { opacity: 1; } }
-.v-say { position: absolute; left: var(--page); right: var(--page); top: calc(var(--at) + var(--side) * 0.67); text-align: center; /* below the floor's light */ }
+.v-say { position: absolute; left: var(--page); right: var(--page); top: calc(var(--at) + var(--side) * 0.72); text-align: center; /* below the floor's light */ }
 .v-say p { min-height: 22px; color: var(--ink); }
 .v-say .btn { margin-top: var(--block); padding: 0 28px; }
 .v-say .btn[hidden] { display: none; }

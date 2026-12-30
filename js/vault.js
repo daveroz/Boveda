@@ -8,10 +8,27 @@
   else root.Vault = make();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const X = 272, Y = 256, HINGE = 118, DOOR = 162;
-  const ARM = 'M120 128H208L240 160H280V198H232L212 218V294L232 314H280V352H240L208 384H120V316H142L156 302V210L142 196H120Z';
-  const HINGES = [[118, 100, 44, 104], [118, 308, 44, 104]], PIVOTS = [[272, 88, 40, 100], [272, 324, 40, 100]]; // x of the middle, top, width, height
-  const RODS = [-58, 58, 180], REACH = 130, WHEEL = 64, RIM = 16, SPOKES = 6; // degrees; how far the rods go; the wheel's radius, thickness and arms
+  // Its proportions are a real bank vault's: slim hinges beside the door, a yoke of an arm, bars right across and a small wheel with long handles.
+  const X = 272, Y = 256, HINGE = 96, DOOR = 162;
+  const YOKE = [ // the arm's upper half, from the door's middle, x right and y up: corners, and round ones with their radius
+    [-176, 153], [-96, 153, 46], [-60, 115, 46], [0, 115], [0, 70], [-55, 70, 16], [-55, 0]], NOTCH = [[-117, 0], [-117, 105, 22], [-176, 105]];
+  /** A line through corners, some of them rounded, as points close enough to look round. */
+  function rounded(line) {
+    return line.flatMap(([x, y, r], i) => {
+      if (!r) return [[x, y]];
+      const way = ([a, b]) => { const l = Math.hypot(a - x, b - y); return [(a - x) / l, (b - y) / l]; }, [a, b] = [way(line[i - 1]), way(line[i + 1])];
+      const half = Math.acos(a[0] * b[0] + a[1] * b[1]) / 2, far = r / Math.tan(half), n = Math.max(4, Math.round((Math.PI - 2 * half) * 4.5));
+      const c = [a[0] + b[0], a[1] + b[1]], l = Math.hypot(...c), o = [x + c[0] / l * r / Math.sin(half), y + c[1] / l * r / Math.sin(half)];
+      const from = Math.atan2(y + a[1] * far - o[1], x + a[0] * far - o[0]), to = Math.atan2(y + b[1] * far - o[1], x + b[0] * far - o[0]), turn = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+      return Array.from({ length: n + 1 }, (_, k) => [o[0] + r * Math.cos(from + turn * k / n), o[1] + r * Math.sin(from + turn * k / n)]);
+    });
+  }
+  const right = rounded(YOKE).slice(0, -1), left = rounded(NOTCH).slice(1), flip = (l) => l.map(([x, y]) => [x, -y]).reverse();
+  const HALF = [...right, [-55, -40], [-117, -40], ...left]; // the upper half, and a little more, for the shade on it (js/door.js)
+  const YOKED = [...right, ...flip(right), ...flip(left), ...left], ARM = 'M' + YOKED.map(([x, y]) => `${+(X + x).toFixed(2)} ${+(Y - y).toFixed(2)}`).join('L') + 'Z';
+  const HINGES = [[96, 64, 34, 40], [96, 104, 28, 48], [96, 360, 28, 48], [96, 408, 34, 40]], PIVOTS = [[272, 97, 23, 44], [272, 141, 23, 49], [272, 322, 23, 49], [272, 371, 23, 44]]; // x of the middle, top, width, height
+  const RODS = [47, -47], ROD = 11, ENDS = [-158, 171], GUIDES = [[-148, -124], [124, 148]], BOSS = 16; // the bars' heights, thickness and ends; what holds them on the door; the round plates that move them
+  const WHEEL = 22, RIM = 7, REACH = 52, SPOKES = 8, TILT = 14; // the wheel's ring, how thick it is, how far its handles go, how many they are, and how far the first is turned
 
   const blend = (id, line, stops, units = 'userSpaceOnUse') => `<linearGradient id="${id}" gradientUnits="${units}" ${line}>${stops.map(([at, c]) => `<stop offset="${at}" stop-color="${c}"/>`).join('')}</linearGradient>`;
   const ACROSS = 'x1="0" y1="0" x2="1" y2="0"', OWN = 'objectBoundingBox'; // a round bar's light, from one side of it to the other
@@ -29,14 +46,16 @@
   /** A round bar from the door's middle outwards, at so many degrees. */
   const bar = (turn, from, to, w, fill) => `<rect x="${X - w / 2}" y="${Y + from}" width="${w}" height="${to - from}" rx="3" fill="url(#${fill})" transform="rotate(${turn - 90} ${X} ${Y})"/>`;
   const near = (inner) => `<g filter="url(#v-near)">${inner}</g>`;
-  const barrel = ([x, y, w, h]) => near(`<rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" rx="7" fill="url(#v-barrel)"/><rect x="${x - w / 2}" y="${y + h / 2 - 2.5}" width="${w}" height="5" fill="#2C4636" fill-opacity=".75"/>`);
+  const barrel = ([x, y, w, h]) => near(`<rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" rx="4" fill="url(#v-barrel)"/>`);
 
   const face = `<path d="${disc(DOOR)}" fill="url(#v-door)" filter="url(#v-shade)"/><path d="${disc(DOOR - 19)}" fill="none" stroke="#8FB199" stroke-width="4"/>`;
-  const groove = disc(DOOR - 19), arm = `<path d="${ARM}" fill="url(#v-arm)" stroke="url(#v-arm)" stroke-width="10" stroke-linejoin="round" filter="url(#v-near)"/>`;
-  const rod = (t) => near(t === 180 ? bar(t, 10, 158, 15, 'v-rod')
-    : bar(t, 4, REACH, 15, 'v-rod') + bar(t, REACH - 30, REACH - 4, 26, 'v-rod') + bar(t, REACH - 10, REACH + 16, 38, 'v-barrel'));
+  const groove = disc(DOOR - 19), arm = `<path d="${ARM}" fill="url(#v-arm)" filter="url(#v-near)"/>`;
+  const across = (y, [from, to], w) => `<rect x="${-w / 2}" y="${-to}" width="${w}" height="${to - from}" rx="2.5" fill="url(#v-barrel)" transform="translate(${X} ${Y - y}) rotate(90)"/>`;
+  const rod = (y) => near(across(y, ENDS, ROD));
+  const guides = RODS.map((y) => near(GUIDES.map((g) => across(y, g, 17)).join('') + `<circle cx="${X}" cy="${Y - y}" r="${BOSS}" fill="url(#v-door)"/>`)).join('');
   const hinges = HINGES.map(barrel).join(''), pivots = PIVOTS.map(barrel).join('');
-  const wheel = near(`${Array.from({ length: SPOKES }, (_, i) => bar(30 + i * 360 / SPOKES, 0, WHEEL, RIM * .8, 'v-spoke')).join('')}<path d="${disc(WHEEL + RIM / 2)}${disc(WHEEL - RIM / 2)}" fill="url(#v-gold)" fill-rule="evenodd"/><circle cx="${X}" cy="${Y}" r="${RIM * 1.15}" fill="url(#v-gold)"/><circle cx="${X}" cy="${Y}" r="${RIM * .45}" fill="#7A500C"/>`);
+  const spokes = Array.from({ length: SPOKES }, (_, i) => TILT + i * 360 / SPOKES);
+  const wheel = near(`${spokes.map((t) => bar(t, WHEEL, REACH, 5, 'v-spoke') + bar(t, 31, REACH - 5, 7.5, 'v-spoke')).join('')}<circle cx="${X}" cy="${Y}" r="${WHEEL}" fill="#7A500C"/><path d="${disc(WHEEL + RIM / 2)}${disc(WHEEL - RIM / 2)}" fill="url(#v-gold)" fill-rule="evenodd"/><circle cx="${X}" cy="${Y}" r="6" fill="url(#v-gold)"/>`);
 
-  return { X, Y, HINGE, DOOR, ARM, HINGES, PIVOTS, RODS, REACH, WHEEL, RIM, SPOKES, DEFS, blend, disc, plate: face + arm, face, groove, arm, rod, hinges, pivots, wheel };
+  return { X, Y, HINGE, DOOR, ARM, YOKED, HALF, HINGES, PIVOTS, RODS, ROD, ENDS, GUIDES, BOSS, WHEEL, RIM, REACH, SPOKES, TILT, DEFS, blend, disc, face, groove, arm, rod, guides, hinges, pivots, wheel };
 });
