@@ -151,6 +151,15 @@ h1, h2, p { margin: 0; }
 .section { font: 600 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
 .hint { font: 400 14px/1.5 var(--font); color: var(--label); padding: 12px 0 0; }
 .fig { font-family: var(--fig); font-weight: 500; letter-spacing: -0.01em; line-height: 1; color: var(--ink); }
+/* a figure rolling (js/motion.js digits): the figure itself, unseen, keeps the room; over it each place has its strip of
+   digits, soft where they come in and leave, clear of a digit and a comma at rest (Futura stands a little below its line's middle) */
+.rolls { position: relative; display: inline-block; }
+.rolls .said { -webkit-text-fill-color: transparent; }
+.rolls .reels { --soft: linear-gradient(transparent calc(50% - 0.61em), #000 calc(50% - 0.43em), #000 calc(50% + 0.43em), transparent calc(50% + 0.6em));
+  position: absolute; top: 0; bottom: -0.22em; left: -0.5em; right: -0.5em; overflow: hidden; pointer-events: none; -webkit-mask-image: var(--soft); mask-image: var(--soft); }
+.reels > span { position: absolute; top: 0; margin-left: 0.5em; height: calc(100% - 0.22em); }
+.reels > span > span { display: block; height: 100%; will-change: transform; }
+.reels i { display: block; height: 100%; font-style: normal; white-space: pre; }
 
 
 /* ------------------------------------------------------------------ buttons */
@@ -546,7 +555,7 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .bal-panel > .row::before { content: ''; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: var(--div); }
 .bal-sum { display: block; padding: 14px 16px; }
 .bal-sum .lbl { display: block; }
-.bal-fig { display: block; margin-top: 4px; font-size: 34px; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bal-fig { display: block; margin: 4px 0 -0.22em; padding-bottom: 0.22em; font-size: 34px; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bal-note { display: block; margin-top: 8px; font: 400 14px/1.4 var(--font); color: var(--soft); }
 /* inside a coloured total: 8; the rows under it have the small bar, 4 (.pot-track), as the budgets' tiles */
 .bal-split.in { height: 8px; margin-top: 12px; }

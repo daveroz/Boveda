@@ -2,7 +2,7 @@
 
 A year's money, month by month, on the phone: the Finance Book workbook as an app, in Nova's shapes and motion and
 its own colours (deep teal, ecru, one burnt sienna accent and a muted colour for each kind of money; the car's lights in its motion, and beside them each screen putting itself together a piece at a
-time: titles wiping in, figures coming into focus as they count, rows arriving one after another, and
+time: titles wiping in, figures rolling in digit by digit, rows arriving one after another, and
 figures that change rolling from the old amount to the new). English and Spanish, following the phone.
 
 **Colours, 60 / 30 / 10.** Muted and earthy, each taken from the owner's own palette. The ground is dark (60%): the page

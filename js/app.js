@@ -24,7 +24,7 @@
   /** A whole amount, Nova's digits: 16,500,000; a minus sign when below zero. */
   const money = (v) => (isFinite(v) ? (Math.round(v) < 0 ? '−' : '') + nf0.format(Math.abs(Math.round(v)) || 0) : '--');
   const pct = (share) => (share == null || !isFinite(share) ? '–' : share > 0 && share < 0.005 ? '<1%' : Math.round(share * 100) + '%');
-  /** An amount that counts up from nothing as its page, section or dialog comes in (countIn), its value in data-n. */
+  /** An amount that rolls in digit by digit as its page, section or dialog comes in (countIn), its value in data-n. */
   const num = (v) => (isFinite(v) ? `<span class="num" data-n="${Math.round(v)}">${money(v)}</span>` : money(v));
   const loc = () => (I.lang === 'es' ? 'es-CO' : 'en-GB');
   const monthName = (m, style) => new Date(2000, m, 1).toLocaleDateString(I.lang === 'es' ? 'es-CO' : 'en-US', { month: style || 'short' }).replace('.', '');
@@ -642,7 +642,7 @@
     const n = el.dataset.xs.split(' ').length;
     i = Math.max(0, Math.min(n - 1, i));
     if (+el.getAttribute('aria-valuenow') === i) return;
-    const panel = el.closest('.bal-panel');
+    const panel = el.closest('.bal-panel'), was = $('.sal-head.on .bal-fig', panel);
     $$('.sal-sel', panel).forEach((g) => g.classList.toggle('on', +g.dataset.i === i));
     $$('.sal-head', panel).forEach((h) => h.classList.toggle('on', +h.dataset.i === i));
     el.setAttribute('aria-valuenow', i);
@@ -651,7 +651,7 @@
     const light = $('.sal-light', panel);
     if (light) { light.dataset.near = $('.sal-sel.on .dot', panel).getAttribute('cx'); window.Light.spray(light); }
     MO.settle($('.sal-sel.on .dot', panel));
-    MO.roll($('.sal-head.on .bal-fig', panel));
+    MO.countUp($('.sal-head.on .bal-fig', panel), fmt, 0, 520, was && +was.dataset.n);
   }
   /** The salary whose start is nearest the finger. */
   function salaryAt(el, clientX) {
@@ -1164,6 +1164,8 @@
 
   // ---------------------------------------------------------------- motion
   const fmt = (v) => money(v);
+  /** What a figure says, also while its digits roll. */
+  const says = (el) => (el ? (el.rolls != null ? el.rolls : el.textContent) : '');
   // figures land this much before what moves beside them, so their last digit is never seen to change after it has stopped
   const EARLY = 40;
   /** Pieces starting one after another, `step` apart, that all land together at Motion.SETTLED (1.2 s after the tap). */
@@ -1217,7 +1219,7 @@
     io.observe(el);
     seen.set(el, io);
   }
-  /** The salary chart: the salary picked counts up as the line draws itself in, both landing at `end`. */
+  /** The salary chart: the salary picked rolls in as the line draws itself in, both landing at `end`. */
   function salaryIn(panel, delay, end) {
     const from = Math.max(0, delay - 80);
     MO.countUp($('.sal-head.on .bal-fig', panel), fmt, from, end - EARLY - from);
@@ -1232,21 +1234,20 @@
     lightBars(panel, 160, end);
     countIn(panel, 100, end);
     whenSeen($('.sal', panel), (now) => salaryIn(panel, now ? 160 : 0, now ? end : end - 160));
-    // beside them, the section puts itself together: its label lights up, its figure comes into focus, its rows in view
+    // beside them, the section puts itself together: its label lights up, its rows in view
     // arrive one after another
     MO.light($$('.bal-sum .lbl', panel).filter(inView), 40);
-    MO.focus($$('.bal-fig', panel).filter(inView), 100, 480);
     const rows = $$('.row', panel).filter(inView), rstep = Math.min(50, 300 / Math.max(1, rows.length - 1));
     MO.cascade(rows, 140, rstep, 380);
   }
   /*
-   * The amounts that matter count up from nothing as a page, a section or a dialog comes in (`data-n`, see num): those
-   * in view from `delay`, landing at `end`; those still below the fold held at nothing, each counting up once half
-   * of it has scrolled into view. The salary picked counts with its chart.
+   * The amounts that matter roll in digit by digit as a page, a section or a dialog comes in (`data-n`, see num): those
+   * in view from `delay`, landing at `end`; those still below the fold held empty, each rolling in once half
+   * of it has scrolled into view. The salary picked rolls in with its chart.
    */
   const heldFigs = new Map();
   let figIO = null;
-  /** In a dialog (`all`), every amount counts at once; on a page, the tab bar's top is the bottom of the view. */
+  /** In a dialog (`all`), every amount rolls at once; on a page, the tab bar's top is the bottom of the view. */
   function countIn(root, delay, end, sel, all) {
     if (!root) return;
     const bar = $('#tabbar'), floor = bar && bar.getBoundingClientRect().height > 0 ? bar.getBoundingClientRect().top : window.innerHeight;
@@ -1271,7 +1272,7 @@
   /** The year's columns grow from the bottom one after another, all landing together; the chosen month's share follows. */
   function growColumns(page) {
     MO.grow($$('.ystack', page), 300, 30, (i) => MO.SETTLED - 300 - i * 30);
-    MO.rise($$('.ypct', page), MO.SETTLED - 560);
+    for (const el of $$('.ypct', page)) MO.digits(el, says(el), '', MO.SETTLED - 700, 700 - EARLY);
   }
   /** The bottom of what can be seen: the tab bar's top. */
   const floorY = () => { const bar = $('#tabbar'), r = bar && bar.getBoundingClientRect(); return r && r.height > 0 ? r.top : window.innerHeight; };
@@ -1279,7 +1280,7 @@
   /*
    * A page putting itself together beside the lights (js/motion.js, "a screen assembling itself"): its
    * small type lights up (the strips have no motion of their own: they rise with the page as the cards do), the
-   * chart's key and months arrive one after another (the months with their columns), the figures in view come into focus as they count, the rows
+   * chart's key and months arrive one after another (the months with their columns), the figures that aren't amounts come into focus (an amount's digits roll in, countIn), the rows
    * and tiles in view arrive one after another. Done by SETTLED.
    */
   function assemble(page) {
@@ -1287,14 +1288,14 @@
     MO.light($$('.ychart .lbl, .free .lbl, .last .lbl, .bal-sum .lbl, .sec-head .section', page).filter(inView), 200, 50);
     MO.cascade($$('.ykey span', page).filter(inView), 240, 50, 360);
     MO.cascade($$('.ymonths > span', page).filter(inView), 300, 30, 380);
-    MO.focus($$('.free-fig, .bal-fig, .mfigs .fig, .tile-fig, .sec-sum', page).filter(inView), 300, 560);
+    MO.focus($$('.free-fig, .bal-fig, .mfigs .fig, .tile-fig, .sec-sum', page).filter((el) => inView(el) && !el.matches('[data-n]') && !$('[data-n]', el)), 300, 560);
     const items = $$('.card .row, .tiles .tile', page).filter(inView), step = Math.min(55, 320 / Math.max(1, items.length - 1));
     MO.cascade(items, 380, step, 420);
   }
   /*
    * A figure that changes where it stands (a bill ticked, a switch moved, a dialog closed on a new amount) rolls from what
    * it showed to what it shows. Not while a dialog is open: the page behind it waits, and rolls once it closes. A page
-   * or section coming in counts from nothing instead (countIn), which takes over from this.
+   * or section coming in rolls from empty instead (countIn), which takes over from this.
    */
   const lastShown = new WeakMap();
   function rollChanged() {
@@ -1429,12 +1430,14 @@
       case 'month': {
         const m = +el.dataset.m;
         if (m === shownMonth(p)) return;
+        const used = says($('#page-planner .ypct'));
         ui.month = m;
         render(); centreChips(true);
         MO.at(tap, () => {
-          countIn($('#page-planner'), 0, 700, '.mfigs [data-n], .plan-panel [data-n]'); MO.roll($('#page-planner .ypct'));
+          // the amounts roll from the last month's to this one's by themselves (rollChanged); the share changes column
+          const share = $('#page-planner .ypct');
+          if (share) MO.digits(share, says(share), used, 0, 600, parseInt(says(share)) >= parseInt(used));
           MO.wipe($('#page-planner .mfigs .lbl'), 0, 460);
-          MO.focus($$('#page-planner .mfigs .fig, #page-planner .plan-panel .bal-fig').filter(inView), 0, 460);
         });
         return;
       }

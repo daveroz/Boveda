@@ -1,6 +1,6 @@
 /*
  * The planner's motion, after the car's lights: bars lighting up and columns growing, lines drawing themselves,
- * figures counting up, pages rising from the bottom, a light opening along the top and gliding along the tab bar, a
+ * figures rolling digit by digit, pages rising from the bottom, a light opening along the top and gliding along the tab bar, a
  * light running once round a round button; and beside the lights, a screen putting itself
  * together one piece at a time (see "a screen assembling itself"). All of it with the Web Animations API, so the page's redraws (js/morph.js rewrites
  * attributes) never cut an animation short, and every animation ends where the page already is: nothing is left
@@ -11,14 +11,13 @@
   // an ease-out (quadratic) whose end isn't drawn out: what moves with it looks still only in its last few frames, so
   // a chart and a figure that end together are seen to end together, when they should
   const LAND = 'cubic-bezier(.5,1,.89,1)';
-  const land = (t) => 1 - (1 - t) * (1 - t);
   const still = () => root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /*
    * The clock. Motion that answers a tap counts its delays from the tap itself (`at`; the app gives the moment the
    * finger touched), so the time the page takes to redraw, longer on a slow phone, comes out of the motion instead of
    * being added to it: a start-up still ends when it should. Without a tap, motion starts with the first frame it is
-   * drawn in, the count-ups too.
+   * drawn in.
    */
   let zero = null, held = null;
   /** Runs `fn`, timing all the motion it starts from the moment `t` (performance.now()'s clock, as an event's timeStamp). */
@@ -28,7 +27,7 @@
     try { fn(); } finally { zero = before; }
   }
   /*
-   * Held motion, for what is still below the fold: what `fn` starts waits at its first frame (a figure at nothing, a
+   * Held motion, for what is still below the fold: what `fn` starts waits at its first frame (a figure still empty, a
    * line not drawn yet) until the returned function is called, and then plays from that moment, its delays and all.
    */
   function hold(fn) {
@@ -51,48 +50,70 @@
     return run(el, frames, Object.assign({ easing: EASE, fill: 'backwards' }, o));
   }
 
-  // ---------------------------------------------------------------- numbers that count up
-  const counts = new Set();
-  const FRAME = 17; // ms, one frame at 60 Hz
-  /** Counts an element's figure up from nothing (or from `was`, the figure it showed before); it reads its target from
-   *  data-n each frame, so a redraw midway is fine. */
+  // ---------------------------------------------------------------- numbers that roll
+  /*
+   * A figure changes as a car's speed does: in each place the old digit leaves upwards while the new one comes up from
+   * below, both soft at the edges, quick at first and slow to settle, the last place a moment ahead of the first. A
+   * digit that stays the same stays still; an amount that falls rolls the other way. The figure itself is on the page
+   * all along (unseen until its digits have settled), so nothing around it moves and it is read aloud whole.
+   */
+  const TURN = 'cubic-bezier(.22,.75,.2,1)', AHEAD = 26; // ms each place starts after the one to its right
+  const digit = (c) => c >= '0' && c <= '9';
+  /** The digits a place passes, first to last: from `a` to `b`, up or down; from an empty place, the last few before `b`. */
+  function passed(a, b, up, turns) {
+    if (!digit(b)) return [a, b];
+    const d = up ? 1 : 9, cells = [b], n = digit(a) ? ((b - a) * d + 100) % 10 : turns;
+    for (let i = 1; i < n; i++) cells.unshift(String((+cells[0] + 10 - d) % 10));
+    return [a, ...cells];
+  }
+  /** Where each character of an element's text stands, from the left of `box`, in px. */
+  function places(text, box) {
+    const r = document.createRange(), out = [], left = box.getBoundingClientRect(), k = box.offsetWidth / left.width || 1;
+    for (let i = 0; i < text.length; i++) { r.setStart(text, i); r.setEnd(text, i + 1); const q = r.getBoundingClientRect(); out.push({ x: (q.left - left.left) * k, w: q.width * k }); }
+    return out;
+  }
+  /** Rolls an element's text to `to` from `was`, what it showed (nothing: it comes in from empty), done `duration` after `delay`. */
+  function digits(el, to, was, delay, duration, up) {
+    if (!el) return;
+    el.rolls = null; el.textContent = to;
+    if (still() || !el.animate || was === to || !el.offsetParent) return;
+    const box = document.createElement('span'), said = document.createElement('span'), reels = document.createElement('span');
+    box.className = 'rolls'; said.className = 'said'; reels.className = 'reels'; reels.setAttribute('aria-hidden', 'true');
+    box.append(said, reels); el.replaceChildren(box);
+    let old = null;
+    if (was) { said.textContent = was; old = places(said.firstChild, box); }
+    said.textContent = to;
+    const now = places(said.firstChild, box), n = to.length, m = was ? was.length : 0, tall = box.offsetHeight, late = Math.min(AHEAD, 160 / Math.max(n, m)), ends = [];
+    // both texts from their last place back, so ones stand over ones; what the old one had more of leaves
+    for (let k = 0; k < Math.max(n, m); k++) {
+      const i = n - 1 - k, j = m - 1 - k, a = j >= 0 ? was[j] : '', b = i >= 0 ? to[i] : '', at = i >= 0 ? now[i] : old[j];
+      const reel = document.createElement('span'), strip = document.createElement('span'), wait = (delay || 0) + k * late, last = Math.max(200, (duration || 600) - k * late);
+      const cells = a === b ? [b] : passed(a, b, up !== false, Math.min(4, Math.max(2, 5 - k)));
+      if (up === false) cells.reverse();
+      reel.style.cssText = `left:${at.x}px;width:${at.w}px`;
+      for (const c of cells) { const s = document.createElement('i'); s.textContent = c; strip.append(s); }
+      reel.append(strip); reels.append(reel);
+      const top = 'translateY(0)', end = `translateY(${-(cells.length - 1) * tall}px)`, o = { duration: last, delay: wait, easing: TURN, fill: 'both' };
+      if (cells.length > 1) ends.push(run(strip, [{ transform: up === false ? end : top }, { transform: up === false ? top : end }], o));
+      // the amount grew or lost a place, so the others stand elsewhere now
+      if (i >= 0 && j >= 0 && Math.abs(old[j].x - now[i].x) > 0.5) ends.push(run(reel, [{ transform: `translateX(${old[j].x - now[i].x}px)` }, { transform: 'none' }], o));
+    }
+    if (!ends.length) { el.textContent = to; return; }
+    // until its digits have settled, a redraw that says the same leaves it alone (js/morph.js)
+    el.rolls = to;
+    Promise.all(ends.map((a) => a.finished)).then(() => { if (box.parentNode === el) { el.rolls = null; el.textContent = to; } }, () => {});
+  }
+  /** Rolls an element to its amount (data-n) from `was`, the amount it showed, or in from empty. */
   function countUp(el, format, delay, duration, was) {
     if (!el) return;
-    for (const c of counts) if (c.el === el) counts.delete(c);
-    if (still()) return;
-    const base = isFinite(was) ? +was : 0;
-    // from the tap, or else from the first frame, as the animations beside it start
-    const c = { el, format, base, from: held ? null : zero, delay: delay || 0, t0: null, dur: duration || 1000 };
-    el.textContent = format(base);
-    // held, it counts once let go, unless a redraw has put the figure back meanwhile
-    if (held) held.push(() => { if (el.isConnected && el.textContent === format(base)) { counts.add(c); tick(); } });
-    else { counts.add(c); tick(); }
-  }
-  let ticking = false;
-  function tick() {
-    if (ticking) return;
-    ticking = true;
-    let prev = 0;
-    requestAnimationFrame(function frame(now) {
-      const gap = prev ? Math.max(FRAME, now - prev) : FRAME; // how far off the next frame is likely to be
-      prev = now;
-      for (const c of counts) {
-        const live = c.el.isConnected ? +c.el.dataset.n : NaN;
-        if (!isFinite(live)) { counts.delete(c); continue; }
-        if (c.t0 == null) c.t0 = (c.from != null ? c.from : now) + c.delay;
-        // the last figure is shown on the frame before the end, never on one after it
-        const t = now + gap >= c.t0 + c.dur ? 1 : Math.max(0, (now - c.t0) / c.dur), k = land(t);
-        c.el.textContent = c.format(c.base + (live - c.base) * k);
-        if (t >= 1) counts.delete(c);
-      }
-      if (counts.size) requestAnimationFrame(frame); else ticking = false;
-    });
+    const to = +el.dataset.n, had = was != null && isFinite(was);
+    digits(el, format(to), had ? format(+was) : '', delay, duration, !had || Math.abs(to) >= Math.abs(was));
   }
 
   // ---------------------------------------------------------------- the summary's chart
   /*
-   * Its figure counts up, its bar lights up left to right and its category rows fill, one after another. Each starts
-   * when its own `CHART` time comes, and all of them land together at SETTLED after the tap: the figure's last count,
+   * Its figure rolls in, its bar lights up left to right and its category rows fill, one after another. Each starts
+   * when its own `CHART` time comes, and all of them land together at SETTLED after the tap: the figure's last digit,
    * every part of the bar and every row, whatever their number, so the whole chart is seen to settle at once. The
    * plan's driver display settles at the same moment, so the two pages' start-ups last as long as each other.
    */
@@ -140,8 +161,6 @@
     play(btn, [{ opacity: 1, transform: 'rotate(-90deg)' }, { opacity: 1, offset: 0.75 }, { opacity: 0, transform: 'rotate(270deg)' }],
       { duration: 760, easing: 'ease-out', pseudoElement: '::after' });
   }
-  /** A number rolls up into place. */
-  function roll(el) { play(el, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 420 }); }
 
   // ---------------------------------------------------------------- charts
   // a duration in ms, or for each bar its own: (i) => ms
@@ -186,8 +205,7 @@
   // ---------------------------------------------------------------- a screen assembling itself
   /*
    * The second language, beside the lights: a screen puts itself together top to bottom, one piece at a time. A title
-   * wipes in behind a soft edge, brightening as it goes; small type lights up before its figure; a big figure comes into
-   * focus as it counts; the rows, tiles and cells of a list arrive one after another; a filled button grows out from its
+   * wipes in behind a soft edge, brightening as it goes; small type lights up before its figure; a big figure rolls in; the rows, tiles and cells of a list arrive one after another; a filled button grows out from its
    * centre. These move other elements than the lights do, so neither cuts the other short, and like them they end where the page already is.
    */
   const many = (x) => (!x ? [] : x.nodeType ? [x] : Array.from(x));
@@ -220,6 +238,6 @@
       { duration: duration || 480, easing: LAND, delay: delay || 0 });
   }
 
-  root.Motion = { at, hold, chart, countUp, pageIn, rise, navigate, ring, roll, ignite, fill, grow, draw, pop, settle, still, SETTLED,
+  root.Motion = { at, hold, chart, countUp, pageIn, rise, navigate, ring, digits, ignite, fill, grow, draw, pop, settle, still, SETTLED,
     wipe, light, focus, cascade, spread };
 })(typeof window !== 'undefined' ? window : globalThis);
