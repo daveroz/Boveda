@@ -337,23 +337,55 @@
 
   /*
    * The light under the salary's line: sand specks, thick at each salary's top and scattering until only the card is left (never a
-   * darker colour on their way), the brightest toward soft yellow. It gathers at the salary picked. No WebGL and nothing moving: painted once,
-   * at its very size, and again only when the salaries, the one picked or the size change; for another one picked, the new light fades in over the old.
+   * darker colour on their way), the brightest toward soft yellow. It gathers at the salary picked. No WebGL and nothing moving: its specks are
+   * worked out once, at its very size, and again only when the salaries or the size change; to another salary picked, only the brightness glides.
    */
-  const REACH = 130, sprayed = new WeakMap(); // how far down it goes, in the chart's units; what each was painted from
+  const REACH = 130, GATHERS = 60, sprayed = new WeakMap(); // how far down it goes and how wide it gathers, in the chart's units; what each has painted
   function spray(el) {
     const { from, wide, tall, steps, shape, near } = el.dataset, r = el.getBoundingClientRect(), px = Math.min(root.devicePixelRatio || 1, 3);
-    const w = Math.round(r.width * px), h = Math.round(r.height * px), place = [w, h, from, wide, steps, shape].join(), was = sprayed.get(el);
-    if (!w || !h || (was && was.place === place && was.near === near)) return;
-    sprayed.set(el, { place, near });
-    const old = Array.from(el.children), canvas = el.appendChild(document.createElement('canvas')), clear = () => old.forEach((c) => c.remove());
-    if (was && was.place === place && canvas.animate && !calm.matches) canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease' }).finished.then(clear, clear);
-    else clear();
-    canvas.width = w; canvas.height = h;
-    const pen = canvas.getContext('2d'), out = pen.createImageData(w, h), kx = w / wide, ky = h / tall, all = steps.split(',').map((s) => s.split(' ').map(Number));
-    const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), own = hex(getComputedStyle(el).getPropertyValue('--sal').trim()), yellow = hex('#FFE08E');
-    const step = Array.from({ length: w }, (_, x) => all.find(([a, b]) => x / kx + +from >= a && x / kx + +from < b));
-    const glows = Float32Array.from({ length: w }, (_, x) => Math.exp(-(((x / kx + +from - near) / 60) ** 2)));
+    const w = Math.round(r.width * px), h = Math.round(r.height * px), place = [w, h, from, wide, steps, shape].join();
+    let it = sprayed.get(el);
+    if (!w || !h) return;
+    if (!it || it.place !== place) {
+      if (it) cancelAnimationFrame(it.going);
+      const canvas = (it && it.canvas) || el.appendChild(document.createElement('canvas')), spare = document.createElement('canvas');
+      canvas.width = spare.width = w; canvas.height = spare.height = h;
+      const lay = (glow) => specks(w, h, { from: +from, tall: +tall, kx: w / wide, ky: h / tall, steps: steps.split(',').map((q) => q.split(' ').map(Number)), shape, glow, own: getComputedStyle(el).getPropertyValue('--sal').trim() });
+      sprayed.set(el, it = { place, canvas, spare, quiet: lay(0), bright: lay(1), at: +near, going: 0 });
+      gather(it, (it.at - from) * w / wide, GATHERS * w / wide);
+    }
+    it.to = +near;
+    if (it.going || it.at === it.to) return;
+    // the light glides after the salary picked, from wherever it is by then
+    let last = performance.now();
+    const step = (now) => {
+      it.at += (it.to - it.at) * (1 - Math.exp(-Math.max(0, now - last) / 70));
+      last = now;
+      if (Math.abs(it.to - it.at) < .4 || calm.matches) it.at = it.to;
+      gather(it, (it.at - from) * w / wide, GATHERS * w / wide);
+      it.going = it.at === it.to || !el.isConnected ? 0 : requestAnimationFrame(step);
+    };
+    it.going = requestAnimationFrame(step);
+  }
+  /** Shows the bright light around `x` and the quiet one elsewhere, each as much as the other isn't: the specks stay where they are. */
+  function gather({ canvas, spare, quiet, bright }, x, wide) {
+    const { width: w, height: h } = canvas, near = canvas.getContext('2d').createLinearGradient(x - 2.6 * wide, 0, x + 2.6 * wide, 0);
+    for (let i = 0; i <= 26; i++) near.addColorStop(i / 26, `rgb(0 0 0 / ${i % 26 ? Math.exp(-((i / 5 - 2.6) ** 2)).toFixed(4) : 0})`);
+    const lay = (to, light, how) => {
+      const pen = to.getContext('2d');
+      pen.globalCompositeOperation = 'copy'; pen.drawImage(light, 0, 0);
+      pen.globalCompositeOperation = how; pen.fillStyle = near; pen.fillRect(0, 0, w, h);
+      return pen;
+    };
+    lay(spare, bright, 'destination-in');
+    const pen = lay(canvas, quiet, 'destination-out');
+    pen.globalCompositeOperation = 'lighter'; pen.drawImage(spare, 0, 0);
+  }
+  /** The light at its quietest (glow 0) or its brightest (1), all along. */
+  function specks(w, h, { from, tall, kx, ky, steps, shape, glow, own }) {
+    const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h }), pen = canvas.getContext('2d'), out = pen.createImageData(w, h);
+    const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mine = hex(own), yellow = hex('#FFE08E');
+    const step = Array.from({ length: w }, (_, x) => steps.find(([a, b]) => x / kx + from >= a && x / kx + from < b));
     for (let y = 0; y < h; y++) {
       let seed = (y + 1) * 7919, bright = 0; // so it is the same each time
       const chance = () => { seed = (seed + 0x6D2B79F5) | 0; let k = Math.imul(seed ^ seed >>> 15, 1 | seed); k = k + Math.imul(k ^ k >>> 7, 61 | k) ^ k; return ((k ^ k >>> 14) >>> 0) / 4294967296; };
@@ -361,8 +393,8 @@
         bright = chance() < .05 ? chance() : bright * .45;
         const speck = chance(), s = step[x];
         if (!s || y / ky < s[2] - 3) continue;
-        const left = 1 - Math.min(1, Math.max(0, (y / ky - s[2]) / Math.min(REACH, tall - s[2]))), glow = glows[x], much = (.62 + .75 * glow) * Math.pow(left, 2.4 - .2 * glow), glint = (bright * .5 + glow * .3 * left) * left, i = (y * w + x) * 4;
-        for (let k = 0; k < 3; k++) out.data[i + k] = own[k] + (yellow[k] - own[k]) * glint;
+        const left = 1 - Math.min(1, Math.max(0, (y / ky - s[2]) / Math.min(REACH, tall - s[2]))), much = (.62 + .75 * glow) * Math.pow(left, 2.4 - .2 * glow), glint = (bright * .5 + glow * .3 * left) * left, i = (y * w + x) * 4;
+        for (let k = 0; k < 3; k++) out.data[i + k] = mine[k] + (yellow[k] - mine[k]) * glint;
         out.data[i + 3] = 255 * (Math.min(.95, much * (.35 + .25 * glow)) + (speck < much * .8 ? (.6 - .25 * glow) * (.45 + .55 * left) : 0));
       }
     }
@@ -370,6 +402,7 @@
     pen.globalCompositeOperation = 'destination-in'; // within the line and its eased corners
     pen.setTransform(kx, 0, 0, ky, -from * kx, 0);
     pen.fill(new Path2D(shape));
+    return canvas;
   }
   const spraying = root.ResizeObserver && new ResizeObserver((all) => all.forEach((x) => spray(x.target)));
   const sprays = () => document.querySelectorAll('.sal-light').forEach((el) => { if (spraying) spraying.observe(el); spray(el); });
