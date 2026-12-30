@@ -1,6 +1,6 @@
 /* Draws the still pictures of js/light.js, by its own shaders: assets/ground.webp (the silk behind every page's top)
  * and assets/veil-*.webp (the light on each kind of money's total)
- * and assets/bars-*.webp (the silk in the planner's bars), for the first moment and for phones where it can't move.
+ * and assets/bars-*.webp (the light in the planner's bars), for the first moment and for phones where it can't move.
  *
  *     node tools/light.js            (needs Playwright and its Chromium)
  */

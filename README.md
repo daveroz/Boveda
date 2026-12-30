@@ -35,9 +35,8 @@ by the shaders and colours of `js/light.js`.
 Each kind of money has one family, in the charts and on its section's total: sand for income, navy for expenses and the
 money to spend from, olive for savings, chestnut for debt, stone for funds. Each line, account or fund is a step of its
 family; with more of them than the family has colours, they take colours in between (`FAMILY` in `js/app.js`). Charts
-stay on the cards' ground. The three in the planner's chart (navy, olive, chestnut) are as vivid as the page's silk, and its bars are
-windows onto silk of their own colour, soft yellow where it's brightest, whose folds run on from month to month and move (`loom` in `js/light.js`;
-still in `assets/bars-*.webp`). All twelve scales, 100 to 900, are at the top of `css/app.css`; a number is close to one lightness in
+stay on the cards' ground. The three in the planner's chart (navy, olive, chestnut) are as vivid as the page's silk; its bars
+are lit from the foot, with the silk's grain, and hold still (`bars` in `js/light.js`; `assets/bars-*.webp` while they grow). All twelve scales, 100 to 900, are at the top of `css/app.css`; a number is close to one lightness in
 every one, so families can be swapped step for step.
 
 **Install:** [Budgetwise.apk](https://github.com/daveroz/Budgetwise/releases/download/latest/Budgetwise.apk), the
