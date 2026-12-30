@@ -8,36 +8,12 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), RES = path.join(ROOT, 'android/app/src/main/res');
-// The door in its own units: its middle, where the wheel turns, is at X, Y
-const X = 272, Y = 256;
+const V = require('../js/vault.js'); // the door itself, shared with the app's lock
+const { X, Y, WHEEL, RIM, REACH, SPOKES, disc } = V, BARRELS = [...V.HINGES, ...V.PIVOTS];
 const PLACE = [267, 256], SIZE = 1.1; // what stands in the icon's middle: the wheel, as the eye goes to it, but for the little the hinges stick out
 const ON = `translate(256 256) scale(${SIZE}) translate(${-PLACE[0]} ${-PLACE[1]})`;
-
-const blend = (id, line, stops, units = 'userSpaceOnUse') => `<linearGradient id="${id}" gradientUnits="${units}" ${line}>${stops.map(([at, c]) => `<stop offset="${at}" stop-color="${c}"/>`).join('')}</linearGradient>`;
-const ACROSS = 'x1="0" y1="0" x2="1" y2="0"', OWN = 'objectBoundingBox'; // a round bar's light, from one side of it to the other
-const drop = (id, dy, blur, much) => `<filter id="${id}" filterUnits="userSpaceOnUse" x="-60" y="-60" width="640" height="640" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="${dy}" stdDeviation="${blur}" flood-color="#000" flood-opacity="${much}"/></filter>`;
-const DEFS = `<defs>${blend('ground', 'x1="0" x2="0" y1="0" y2="512"', [[0, '#1F5136'], [1, '#07170E']])}
-  ${blend('door', 'x1="150" y1="90" x2="400" y2="420"', [[0, '#FFFFFF'], [.45, '#E6F1E8'], [.6, '#F8FCF9'], [1, '#B9D3BF']])}
-  ${blend('arm', 'x1="100" y1="120" x2="270" y2="400"', [[0, '#A9C4B0'], [.45, '#7D9C87'], [.65, '#9DBAA5'], [1, '#5F7F6A']])}
-  ${blend('barrel', ACROSS, [[0, '#6F9079'], [.3, '#FFFFFF'], [.6, '#CFE0D3'], [1, '#5C7C66']], OWN)}
-  ${blend('rod', ACROSS, [[0, '#8FB199'], [.35, '#FFFFFF'], [1, '#7F9F88']], OWN)}
-  ${blend('spoke', ACROSS, [[0, '#A66E12'], [.35, '#FFE09A'], [1, '#9A650F']], OWN)}
-  ${blend('gold', 'x1="170" y1="160" x2="340" y2="350"', [[0, '#FFDC8A'], [.45, '#E0A63A'], [.62, '#F6CC72'], [1, '#9A650F']])}
-  ${drop('shade', 14, 14, .42)}${drop('near', 5, 5, .5)}</defs>`;
-
-const disc = (r) => `M${X - r} ${Y}A${r} ${r} 0 1 0 ${X + r} ${Y}A${r} ${r} 0 1 0 ${X - r} ${Y}Z`;
-const ARM = 'M120 128H208L240 160H280V198H232L212 218V294L232 314H280V352H240L208 384H120V316H142L156 302V210L142 196H120Z';
-const BARRELS = [[118, 100, 44, 104], [118, 308, 44, 104], [272, 88, 40, 100], [272, 324, 40, 100]]; // its two hinges, and the pivots at the door's middle: x of the middle, top, width, height
-const RODS = [-58, 58], REACH = 130, WHEEL = 64, RIM = 16, SPOKES = 6; // degrees; how far the rods go; the wheel's radius, thickness and arms
-const bar = (turn, from, to, w, fill) => { // a round bar from the door's middle outwards, at so many degrees
-  return `<rect x="${X - w / 2}" y="${Y + from}" width="${w}" height="${to - from}" rx="3" fill="url(#${fill})" transform="rotate(${turn - 90} ${X} ${Y})"/>`;
-};
-const near = (inner) => `<g filter="url(#near)">${inner}</g>`;
-const MARK = `<g transform="${ON}"><path d="${disc(162)}" fill="url(#door)" filter="url(#shade)"/><path d="${disc(143)}" fill="none" stroke="#8FB199" stroke-width="4"/>
-  <path d="${ARM}" fill="url(#arm)" stroke="url(#arm)" stroke-width="10" stroke-linejoin="round" filter="url(#near)"/>
-  ${RODS.map((t) => near(bar(t, 4, REACH, 15, 'rod') + bar(t, REACH - 30, REACH - 4, 26, 'rod') + bar(t, REACH - 10, REACH + 16, 38, 'barrel'))).join('')}${near(bar(180, 10, 158, 15, 'rod'))}
-  ${BARRELS.map(([x, y, w, h]) => near(`<rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" rx="7" fill="url(#barrel)"/><rect x="${x - w / 2}" y="${y + h / 2 - 2.5}" width="${w}" height="5" fill="#2C4636" fill-opacity=".75"/>`)).join('')}
-  ${near(`${Array.from({ length: SPOKES }, (_, i) => bar(30 + i * 360 / SPOKES, 0, WHEEL, RIM * .8, 'spoke')).join('')}<path d="${disc(WHEEL + RIM / 2)}${disc(WHEEL - RIM / 2)}" fill="url(#gold)" fill-rule="evenodd"/><circle cx="${X}" cy="${Y}" r="${RIM * 1.15}" fill="url(#gold)"/><circle cx="${X}" cy="${Y}" r="${RIM * .45}" fill="#7A500C"/>`)}</g>`;
+const DEFS = `<defs>${V.blend('ground', 'x1="0" x2="0" y1="0" y2="512"', [[0, '#1F5136'], [1, '#07170E']])}${V.DEFS}</defs>`;
+const MARK = `<g transform="${ON}">${V.plate}${V.RODS.map(V.rod).join('')}${V.hinges}${V.pivots}${V.wheel}</g>`;
 const GROUND = '<rect x="-128" y="-128" width="768" height="768" fill="url(#ground)"/>';
 const SHOWN = [0, 512], WHOLE = [-128, 768];
 
@@ -52,9 +28,9 @@ function silhouette() {
 <!-- The themed icon's silhouette: the vault's door, drawn by tools/icon.js -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <group android:translateX="${+(54 - PLACE[0] * k).toFixed(3)}" android:translateY="${+(54 - PLACE[1] * k).toFixed(3)}" android:scaleX="${k.toFixed(5)}" android:scaleY="${k.toFixed(5)}">
-${[solid(disc(162) + disc(WHEEL + RIM / 2 + 8), even + ' android:fillAlpha="0.4"'),
-    solid(disc(162) + disc(150), even),
-    ...RODS.flatMap((t) => [turned(t, WHEEL + 18, REACH, 15), turned(t, REACH - 14, REACH + 14, 36)]), turned(180, WHEEL + 18, 150, 15),
+${[solid(disc(V.DOOR) + disc(WHEEL + RIM / 2 + 8), even + ' android:fillAlpha="0.4"'),
+    solid(disc(V.DOOR) + disc(150), even),
+    ...V.RODS.filter((t) => t !== 180).flatMap((t) => [turned(t, WHEEL + 18, REACH, 15), turned(t, REACH - 14, REACH + 14, 36)]), turned(180, WHEEL + 18, 150, 15),
     ...BARRELS.map(([x, y, w, h]) => solid(box(x - w / 2, y, w, h, 7))),
     ...Array.from({ length: SPOKES }, (_, i) => turned(30 + i * 360 / SPOKES, 0, WHEEL, 11)),
     solid(disc(WHEEL + RIM / 2) + disc(WHEEL - RIM / 2), even), solid(disc(18))].join('\n')}

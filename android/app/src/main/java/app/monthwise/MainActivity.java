@@ -2,12 +2,18 @@ package app.monthwise;
 
 import android.accounts.AccountManager;
 import android.app.Activity;
+import android.app.KeyguardManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.os.SystemClock;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.WindowInsets;
@@ -43,11 +49,19 @@ import java.util.concurrent.Executors;
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String HOME = "https://" + HOST + "/index.html";
-    private static final int PICK_FILE = 1, SAVE_FILE = 2, PICK_ACCOUNT = 3, GOOGLE_ASKS = 4;
+    private static final int PICK_FILE = 1, SAVE_FILE = 2, PICK_ACCOUNT = 3, GOOGLE_ASKS = 4, UNLOCK = 5;
+    /** How long the app can be left before it locks again: a glance at another app, or a file picker, doesn't. */
+    private static final long AWAY = 60_000;
 
     private WebView web;
     /** The status bar's height in the page's pixels: the page is drawn under it (its picture) and keeps its words below. */
     private volatile int insetTop;
+    /** Over the page while the app is out of sight and the lock is on, until the page has drawn its door on coming back. */
+    private View cover;
+    /** Whether the vault's door is shut (js/lock.js draws it), and whether the phone is asking for the finger now. */
+    private volatile boolean locked;
+    private boolean asking;
+    private long left, answered;
     private ValueCallback<Uri[]> picking;
     private String saving;
     /** What to do again once Google's own screen (an account's consent) comes back: connect, restore or now. */
@@ -58,6 +72,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        locked = lockOn();
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#020503"));
         setContentView(underStatusBar(web));
@@ -89,7 +104,27 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        if (locked && SystemClock.elapsedRealtime() - answered > 1000) {
+            // the page shuts its door and asks for the finger; the cover goes once that is on the screen
+            web.evaluateJavascript("window.Lock ? Lock.show() : false", (done) -> uncover());
+        } else {
+            uncover();
+        }
         tellPage(); // a scheduled backup may have run meanwhile
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (left > 0 && !asking && SystemClock.elapsedRealtime() - left > AWAY && lockOn()) locked = true;
+        left = 0;
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        left = SystemClock.elapsedRealtime();
+        if (lockOn()) cover.setVisibility(View.VISIBLE);
     }
 
     @Override
@@ -104,6 +139,10 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        if (locked) {
+            moveTaskToBack(true);
+            return;
+        }
         web.evaluateJavascript("window.MonthApp && MonthApp.back ? MonthApp.back() : false", (handled) -> {
             if (!"true".equals(handled)) super.onBackPressed();
         });
@@ -117,6 +156,11 @@ public class MainActivity extends Activity {
     private View underStatusBar(WebView page) {
         FrameLayout frame = new FrameLayout(this);
         frame.addView(page);
+        cover = new View(this);
+        cover.setBackgroundColor(Color.parseColor("#020503"));
+        cover.setVisibility(View.GONE);
+        frame.addView(cover);
+        hideInRecents();
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
         } else {
@@ -141,6 +185,114 @@ public class MainActivity extends Activity {
             return Build.VERSION.SDK_INT >= 30 ? WindowInsets.CONSUMED : insets.consumeSystemWindowInsets();
         });
         return frame;
+    }
+
+    // ---------------------------------------------------------------- the lock
+    private SharedPreferences lockPrefs() {
+        return getSharedPreferences("lock", MODE_PRIVATE);
+    }
+
+    /** A phone without a screen lock has no finger or PIN to ask for, so there the app just opens. */
+    private boolean phoneIsSecure() {
+        KeyguardManager guard = getSystemService(KeyguardManager.class);
+        return guard != null && guard.isDeviceSecure();
+    }
+
+    private boolean lockOn() {
+        return lockPrefs().getBoolean("on", true) && phoneIsSecure();
+    }
+
+    /** With the lock on, the list of recent apps shows no figures either (Android 13 and later). */
+    private void hideInRecents() {
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!lockOn());
+    }
+
+    private void uncover() {
+        if (cover.getVisibility() != View.VISIBLE) return;
+        web.postVisualStateCallback(0, new WebView.VisualStateCallback() {
+            @Override
+            public void onComplete(long id) {
+                cover.setVisibility(View.GONE);
+            }
+        });
+    }
+
+    /** opened(), wrong() or closed(why) on the page's door. */
+    private void tellLock(String what, CharSequence why) {
+        web.evaluateJavascript("window.Lock && Lock." + what + "(" + (why == null ? "" : JSONObject.quote(why.toString())) + ")", null);
+    }
+
+    private void unlocked() {
+        locked = false;
+        tellLock("opened", null);
+    }
+
+    /**
+     * Asks for the finger, in the system's own sheet; the phone's PIN, pattern or password is always the other way in, so
+     * a wet finger or a broken sensor never keeps the owner out.
+     */
+    @SuppressWarnings("deprecation")
+    private void ask() {
+        if (asking) return;
+        if (!locked || !phoneIsSecure()) {
+            unlocked();
+            return;
+        }
+        asking = true;
+        if (Build.VERSION.SDK_INT < 28) {
+            askForPin();
+            return;
+        }
+        BiometricPrompt.Builder sheet = new BiometricPrompt.Builder(this).setTitle(getString(R.string.lock_title));
+        if (Build.VERSION.SDK_INT >= 30) {
+            sheet.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+        } else if (Build.VERSION.SDK_INT == 29) {
+            sheet.setDeviceCredentialAllowed(true);
+        } else {
+            sheet.setNegativeButton(getString(R.string.lock_pin), getMainExecutor(), (d, w) -> askForPin());
+        }
+        if (Build.VERSION.SDK_INT >= 29) sheet.setConfirmationRequired(false);
+        try {
+            sheet.build().authenticate(new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
+                @Override
+                public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                    asking = false;
+                    answered = SystemClock.elapsedRealtime();
+                    unlocked();
+                }
+
+                @Override
+                public void onAuthenticationFailed() { // a finger it doesn't know; the sheet stays for another try
+                    tellLock("wrong", null);
+                }
+
+                @Override
+                public void onAuthenticationError(int code, CharSequence why) {
+                    if (Build.VERSION.SDK_INT == 28 && code != BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED && code != BiometricPrompt.BIOMETRIC_ERROR_CANCELED) {
+                        askForPin(); // no finger set up, no sensor, or too many tries: that version leaves the PIN to the app
+                        return;
+                    }
+                    asking = false;
+                    answered = SystemClock.elapsedRealtime();
+                    boolean left = code == BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED || code == BiometricPrompt.BIOMETRIC_ERROR_CANCELED;
+                    tellLock("closed", left ? null : why);
+                }
+            });
+        } catch (RuntimeException e) {
+            askForPin();
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void askForPin() {
+        KeyguardManager guard = getSystemService(KeyguardManager.class);
+        Intent pin = guard == null ? null : guard.createConfirmDeviceCredentialIntent(getString(R.string.lock_title), null);
+        if (pin != null) {
+            startActivityForResult(pin, UNLOCK);
+        } else { // the phone has no screen lock any more
+            asking = false;
+            unlocked();
+        }
     }
 
     private void tellPage() {
@@ -171,6 +323,11 @@ public class MainActivity extends Activity {
         } else if (request == PICK_ACCOUNT) {
             String name = result == RESULT_OK && data != null ? data.getStringExtra(AccountManager.KEY_ACCOUNT_NAME) : null;
             if (name != null) drive("connect", name);
+        } else if (request == UNLOCK) {
+            asking = false;
+            answered = SystemClock.elapsedRealtime();
+            if (result == RESULT_OK) unlocked();
+            else tellLock("closed", null);
         } else if (request == GOOGLE_ASKS) {
             String what = waiting, account = waitingAccount;
             waiting = null;
@@ -249,6 +406,31 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String locale() {
             return getResources().getConfiguration().getLocales().toLanguageTags();
+        }
+
+        /** Whether the page starts behind the vault's door. */
+        @JavascriptInterface
+        public boolean locked() {
+            return locked;
+        }
+
+        /** The door is on the screen: ask for the finger. */
+        @JavascriptInterface
+        public void lockAsk() {
+            runOnUiThread(MainActivity.this::ask);
+        }
+
+        /** "on", "off", or "none" on a phone without a screen lock. */
+        @JavascriptInterface
+        public String lockState() {
+            return !phoneIsSecure() ? "none" : lockOn() ? "on" : "off";
+        }
+
+        @JavascriptInterface
+        public void lockSet(boolean on) {
+            if (locked) return;
+            lockPrefs().edit().putBoolean("on", on).commit(); // before the page asks lockState again
+            runOnUiThread(MainActivity.this::hideInRecents);
         }
 
         /** The status bar's height, in the page's pixels. */
