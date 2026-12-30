@@ -1,19 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The themed icon's silhouette: the wallet, drawn by tools/icon.js -->
+<!-- The themed icon's silhouette: the vault's door, drawn by tools/icon.js -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <group android:translateX="54" android:translateY="54" android:scaleX="0.13641" android:scaleY="0.13641">
-        <group android:translateX="-252.3" android:translateY="-258.6">
-            <group>
-                <clip-path android:pathData="M0,0h512v200h-512z" />
-                <group android:rotation="9" android:pivotX="270" android:pivotY="170">
-                    <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.3" android:pathData="M200,86h140a30,30 0 0 1 30,30v90a30,30 0 0 1 -30,30h-140a30,30 0 0 1 -30,-30v-90a30,30 0 0 1 30,-30z" />
-                </group>
-                <group android:rotation="-10" android:pivotX="244" android:pivotY="183">
-                    <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.45" android:pathData="M176,108h136a30,30 0 0 1 30,30v90a30,30 0 0 1 -30,30h-136a30,30 0 0 1 -30,-30v-90a30,30 0 0 1 30,-30z" />
-                </group>
-            </group>
-            <path android:fillColor="#FFFFFFFF" android:pathData="M154 184H340Q398 184 398 242V247H354Q307 247 307 295T354 343H398V346Q398 404 340 404H154Q96 404 96 346V242Q96 184 154 184Z" />
-            <path android:fillColor="#FFFFFFFF" android:pathData="M362 267H412Q440 267 440 295T412 323H362Q334 323 334 295T362 267Z" />
+    <group android:translateX="54" android:translateY="54" android:scaleX="0.14063" android:scaleY="0.14063">
+        <group android:translateX="-256" android:translateY="-256">
+            <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.3" android:fillType="evenOdd" android:pathData="M158 74H354A84 84 0 0 1 438 158V354A84 84 0 0 1 354 438H158A84 84 0 0 1 74 354V158A84 84 0 0 1 158 74ZM106 256A150 150 0 1 0 406 256A150 150 0 1 0 106 256Z" />
+            <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M100.0 256.0A156 156 0 1 0 412.0 256.0A156 156 0 1 0 100.0 256.0ZM156.0 256.0A100 100 0 1 0 356.0 256.0A100 100 0 1 0 156.0 256.0ZM363.2 305.4A12 12 0 1 0 387.2 305.4A12 12 0 1 0 363.2 305.4ZM293.4 375.2A12 12 0 1 0 317.4 375.2A12 12 0 1 0 293.4 375.2ZM194.6 375.2A12 12 0 1 0 218.6 375.2A12 12 0 1 0 194.6 375.2ZM124.8 305.4A12 12 0 1 0 148.8 305.4A12 12 0 1 0 124.8 305.4ZM124.8 206.6A12 12 0 1 0 148.8 206.6A12 12 0 1 0 124.8 206.6ZM194.6 136.8A12 12 0 1 0 218.6 136.8A12 12 0 1 0 194.6 136.8ZM293.4 136.8A12 12 0 1 0 317.4 136.8A12 12 0 1 0 293.4 136.8ZM363.2 206.6A12 12 0 1 0 387.2 206.6A12 12 0 1 0 363.2 206.6Z" />
+            <path android:fillColor="#FFFFFFFF" android:pathData="M225.0 256.0A31 31 0 1 0 287.0 256.0A31 31 0 1 0 225.0 256.0ZM246.0 256.0L266.0 256.0L266.0 190.0L246.0 190.0ZM239.0 190.0A17 17 0 1 0 273.0 190.0A17 17 0 1 0 239.0 190.0ZM261.0 247.3L251.0 264.7L308.2 297.7L318.2 280.3ZM296.2 289.0A17 17 0 1 0 330.2 289.0A17 17 0 1 0 296.2 289.0ZM261.0 264.7L251.0 247.3L193.8 280.3L203.8 297.7ZM181.8 289.0A17 17 0 1 0 215.8 289.0A17 17 0 1 0 181.8 289.0Z" />
         </group>
     </group>
 </vector>

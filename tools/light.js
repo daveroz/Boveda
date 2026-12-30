@@ -8,7 +8,7 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), MOMENT = 20; // of the silk's time, in seconds: one that looks well still
-const VEILS = ['navy', 'olive', 'chestnut', 'stone', 'sand']; // by --light, css/app.css
+const VEILS = ['silver', 'emerald', 'burgundy', 'heather', 'sand']; // by --light, css/app.css
 
 (async () => {
   const server = http.createServer((q, a) => {

@@ -102,18 +102,18 @@
    * The charts' colour families, light to dark (the scales in css/app.css, steps 300 to 600; sand from 400, as its paler steps read as ecru): a group's lines, an account
    * kind's accounts and the funds take their colours from one, a step of it each, never a colour faded. All of them show
    * on the cards' black (2.5:1 and up); the steps past them (700 to 900) would sink into it, and the near-whites (100 and
-   * 200) belong to the words. Rust has no family here: it is the accent, so it never stands for a kind of money.
+   * 200) belong to the words. Gold and copper have none here: gold is what's chosen, copper what runs short.
    */
   const FAMILY = {
     sand: ['#B5A18A', '#8D7A61', '#6F5D44'], // income
-    navy: ['#9CB8D9', '#7699C4', '#567CAA', '#32537F'], // expenses, and the money to spend from
-    olive: ['#C8C184', '#B4AC6A', '#99924F', '#6A6335'], // savings
-    chestnut: ['#E0A8A5', '#CB8183', '#B56266', '#88464A'], // debt
-    stone: ['#BCB7AC', '#A09B90', '#827D73', '#57534B'], // funds, the long term
+    silver: ['#BAC3CB', '#99A4AE', '#7B8792', '#515C67'], // expenses, and the money to spend from
+    emerald: ['#9EDAB9', '#85C5A2', '#69AB88', '#49765E'], // savings
+    burgundy: ['#D196A0', '#BC6F7E', '#A65063', '#7C3746'], // debt
+    heather: ['#BDB3C6', '#A296AD', '#847790', '#665B72'], // funds, the long term
   };
   // each section of Balance: the family its total wears, as a group's total on the planner wears its own
-  const tabFamily = { accounts: 'navy', savings: 'olive', funds: 'stone', salary: 'sand' };
-  const groupFamily = { income: 'sand', expense: 'navy', saving: 'olive', debt: 'chestnut' };
+  const tabFamily = { accounts: 'silver', savings: 'emerald', funds: 'heather', salary: 'sand' };
+  const groupFamily = { income: 'sand', expense: 'silver', saving: 'emerald', debt: 'burgundy' };
   /**
    * n colours of a family, light to dark: its own colours, spread across it as far apart as they go; with more parts
    * than it has colours, colours in between them, evenly.
@@ -419,12 +419,12 @@
   // ---------------------------------------------------------------- balance
   /*
    * Balance: the free card, then four sections in a strip, as the pay periods are on Spending (accounts, savings,
-   * funds, the salary); under it, the chosen section. One colour family for each kind of money: navy to spend from,
-   * olive set aside (as savings are on the Planner), stone for the long term; each account or fund a step of it.
+   * funds, the salary); under it, the chosen section. One colour family for each kind of money: silver to spend from,
+   * emerald set aside (as savings are on the Planner), heather for the long term; each account or fund a step of it.
    */
   const kindName = { spending: 'To spend from', savings: 'Savings account', credit: 'Owed on a card', investment: 'Investment, not counted' };
   const fundKind = { pension: 'Pension', severance: 'Severance', other: 'Fund' };
-  const kindFamily = { spending: 'navy', savings: 'olive' }; // the kinds counted in what you have
+  const kindFamily = { spending: 'silver', savings: 'emerald' }; // the kinds counted in what you have
   const balTabs = [['accounts', 'Accounts'], ['savings', 'Savings'], ['funds', 'Funds'], ['salary', 'Salary']];
   const monthYear = (iso) => { const d = fromIso(iso); return d ? d.toLocaleDateString(loc(), { month: 'short', year: 'numeric' }).replace('.', '') : ''; };
   const riseText = (r) => (r.rise != null ? `${r.rise >= 0 ? '+' : ''}${(r.rise * 100).toFixed(1)}%` : '');
@@ -504,7 +504,7 @@
 
   /** Funds: what is in them, a bar with a part for each, then each fund. */
   function fundsPanel(b) {
-    const hues = shades('stone', b.funds.length); // each fund a step of stone, in the funds' order
+    const hues = shades('heather', b.funds.length); // each fund a step of heather, in the funds' order
     const rows = b.funds.map((f, i) => `<button class="row" data-act="open" data-dlg="fund" data-id="${esc(f.id)}" data-key="fund-${esc(f.id)}">
         <span class="words"><span class="name">${esc(f.name || T('Untitled'))}</span><span class="detail">${swatch(hues[i])}${T(fundKind[f.kind])}</span></span><span class="value${f.amount ? '' : ' zero'}">${num(f.amount)}</span></button>`).join('');
     return `<div class="bal-sum">${VEIL}
@@ -516,7 +516,7 @@
 
   /*
    * Salary: on top, the salary picked (the one paid now, to start with), then each
-   * salary over time as a line, shaded under, from the first one to today; past today, dotted in rust, a salary still to
+   * salary over time as a line, shaded under, from the first one to today; past today, dotted in gold, a salary still to
    * come or an estimate. Touch or drag along the chart (or use the
    * arrow keys) to pick another salary: the top shows it, as the year it began in; a tap there opens it. A salary with
    * no date has no place on the chart, so it is listed under it; with fewer than two dated, every salary is listed.

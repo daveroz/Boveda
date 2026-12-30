@@ -1,6 +1,6 @@
 /*
- * The app's light, alive. Behind the top of every page it is silk: long folds falling side by side, teal, then a
- * line of soft yellow, then copper in their heart (opposite colours never touch), swaying where they are, each at its
+ * The app's light, alive. Behind the top of every page it is silk: long folds falling side by side, a banknote's green, then a
+ * line of soft yellow, then gold in their heart (neighbours on the wheel, so nothing clashes), swaying where they are, each at its
  * own pace, so it never repeats. The planner's bars have the same grain and softer colours, lit
  * from the foot, and hold still; under the salary's line the grain scatters away. On the open section's total two soft swirls in its money's colour sway where they are,
  * quieter behind the words. Over both lies the grain of Paper's Grain Gradient (vendor/paper): it gives
@@ -13,20 +13,20 @@
 (function (root) {
   'use strict';
   const EVERY = 1000 / 30; // ms between two pictures
-  // what each light is, from none to the most: the page's silk, near black, teal, a line of soft yellow, copper in the heart of a
+  // what each light is, from none to the most: the page's silk, near black, a banknote's green, a line of soft yellow, gold in the heart of a
   // fold and dark again; then each kind of money's, by --light (css/app.css), through its colour in the charts and back
-  const HEAT = [[0, '#030A0A'], [.20, '#001B1B'], [.31, '#015957'], [.395, '#09B89B'], [.47, '#FFDA7E'], [.55, '#FDB269'], [.635, '#C7622C'], [.74, '#652D12'], [.85, '#140804']];
+  const HEAT = [[0, '#040A06'], [.20, '#10261A'], [.31, '#3B7355'], [.395, '#9CCBA8'], [.47, '#F6E6B4'], [.55, '#E6C068'], [.635, '#A87C28'], [.74, '#523B10'], [.85, '#120D04']];
   const COLOURS = [HEAT, ...[
-    ['#0F1829', '#162640', '#32537F', '#9CB8D9', '#567CAA', '#1D3455', '#0F1829'], // navy
-    ['#19190D', '#2F2F19', '#6A6335', '#C8C184', '#99924F', '#494825', '#19190D'], // olive
-    ['#211011', '#391C1F', '#88464A', '#E0A8A5', '#B56266', '#633236', '#211011'], // chestnut
-    ['#1B1916', '#2D2B26', '#57534B', '#A09B90', '#827D73', '#45423B', '#1B1916'], // stone
+    ['#181C20', '#252C32', '#515C67', '#BAC3CB', '#7B8792', '#323B42', '#181C20'], // silver
+    ['#131E18', '#22382C', '#49765E', '#9EDAB9', '#69AB88', '#335543', '#131E18'], // emerald
+    ['#1D0B0F', '#33151C', '#7C3746', '#D196A0', '#A65063', '#5A2732', '#1D0B0F'], // burgundy
+    ['#1B1820', '#2E2935', '#665B72', '#A296AD', '#847790', '#483F51', '#1B1820'], // heather
     ['#1F180F', '#322A1E', '#6F5D44', '#B5A18A', '#8D7A61', '#4E4130', '#1F180F'], // sand
   ].map((row) => [HEAT[0], ...row.map((c, i) => [[.18, .34, .50, .62, .75, .90, 1][i], c])]), ...[
     // the planner's bars, softer than the page's silk: near black, the money's own colour, and past it soft yellow, which only their specks reach
-    ['#080D17', '#0F1829', '#1D3455', '#426592', '#567CAA', '#C4C8BB', '#FFE08E', '#FFE9B4'], // expenses
-    ['#0E0E07', '#19190D', '#494825', '#7F7841', '#99924F', '#DECD88', '#FFE08E', '#FFE9B4'], // savings
-    ['#120909', '#211011', '#633236', '#9C5357', '#B56266', '#ECBE9C', '#FFE08E', '#FFE9B4'], // debt
+    ['#0D1012', '#181C20', '#323B42', '#646F7A', '#7B8792', '#ddd2ad', '#FFE08E', '#FFE9B4'], // expenses
+    ['#0A120E', '#131E18', '#335543', '#588E72', '#69AB88', '#cfdda4', '#FFE08E', '#FFE9B4'], // savings
+    ['#0F0608', '#1D0B0F', '#5A2732', '#8E4253', '#A65063', '#e8bb97', '#FFE08E', '#FFE9B4'], // debt
   ].map((row) => row.map((c, i) => [i / 14, c]))], BARS = 6; // the first of the bars' rows
   /** A row of COLOURS as one continuous blend, 256 steps, smoothed so that no colour leaves a ring. */
   function blend(row) {
