@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Budgetwise</string>
+    <string name="lock_title">Abrir Budgetwise</string>
+    <string name="lock_pin">Usar bloqueo de pantalla</string>
     <string name="saved">Copia guardada</string>
     <string name="save_failed">No se pudo guardar el archivo</string>
     <string name="no_saver">Ninguna app de este teléfono puede guardar archivos</string>

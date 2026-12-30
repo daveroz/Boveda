@@ -17,7 +17,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
 test('every phrase in the app has its Spanish', () => {
   const missing = [];
-  for (const f of ['js/app.js', 'js/store.js']) for (const p of phrases(read(f))) if (!(p in I.ES)) missing.push(`${f}: ${p}`);
+  for (const f of ['js/app.js', 'js/store.js', 'js/lock.js']) for (const p of phrases(read(f))) if (!(p in I.ES)) missing.push(`${f}: ${p}`);
   assert.deepStrictEqual(missing, []);
 });
 

@@ -774,13 +774,22 @@
         ${tapRow('open', 'calendar', T('Day of the month'), s.payday, ' data-dlg="payday" data-key="pay-day"')}
         ${tapRow('open', 'swap', T('On a weekend'), T(shift[1]), ' data-dlg="payday" data-key="pay-shift"')}</div>`;
   }
+  /** The lock on Settings: on or off, in the Android app, on a phone with a screen lock of its own (js/lock.js). */
+  function lockCard() {
+    let state = '';
+    try { state = A().lockState(); } catch (e) { /* a browser, or an older app */ }
+    if (state !== 'on' && state !== 'off') return '';
+    return `${secHead(T('Lock'))}${flip(T('Open with your fingerprint'), state === 'on', 'data-act="lock" data-key="lock-on"')}
+      <p class="hint">${T("Asked when you open the app, and when you come back after a minute away. Your phone's PIN, pattern or password works too.")}</p>`;
+  }
   function renderSettings() {
     return `
       ${backupStage()}
       ${backupCard()}
       <p class="hint">${backupState() ? T('A copy of everything goes to a Budgetwise folder in your own Google Drive, as often as you choose. Restoring one replaces what is on this phone. Budgetwise has no server.') : T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.')}</p>
       ${paydayCard()}
-      <p class="hint">${T("Each month runs from one payday to the next, so changing it changes every month's weeks.")}</p>`;
+      <p class="hint">${T("Each month runs from one payday to the next, so changing it changes every month's weeks.")}</p>
+      ${lockCard()}`;
   }
 
   // ---------------------------------------------------------------- dialogs
@@ -1615,6 +1624,7 @@
       case 'backup-disconnect': if (A()) A().backupDisconnect(); render(); return;
       case 'backup-freq': { const st = backupState(); if (A() && st) A().backupSet(el.dataset.val, st.wifiOnly); S.saveNow(); render(); return; }
       case 'backup-net': { const st = backupState(); if (A() && st) A().backupSet(st.frequency, el.dataset.val === 'wifi'); render(); return; }
+      case 'lock': A().lockSet(el.dataset.val === 'yes'); render(); return;
       case 'backup-now': S.saveNow(); if (A()) A().backupNow(); render(); return;
       // Back up now, from a page's head (backupBtn): Drive in the Android app, its settings until it is connected, a
       // backup file in a browser
@@ -1834,8 +1844,7 @@
   render();
   barFoot();
   centreChips(false);
-  MO.pageIn($('#page-' + ui.tab));
-  arrive(ui.tab);
+  window.Lock.whenOpen(() => { MO.pageIn($('#page-' + ui.tab)); arrive(ui.tab); }); // behind the vault's door it waits (js/lock.js)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !A()) {
     navigator.serviceWorker.register('sw.js').catch(() => { /* offline support is a bonus */ });
   }

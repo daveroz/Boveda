@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Budgetwise</string>
+    <string name="lock_title">Open Budgetwise</string>
+    <string name="lock_pin">Use screen lock</string>
     <string name="saved">Backup saved</string>
     <string name="save_failed">Couldn\'t save the file</string>
     <string name="no_saver">No app here can save files</string>
