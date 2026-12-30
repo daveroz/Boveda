@@ -44,9 +44,10 @@ are lit from the foot, with the silk's grain, and hold still (`bars` in `js/ligh
 every one, so families can be swapped step for step.
 
 **The lock.** The Android app opens with your fingerprint. The vault's door (the icon's, `js/vault.js`, made
-solid with WebGL in `js/door.js`; flat where the phone can't) stands on a wall of green silk over the whole app, above the phone's own sheet that asks for the finger (`js/lock.js`; the asking
-and whether it is locked are Android's, in `MainActivity`). The right finger turns the wheel, draws the rods back and swings the door
-open on the app; a wrong one makes the wheel jerk, the door shake and its groove light red. It locks when the app opens and after
+solid with WebGL in `js/door.js`; flat where the phone can't) stands on a wall in a dark room, under one lamp, over the whole app, above the sensor (`js/lock.js`; the asking
+and whether it is locked are Android's, in `MainActivity`, which listens to the sensor itself so that no window covers the door, and leaves
+it to the phone's own sheet where it can't). The right finger turns the wheel, draws the rods back and sets the door
+ajar, and the app comes in; a wrong one makes the wheel jerk, the door shake and its groove light red. It locks when the app opens and after
 more than a minute away. The phone's PIN, pattern or password always works too; on a phone with no screen lock there is
 nothing to ask, so it opens. Settings turns it off. While it is on, the list of recent apps shows no figures (Android 13 and later).
 
@@ -170,7 +171,7 @@ checks each font comes out whole. Without the key the APK shows Jost, as the web
 ```sh
 python3 -m http.server 8080      # the web app at http://localhost:8080 (backups to a file; Drive is in the APK)
 npm test                         # the formulas and the translations
-node tools/icon.js              # the app icon, Android and web (needs Playwright and its Chromium)
+node tools/icon.js              # the app icon, a picture of the lock's solid door, Android and web (needs Playwright and its Chromium)
 ```
 
 - `js/model.js`: the arithmetic; `js/store.js`: what is kept, and backups; `js/app.js`: the pages;

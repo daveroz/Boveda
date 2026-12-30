@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The themed icon's silhouette: the vault's door, drawn by tools/icon.js -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <group android:translateX="12.698" android:translateY="14.4" android:scaleX="0.15469" android:scaleY="0.15469">
+    <group android:translateX="13.637" android:translateY="15.3" android:scaleX="0.15117" android:scaleY="0.15117">
         <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:fillAlpha="0.4" android:pathData="M110 256A162 162 0 1 0 434 256A162 162 0 1 0 110 256ZM192 256A80 80 0 1 0 352 256A80 80 0 1 0 192 256Z" />
         <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M110 256A162 162 0 1 0 434 256A162 162 0 1 0 110 256ZM122 256A150 150 0 1 0 422 256A150 150 0 1 0 122 256Z" />
         <group android:rotation="-148" android:pivotX="272" android:pivotY="256">

@@ -20,14 +20,13 @@ const VEILS = ['silver', 'emerald', 'burgundy', 'heather', 'sand']; // by --ligh
   const page = await browser.newPage();
   await page.addInitScript((v) => { Math.random = () => v / 900; }, MOMENT);
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
-  const save = async (name, row, w, h, px = 3) => {
-    const url = await page.evaluate(([row, w, h]) => window.Light.still(row, w, h), [row, w * px, h * px]); // a phone's 3 pixels to each
+  const save = async (name, row, w, h) => {
+    const url = await page.evaluate(([row, w, h]) => window.Light.still(row, w, h), [row, w * 3, h * 3]); // a phone's 3 pixels to each
     fs.writeFileSync(path.join(ROOT, 'assets', name), Buffer.from(url.split(',')[1], 'base64'));
   };
   await save('ground.webp', 0, 390, 850);
   for (const [i, v] of VEILS.entries()) await save(`veil-${v}.webp`, i + 1, 346, 101);
   for (const [i, [name, h]] of [['expense', 85], ['saving', 36], ['debt', 22]].entries()) await save(`bars-${name}.webp`, i + 6, 318, h);
-  await save('wall.webp', 9, 390, 850, 2); // on the vault's wall (js/lock.js)
   await browser.close();
   server.close();
 })();

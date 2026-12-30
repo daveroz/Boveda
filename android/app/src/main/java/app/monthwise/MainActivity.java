@@ -9,6 +9,7 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.hardware.biometrics.BiometricManager;
 import android.hardware.biometrics.BiometricPrompt;
+import android.hardware.fingerprint.FingerprintManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -61,6 +62,8 @@ public class MainActivity extends Activity {
     /** Whether the vault's door is shut (js/lock.js draws it), and whether the phone is asking for the finger now. */
     private volatile boolean locked;
     private boolean asking;
+    /** Stops listening to the sensor; null while the app isn't listening itself. */
+    private CancellationSignal listening;
     private long left, answered;
     private ValueCallback<Uri[]> picking;
     private String saving;
@@ -96,7 +99,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         // save the figures now, not a moment later, in case Android closes the app while it's in the background
         web.evaluateJavascript("window.MonthStore && MonthStore.saveNow()", null);
-        web.onPause();
+        if (!asking) web.onPause(); // the phone's own window for the finger may pause the app: the door behind it still has to move
         super.onPause();
     }
 
@@ -104,7 +107,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
-        if (locked && SystemClock.elapsedRealtime() - answered > 1000) {
+        if (locked && !asking && SystemClock.elapsedRealtime() - answered > 1000) {
             // the page shuts its door and asks for the finger; the cover goes once that is on the screen
             web.evaluateJavascript("window.Lock ? Lock.show() : false", (done) -> uncover());
         } else {
@@ -123,6 +126,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
+        stopListening();
+        web.onPause();
         left = SystemClock.elapsedRealtime();
         if (lockOn()) cover.setVisibility(View.VISIBLE);
     }
@@ -217,7 +222,7 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** opened(), wrong() or closed(why) on the page's door. */
+    /** opened(), finger(), wrong(why), pin(why) or closed(why) on the page's door. */
     private void tellLock(String what, CharSequence why) {
         web.evaluateJavascript("window.Lock && Lock." + what + "(" + (why == null ? "" : JSONObject.quote(why.toString())) + ")", null);
     }
@@ -228,7 +233,7 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * Asks for the finger, in the system's own sheet; the phone's PIN, pattern or password is always the other way in, so
+     * Asks for the finger; the phone's PIN, pattern or password is always the other way in, so
      * a wet finger or a broken sensor never keeps the owner out.
      */
     @SuppressWarnings("deprecation")
@@ -238,14 +243,98 @@ public class MainActivity extends Activity {
             unlocked();
             return;
         }
+        if (listen()) return;
         asking = true;
         if (Build.VERSION.SDK_INT < 28) {
             askForPin();
             return;
         }
+        sheet(false);
+    }
+
+    /**
+     * Listens to the sensor itself, so there is only the vault and the finger: some phones (Samsung's) make a window of
+     * their own out of the system's sheet, over the door. A phone may still show one. False where there is no finger to ask for.
+     */
+    @SuppressWarnings("deprecation")
+    private boolean listen() {
+        CancellationSignal stop = new CancellationSignal();
+        try {
+            FingerprintManager sensor = getSystemService(FingerprintManager.class);
+            if (sensor == null || !sensor.isHardwareDetected() || !sensor.hasEnrolledFingerprints()) return false;
+            asking = true;
+            listening = stop;
+            tellLock("finger", null);
+            sensor.authenticate(null, stop, 0, new FingerprintManager.AuthenticationCallback() {
+                @Override
+                public void onAuthenticationSucceeded(FingerprintManager.AuthenticationResult result) {
+                    if (listening != stop) return;
+                    heard();
+                    unlocked();
+                }
+
+                @Override
+                public void onAuthenticationFailed() { // a finger it doesn't know; it keeps listening
+                    if (listening == stop) tellLock("wrong", null);
+                }
+
+                @Override
+                public void onAuthenticationHelp(int code, CharSequence why) { // too quick, too light, a wet finger: not read
+                    boolean unread = code >= FingerprintManager.FINGERPRINT_ACQUIRED_PARTIAL && code <= FingerprintManager.FINGERPRINT_ACQUIRED_TOO_FAST;
+                    if (listening == stop && unread && why != null && why.length() > 0) tellLock("wrong", why);
+                }
+
+                @Override
+                public void onAuthenticationError(int code, CharSequence why) {
+                    if (listening != stop) return; // stopped by the app
+                    heard();
+                    if (code == FingerprintManager.FINGERPRINT_ERROR_LOCKOUT || code == FingerprintManager.FINGERPRINT_ERROR_LOCKOUT_PERMANENT) {
+                        tellLock("pin", why); // too many tries: the phone's PIN is left
+                        return;
+                    }
+                    boolean left = code == FingerprintManager.FINGERPRINT_ERROR_USER_CANCELED || code == FingerprintManager.FINGERPRINT_ERROR_CANCELED
+                            || code == FingerprintManager.FINGERPRINT_ERROR_TIMEOUT;
+                    tellLock("closed", left ? null : why);
+                }
+            }, null);
+            return true;
+        } catch (RuntimeException e) { // a phone that won't be listened to: its own sheet
+            listening = null;
+            asking = false;
+            return false;
+        }
+    }
+
+    private void heard() {
+        listening = null;
+        asking = false;
+        answered = SystemClock.elapsedRealtime();
+    }
+
+    private void stopListening() {
+        if (listening == null) return;
+        CancellationSignal stop = listening;
+        listening = null;
+        asking = false;
+        stop.cancel();
+    }
+
+    /** The phone's PIN, pattern or password in place of the finger. */
+    private void askByPin() {
+        if (!locked) return;
+        stopListening();
+        if (asking) return;
+        asking = true;
+        if (Build.VERSION.SDK_INT >= 30) sheet(true);
+        else askForPin();
+    }
+
+    /** The system's own sheet: a finger or a face, with the PIN as the other way; or the PIN alone. */
+    @SuppressWarnings("deprecation")
+    private void sheet(boolean pinOnly) {
         BiometricPrompt.Builder sheet = new BiometricPrompt.Builder(this).setTitle(getString(R.string.lock_title));
         if (Build.VERSION.SDK_INT >= 30) {
-            sheet.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+            sheet.setAllowedAuthenticators(BiometricManager.Authenticators.DEVICE_CREDENTIAL | (pinOnly ? 0 : BiometricManager.Authenticators.BIOMETRIC_STRONG));
         } else if (Build.VERSION.SDK_INT == 29) {
             sheet.setDeviceCredentialAllowed(true);
         } else {
@@ -418,6 +507,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void lockAsk() {
             runOnUiThread(MainActivity.this::ask);
+        }
+
+        /** The button under the door: the phone's PIN instead. */
+        @JavascriptInterface
+        public void lockPin() {
+            runOnUiThread(MainActivity.this::askByPin);
         }
 
         /** "on", "off", or "none" on a phone without a screen lock. */
