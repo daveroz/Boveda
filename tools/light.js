@@ -1,5 +1,6 @@
 /* Draws the still pictures of js/light.js, by its own shaders: assets/ground.webp (the silk behind every page's top)
- * and assets/veil-*.webp (the light on each kind of money's total), for the first moment and for phones where it can't move.
+ * and assets/veil-*.webp (the light on each kind of money's total)
+ * and assets/bars-*.webp (the silk in the planner's bars), for the first moment and for phones where it can't move.
  *
  *     node tools/light.js            (needs Playwright and its Chromium)
  */
@@ -25,6 +26,7 @@ const VEILS = ['navy', 'olive', 'chestnut', 'stone', 'sand']; // by --light, css
   };
   await save('ground.webp', 0, 390, 850);
   for (const [i, v] of VEILS.entries()) await save(`veil-${v}.webp`, i + 1, 346, 101);
+  for (const [i, [name, h]] of [['expense', 85], ['saving', 36], ['debt', 22]].entries()) await save(`bars-${name}.webp`, i + 6, 318, h);
   await browser.close();
   server.close();
 })();

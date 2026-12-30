@@ -106,9 +106,9 @@
    */
   const FAMILY = {
     sand: ['#B5A18A', '#8D7A61', '#6F5D44'], // income
-    navy: ['#AAB9CD', '#8E9DB2', '#718096', '#45566D'], // expenses, and the money to spend from
-    olive: ['#BCB8A0', '#AAA58C', '#89836B', '#625A49'], // savings
-    chestnut: ['#CFAFAB', '#B9908C', '#9E6F6B', '#795652'], // debt
+    navy: ['#8DB6E4', '#5E95D6', '#3A78BE', '#1F4F90'], // expenses, and the money to spend from
+    olive: ['#D3C968', '#BDB347', '#A9A033', '#716C20'], // savings
+    chestnut: ['#F0A09F', '#DC7179', '#CB5560', '#963642'], // debt
     stone: ['#BCB7AC', '#A09B90', '#827D73', '#57534B'], // funds, the long term
   };
   // each section of Balance: the family its total wears, as a group's total on the planner wears its own
@@ -245,8 +245,8 @@
   }
 
   // The year as budget capacity, after a car's velocity bar: each column is its month's whole income, up to the line,
-  // filled from the bottom by expenses, savings and debt, in one light that belongs to the axis: lit at its foot,
-  // dark toward its value, the same in every month, with a line where it ends. The dark track left up to 100% is what is left over; above it lies a rust zone, and what reaches
+  // filled from the bottom by expenses, savings and debt: windows onto a silk of each one's colour, whose folds run on
+  // from month to month (js/light.js, loom), with a line where it ends. The dark track left up to 100% is what is left over; above it lies a rust zone, and what reaches
   // into it (what the month plans past its income) is darkened.
   const LINE = 80; // the whole income (100%), in % of the columns' height, told by the ground turning rust, not by a line; above it is room for a month that goes past it
   function usage(x) {
@@ -273,7 +273,7 @@
     // the chosen month's share sits just over its bars
     const top = !(x.income > 0) ? (out > 0 ? 100 : 0) : Math.min(used, 100 / LINE) * LINE;
     const tag = on ? `<b class="ypct${used > 1.0005 ? ' short' : ''}" style="bottom:calc(${top.toFixed(2)}% + 6px)">${x.income > 0 ? pct(used) : '–'}</b>` : '';
-    return `<button class="ycol${on ? ' on' : ''}" data-act="month" data-m="${i}" data-key="ycol-${i}" aria-label="${esc(monthName(i, 'long'))}: ${esc(usage(x))}" aria-pressed="${on}"><span class="ystack">${parts.join('')}</span>${tag}</button>`;
+    return `<button class="ycol${on ? ' on' : ''}" data-act="month" data-m="${i}" data-key="ycol-${i}" aria-label="${esc(monthName(i, 'long'))}: ${esc(usage(x))}" aria-pressed="${on}"><span class="ystack" style="--m:${i}">${parts.join('')}</span>${tag}</button>`;
   }
   function yearChart(c, m) {
     const cols = c.months.map((x, i) => capacityColumn(x, i, i === m)).join('');
@@ -286,7 +286,7 @@
     // the axis: a tick every 10% of the income, longer at 0, 50% and 100%, red past it; no figures, so the bars
     // get the width and the chosen month's share is the one number on the plot
     const ticks = Array.from({ length: 13 }, (_, k) => `<i class="ytick${k % 5 ? '' : ' big'}${k > 10 ? ' red' : ''}" style="bottom:${(k / 10 * LINE).toFixed(1)}%"></i>`).join('');
-    // how far up the plot each kind goes in the year, from the lowest it starts to the highest it ends: its light spans that
+    // how far up the plot each kind goes in the year, from the lowest it starts to the highest it ends: its silk spans that
     const span = { expense: [100, 0], saving: [100, 0], debt: [100, 0] };
     c.months.forEach((x) => {
       let at = 0;
@@ -303,6 +303,7 @@
         <div class="yplot">
           <div class="yaxis" aria-hidden="true"><i class="yspine" style="height:${LINE}%"></i><i class="yspine red" style="bottom:${LINE}%"></i>${ticks}</div>
           <div class="ycols" data-key="ycols">${cols}</div>
+          <i class="yloom" data-keep aria-hidden="true"></i>
         </div>
         <div class="ymonths" aria-hidden="true">${names}</div>
         <div class="ymonth mfigs"><span class="lbl">${esc(monthName(m, 'long'))}</span><span class="ysay">${said}</span></div>

@@ -1,7 +1,8 @@
 /*
  * The app's light, alive. Behind the top of every page it is silk: long folds falling side by side, teal, then a
  * line of soft yellow, then copper in their heart (opposite colours never touch), swaying where they are, each at its
- * own pace, so it never repeats. On the open section's total two soft swirls in its money's colour sway where they are,
+ * own pace, so it never repeats. The planner's bars are windows onto the same silk in
+ * each money's colours. On the open section's total two soft swirls in its money's colour sway where they are,
  * quieter behind the words. Over both lies the grain of Paper's Grain Gradient (vendor/paper): it gives
  * the light a little more or less, as spray does, with a few specks of the next colour, and holds still while the light moves under it.
  * So it is drawn once for each size, and only the light 30 times a second.
@@ -16,15 +17,20 @@
   // fold and dark again; then each kind of money's, by --light (css/app.css), through its colour in the charts and back
   const HEAT = [[0, '#030A0A'], [.20, '#001B1B'], [.31, '#015957'], [.395, '#09B89B'], [.47, '#FFDA7E'], [.55, '#FDB269'], [.635, '#C7622C'], [.74, '#652D12'], [.85, '#140804']];
   const COLOURS = [HEAT, ...[
-    ['#151C28', '#1D293B', '#45566D', '#AAB9CD', '#8E9DB2', '#263247', '#151C28'], // navy
-    ['#1A1A10', '#303126', '#625A49', '#BCB8A0', '#AAA58C', '#454638', '#1A1A10'], // olive
-    ['#231614', '#372625', '#795652', '#CFAFAB', '#B9908C', '#604541', '#231614'], // chestnut
+    ['#08142A', '#0C2044', '#1F559A', '#6FA3DA', '#3A78BE', '#11356A', '#08142A'], // navy
+    ['#17170A', '#2E2D0C', '#716C20', '#CFC55F', '#A9A033', '#4C4A12', '#17170A'], // olive
+    ['#1F0A0E', '#3B1219', '#963642', '#EC8E8F', '#CB5560', '#651F2B', '#1F0A0E'], // chestnut
     ['#1B1916', '#2D2B26', '#57534B', '#A09B90', '#827D73', '#45423B', '#1B1916'], // stone
     ['#1F180F', '#322A1E', '#6F5D44', '#B5A18A', '#8D7A61', '#4E4130', '#1F180F'], // sand
-  ].map((row) => [HEAT[0], ...row.map((c, i) => [[.18, .34, .50, .62, .75, .90, 1][i], c])])];
+  ].map((row) => [HEAT[0], ...row.map((c, i) => [[.18, .34, .50, .62, .75, .90, 1][i], c])]), ...[
+    // the planner's bars, as the page's silk: near black, the money's own colour, and soft yellow where it's brightest
+    ['#050911', '#08142A', '#11356A', '#2560A6', '#3A78BE', '#8FB4C4', '#FFE08E', '#FFE9B4'], // expenses
+    ['#0B0B04', '#212008', '#4C4A12', '#8A8426', '#A9A033', '#D6C35E', '#FFE08E', '#FFE9B4'], // savings
+    ['#0F0607', '#2B0D12', '#651F2B', '#B2404E', '#CB5560', '#EC9C7E', '#FFDC8A', '#FFE9B4'], // debt
+  ].map((row) => row.map((c, i) => [i / 14, c]))], BARS = 6; // the first of the bars' rows
   /** A row of COLOURS as one continuous blend, 256 steps, smoothed so that no colour leaves a ring. */
   function blend(row) {
-    const stops = COLOURS[row].map(([at, c]) => [at, ...[1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))]), soft = row ? .0356 : .0309;
+    const stops = COLOURS[row].map(([at, c]) => [at, ...[1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))]), soft = row >= BARS ? .02 : row ? .0356 : .0309;
     const at = (x, k) => {
       const n = stops.findIndex((s) => s[0] >= x);
       if (n < 1) return n ? stops[stops.length - 1][k] : stops[0][k];
@@ -123,6 +129,29 @@
       o = vec4(film(silk(q)) * (.66 + .34 * smoothstep(14., 50., q.y)), 1.); // quieter behind the clock
     }`;
 
+  // the planner's bars: windows onto one silk a kind of money, whose folds run on from month to month
+  const LOOM = FILM.replace('vec3 film(float v)', 'vec3 film(float v, float row)').replace('256., .5))', '256., row))') + `
+    uniform float tall, sides[24], tops[36], feet[36], spans[6]; // each month's sides and each part's top and foot, in pixels; where each kind's silk lies, in units of 318 across
+    float fold(vec2 q, float y, float sway, float w, float p, float speed) {
+      float a = q.x * .0125 + p + t * speed, lean = sway * .0125 * cos(a), d = (q.y - y - sway * sin(a)) / sqrt(1. + lean * lean);
+      return exp(-pow(abs(d) / (d > 0. ? w : w * 2.), d > 0. ? 1.7 : 1.4)) * (.72 + .28 * sin(q.x * .017 + 2. * p - t * .13));
+    }
+    void main() {
+      vec2 at = vec2(gl_FragCoord.x, box.y - gl_FragCoord.y), q = at * vec2(318. / box.x, tall / box.y);
+      int month = clamp(int(at.x * 12. / box.x), 0, 11), kind = 0;
+      o = vec4(0.);
+      if (at.x < sides[month * 2] || at.x > sides[month * 2 + 1]) return;
+      while (kind < 3 && (at.y < tops[month * 3 + kind] || at.y > feet[month * 3 + kind])) kind++;
+      if (kind > 2) return; // no bar here
+      float high = spans[kind * 2 + 1] - spans[kind * 2], y = tall - spans[kind * 2] - high * .5, v;
+      if (kind == 0) { float s = high / 85.; v = max(max(.8 * fold(q, y - 6. * s, 24. * s, 13., .4, .21), .72 * fold(q, y + 34. * s, 20. * s, 14., 2.6, .16)), .6 * fold(q, y - 50. * s, 18. * s, 12., 4.4, .25)); }
+      else v = .78 * fold(q, y, high * .32, max(high * .3, 4.), kind == 1 ? 1.9 : 3.6, kind == 1 ? .19 : .24);
+      float row = (float(kind) + .5) / 3.;
+      o = vec4(film(.065 + .4 * v, row), 1.);
+      if (at.y < tops[month * 3 + kind] + floor(1.5 * box.x / 318. + .5)) o.rgb = texture(ramp, vec2(4. / 14., row)).rgb; // the line it ends in
+      if (tops[month * 3 + kind] >= 0. && at.y < box.y * .2) o.rgb *= .7; // past the income
+    }`;
+
   const calm = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   const load = (src) => new Promise((yes, no) => { const i = new Image(); i.onload = () => yes(i); i.onerror = no; i.src = src; });
   let layer = null; // the dialogs' layer, hidden while none is open
@@ -148,16 +177,17 @@
           if (!(name in at)) at[name] = gl.getUniformLocation(prog, name);
           if (v instanceof WebGLTexture) { const u = name === 'grain' ? 1 : 0; gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, v); gl.uniform1i(at[name], u); }
           else if (typeof v === 'number') gl.uniform1f(at[name], v);
+          else if (v.length > 2) gl.uniform1fv(at[name], v);
           else gl.uniform2fv(at[name], v);
         }
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       };
     }
-    /** A picture, a blend's 256 steps, or an empty one of this size to draw into. */
+    /** A picture, blends of 256 steps (one a row), or an empty one of this size to draw into. */
     function image(img, w, h) {
       const t = gl.createTexture();
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
-      if (img instanceof Uint8Array) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      if (img instanceof Uint8Array) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, img.length / 1024, 0, gl.RGBA, gl.UNSIGNED_BYTE, img);
       else if (img) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
       else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
@@ -200,20 +230,65 @@
     return { draw: (clock, box) => show({ grain: film(box), ramp, box, t: from + clock / 1000 }) };
   }
 
+  /** The bars' silk, over the still one: it waits while they grow (js/motion.js), then fades in where they stand. */
+  function loom(gl, [noise]) {
+    const { program, image, grain } = tools(gl), show = program(LOOM), film = grain(noise, 318);
+    const ramp = image(new Uint8Array([0, 1, 2].flatMap((k) => Array.from(blend(BARS + k)))));
+    const sides = new Float32Array(24), tops = new Float32Array(36), feet = new Float32Array(36), spans = new Float32Array(6);
+    let stacks = [], tall = 1, was = '', waits = true, whole = 0;
+    const veiled = (yes) => { waits = yes; gl.canvas.style.transition = yes ? 'none' : 'opacity 600ms ease'; gl.canvas.style.opacity = yes ? 0 : 1; clearTimeout(whole); gl.canvas.className = ''; if (!yes) whole = setTimeout(() => { gl.canvas.className = 'whole'; }, 700); };
+    /** Takes the bars' places from the page, in the picture's pixels (a wide page is zoomed); whether they are new. */
+    function wear(home) {
+      const all = getComputedStyle(home.parentNode), from = home.getBoundingClientRect(), x = (v) => Math.round((v - from.left) * gl.canvas.width / from.width), y = (v) => Math.round((v - from.top) * gl.canvas.height / from.height);
+      tall = home.clientHeight * 318 / (home.clientWidth || 318);
+      ['expense', 'saving', 'debt'].forEach((k, i) => ['foot', 'head'].forEach((end, j) => { spans[i * 2 + j] = (parseFloat(all.getPropertyValue(`--${k}-${end}`)) || 0) / 100 * tall; }));
+      tops.fill(0); feet.fill(0);
+      stacks = Array.from(home.parentNode.querySelectorAll('.ystack'));
+      stacks.forEach((stack, month) => {
+        const box = stack.getBoundingClientRect();
+        sides[month * 2] = x(box.left); sides[month * 2 + 1] = x(box.right);
+        for (const el of stack.querySelectorAll('i:not(.over)')) {
+          const i = month * 3 + (el.classList.contains('y-expense') ? 0 : el.classList.contains('y-saving') ? 1 : 2), r = el.getBoundingClientRect();
+          tops[i] = y(r.top); feet[i] = y(r.bottom);
+        }
+      });
+      const now = [sides, tops, feet, spans].join(), other = now !== was;
+      was = now;
+      return other;
+    }
+    return {
+      wear,
+      draw(clock, box, home) {
+        if (home) {
+          const grow = stacks.some((s) => s.getAnimations && s.getAnimations().length);
+          if (grow) { if (!waits) veiled(true); return; }
+          if (waits) { wear(home); veiled(false); }
+        }
+        show({ grain: film(box), ramp, box, t: 20 + clock / 1000, tall, sides, tops, feet, spans }); // from the still one's moment
+      },
+      /** One kind's, whole, for the still picture. */
+      whole(kind, [w, h]) {
+        tall = h * 318 / w;
+        for (let m = 0; m < 12; m++) { sides[m * 2 + 1] = w; tops[m * 3 + kind] = -h; feet[m * 3 + kind] = h; }
+        spans.set([0, tall, 0, tall, 0, tall]);
+      },
+    };
+  }
+
   /** A living picture: `where` finds the element it lies in, on the page that shows; `make` draws it from its pictures. */
   function picture(where, make, names) {
     let gl = null, canvas = null, art = null, home = null, sizes = null, looking = null;
     let asked = false, off = false, seen = true, going = 0, last = 0, clock = 0;
     function start(pictures) {
       canvas = document.createElement('canvas');
-      gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+      gl = canvas.getContext('webgl2', { alpha: make === loom, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
       if (!gl) return give();
       art = make(gl, pictures); // throws where the phone can't: the still picture stays
       canvas.addEventListener('webglcontextlost', give); // the phone took the graphics back: the still picture again
       sizes = new ResizeObserver(size);
       looking = new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; go(); });
       place();
-      if (canvas.animate) canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease' }); // over the still picture
+      if (canvas.animate && make !== loom) canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease' }); // over the still picture
     }
     function give() {
       off = true;
@@ -221,13 +296,15 @@
       if (canvas) canvas.remove();
       if (sizes) { sizes.disconnect(); looking.disconnect(); }
     }
-    const draw = () => art.draw(clock, [canvas.width, canvas.height]);
+    const draw = () => art.draw(clock, [canvas.width, canvas.height], home);
     function size() {
       if (off || !home || !home.clientWidth) return;
       const px = Math.min(root.devicePixelRatio || 1, 3);
-      const w = Math.round(home.clientWidth * px), h = Math.round(home.clientHeight * px);
+      const size = make === loom ? home.getBoundingClientRect() : { width: home.clientWidth, height: home.clientHeight };
+      const w = Math.round(size.width * px), h = Math.round(size.height * px);
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       gl.viewport(0, 0, w, h);
+      if (art.wear) art.wear(home);
       draw();
     }
     const moving = () => !off && art && home && home.isConnected && seen && !document.hidden && !calm.matches && !(layer && !layer.hidden);
@@ -258,6 +335,7 @@
   const pictures = [
     picture('.page:not([hidden]) > .stage > .scene > i', silk, ['vendor/paper/noise.png']),
     picture('.page:not([hidden]) .veil', veil, ['vendor/paper/noise.png']),
+    picture('.page:not([hidden]) .yloom', loom, ['vendor/paper/noise.png']),
   ];
   const go = () => pictures.forEach((x) => x.go());
   /** Puts the living pictures on the page that shows (they go with you from tab to tab), and starts or rests them; to
@@ -268,12 +346,13 @@
   }
   document.addEventListener('visibilitychange', go);
   if (calm.addEventListener) calm.addEventListener('change', () => { if (calm.matches) pictures.forEach((x) => x.rest()); else place(); });
-  /** One still picture, as a data URL (tools/light.js): the page's for row 0, else the total's in that row's colours. */
+  /** One still picture, as a data URL (tools/light.js): the page's for row 0, else the total's in that row's colours, or the bars'. */
   async function still(row, w, h) {
     const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h }), gl = canvas.getContext('webgl2', { alpha: false });
-    const art = (row ? veil : silk)(gl, [await load('vendor/paper/noise.png')]);
-    if (row) { const home = document.body.appendChild(document.createElement('i')); home.style.setProperty('--light', row); art.wear(home); home.remove(); }
+    const art = (row >= BARS ? loom : row ? veil : silk)(gl, [await load('vendor/paper/noise.png')]);
+    if (row && row < BARS) { const home = document.body.appendChild(document.createElement('i')); home.style.setProperty('--light', row); art.wear(home); home.remove(); }
     gl.viewport(0, 0, w, h);
+    if (row >= BARS) art.whole(row - BARS, [w, h]);
     art.draw(0, [w, h]);
     return canvas.toDataURL('image/webp', .86);
   }
