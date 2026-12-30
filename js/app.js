@@ -245,8 +245,8 @@
   }
 
   // The year as budget capacity, after a car's velocity bar: each column is its month's whole income, up to the line,
-  // filled from the bottom by expenses, savings and debt: windows onto a silk of each one's colour, whose folds run on
-  // from month to month (js/light.js, loom), with a line where it ends. The dark track left up to 100% is what is left over; above it lies a rust zone, and what reaches
+  // filled from the bottom by expenses, savings and debt: in one light that belongs to the axis: lit at its foot,
+  // dark toward its value, the same in every month (js/light.js), with a line where it ends. The dark track left up to 100% is what is left over; above it lies a rust zone, and what reaches
   // into it (what the month plans past its income) is darkened.
   const LINE = 80; // the whole income (100%), in % of the columns' height, told by the ground turning rust, not by a line; above it is room for a month that goes past it
   function usage(x) {
@@ -286,7 +286,7 @@
     // the axis: a tick every 10% of the income, longer at 0, 50% and 100%, red past it; no figures, so the bars
     // get the width and the chosen month's share is the one number on the plot
     const ticks = Array.from({ length: 13 }, (_, k) => `<i class="ytick${k % 5 ? '' : ' big'}${k > 10 ? ' red' : ''}" style="bottom:${(k / 10 * LINE).toFixed(1)}%"></i>`).join('');
-    // how far up the plot each kind goes in the year, from the lowest it starts to the highest it ends: its silk spans that
+    // how far up the plot each kind goes in the year, from the lowest it starts to the highest it ends: its light spans that
     const span = { expense: [100, 0], saving: [100, 0], debt: [100, 0] };
     c.months.forEach((x) => {
       let at = 0;
@@ -303,7 +303,7 @@
         <div class="yplot">
           <div class="yaxis" aria-hidden="true"><i class="yspine" style="height:${LINE}%"></i><i class="yspine red" style="bottom:${LINE}%"></i>${ticks}</div>
           <div class="ycols" data-key="ycols">${cols}</div>
-          <i class="yloom" data-keep aria-hidden="true"></i>
+          <i class="ylight" data-keep aria-hidden="true"></i>
         </div>
         <div class="ymonths" aria-hidden="true">${names}</div>
         <div class="ymonth mfigs"><span class="lbl">${esc(monthName(m, 'long'))}</span><span class="ysay">${said}</span></div>

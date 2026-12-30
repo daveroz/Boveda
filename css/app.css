@@ -406,15 +406,16 @@ button.seccap:focus-visible, button.yweeks:focus-visible { outline: 1.5px solid 
 /* the year as budget capacity: each column is its month's whole income, so with all of it assigned every column reaches
    100%, where its ground turns from the track to rust: no line is drawn there, as it would run into the columns' own */
 .ychart { container-type: inline-size; margin-top: var(--block); padding: var(--pad); background: var(--card); }
-/* windows onto silk: each kind has one, in its own colour, from the lowest it starts in the year (--foot) to the highest it
-   reaches (--head), in % of the plot, and a part shows its own stretch of it (--m, its month; --at, how high it starts), so
-   a fold runs on from month to month; a thin line of its colour marks where it ends. It is still here (assets/bars-*.webp, tools/light.js),
-   and alive over it, in .yloom (js/light.js). The chosen month has no light of its own,
+/* lit from the ground, in colours as vivid as the page's silk and with its grain: each kind is brightest at its foot and dark
+   toward its value, where a thin line of its colour marks it. The light belongs to the axis, not to the column: it goes
+   from the lowest a kind starts in the year (--foot) to the highest it reaches (--head), in % of the plot, and a part shows
+   its own stretch of it (--m, its month; --at, how high it starts), so the same height is the same light in every month. It is a picture
+   (assets/bars-*.webp, tools/light.js), and over it one drawn at the bars' very size, in .ylight (js/light.js). The chosen month has no light of its own,
    only its name and its share. The track up to 100% is a step up from the card, the zone above it rust */
 .ychart { --plot: 136px; --zone: var(--rust-400); --free: #231E1C; }
-.y-expense { --silk: url('../assets/bars-expense.webp'); --key: var(--navy-500); --foot: var(--expense-foot); --head: var(--expense-head); }
-.y-saving { --silk: url('../assets/bars-saving.webp'); --key: var(--olive-500); --foot: var(--saving-foot); --head: var(--saving-head); }
-.y-debt { --silk: url('../assets/bars-debt.webp'); --key: var(--chestnut-500); --foot: var(--debt-foot); --head: var(--debt-head); }
+.y-expense { --light-in: url('../assets/bars-expense.webp'); --key: var(--navy-500); --foot: var(--expense-foot); --head: var(--expense-head); }
+.y-saving { --light-in: url('../assets/bars-saving.webp'); --key: var(--olive-500); --foot: var(--saving-foot); --head: var(--saving-head); }
+.y-debt { --light-in: url('../assets/bars-debt.webp'); --key: var(--chestnut-500); --foot: var(--debt-foot); --head: var(--debt-head); }
 .ykey { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font: 500 11px/1 var(--font); letter-spacing: 0.06em;
   text-transform: uppercase; color: var(--soft); }
 .ykey span { display: inline-flex; align-items: center; gap: 5px; }
@@ -440,10 +441,10 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .ycol:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 3px; }
 .ystack { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; overflow: hidden; transform-origin: 50% 100%; }
 .ystack i { display: block; flex: none; width: 100%; background: linear-gradient(var(--key), var(--key)) top / 100% 1.5px no-repeat,
-  var(--silk) left calc(var(--m) * 100% / 11) bottom calc((var(--foot) - var(--at)) * var(--plot) / 100) / calc(1200% + 55px) calc((var(--head) - var(--foot)) * var(--plot) / 100) no-repeat; }
-.yloom { position: absolute; inset: 0 0 0 12px; pointer-events: none; } /* the same silk, alive (js/light.js) */
-.yloom canvas { display: block; width: 100%; height: 100%; }
-.ycols:has(+ .yloom .whole) .ystack i:not(.over) { background: none; } /* the still one goes once it is covered */
+  var(--light-in) left calc(var(--m) * 100% / 11) bottom calc((var(--foot) - var(--at)) * var(--plot) / 100) / calc(1200% + 55px) calc((var(--head) - var(--foot)) * var(--plot) / 100) no-repeat; }
+.ylight { position: absolute; inset: 0 0 0 12px; pointer-events: none; } /* the same light, at its very size (js/light.js) */
+.ylight canvas { display: block; width: 100%; height: 100%; }
+.ycols:has(+ .ylight .whole) .ystack i:not(.over) { background: none; } /* the still one goes once it is covered */
 .ystack i.over { position: absolute; left: 0; right: 0; background: rgb(0 0 0 / 0.3); }
 .ystack i.over.all { background: var(--short); }
 .ypct { position: absolute; left: -10px; right: -10px; text-align: center; font: 500 11px/1 var(--fig); color: var(--ink); pointer-events: none; }

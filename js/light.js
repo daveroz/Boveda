@@ -1,8 +1,8 @@
 /*
  * The app's light, alive. Behind the top of every page it is silk: long folds falling side by side, teal, then a
  * line of soft yellow, then copper in their heart (opposite colours never touch), swaying where they are, each at its
- * own pace, so it never repeats. The planner's bars are windows onto the same silk in
- * each money's colours. On the open section's total two soft swirls in its money's colour sway where they are,
+ * own pace, so it never repeats. The planner's bars have the same grain and colours as vivid, lit
+ * from the foot, and hold still. On the open section's total two soft swirls in its money's colour sway where they are,
  * quieter behind the words. Over both lies the grain of Paper's Grain Gradient (vendor/paper): it gives
  * the light a little more or less, as spray does, with a few specks of the next colour, and holds still while the light moves under it.
  * So it is drawn once for each size, and only the light 30 times a second.
@@ -23,7 +23,7 @@
     ['#1B1916', '#2D2B26', '#57534B', '#A09B90', '#827D73', '#45423B', '#1B1916'], // stone
     ['#1F180F', '#322A1E', '#6F5D44', '#B5A18A', '#8D7A61', '#4E4130', '#1F180F'], // sand
   ].map((row) => [HEAT[0], ...row.map((c, i) => [[.18, .34, .50, .62, .75, .90, 1][i], c])]), ...[
-    // the planner's bars, as the page's silk: near black, the money's own colour, and soft yellow where it's brightest
+    // the planner's bars, as vivid as the page's silk: near black, the money's own colour, and past it soft yellow, which only their specks reach
     ['#050911', '#08142A', '#11356A', '#2560A6', '#3A78BE', '#8FB4C4', '#FFE08E', '#FFE9B4'], // expenses
     ['#0B0B04', '#212008', '#4C4A12', '#8A8426', '#A9A033', '#D6C35E', '#FFE08E', '#FFE9B4'], // savings
     ['#0F0607', '#2B0D12', '#651F2B', '#B2404E', '#CB5560', '#EC9C7E', '#FFDC8A', '#FFE9B4'], // debt
@@ -129,13 +129,9 @@
       o = vec4(film(silk(q)) * (.66 + .34 * smoothstep(14., 50., q.y)), 1.); // quieter behind the clock
     }`;
 
-  // the planner's bars: windows onto one silk a kind of money, whose folds run on from month to month
-  const LOOM = FILM.replace('vec3 film(float v)', 'vec3 film(float v, float row)').replace('256., .5))', '256., row))') + `
-    uniform float tall, sides[24], tops[36], feet[36], spans[6]; // each month's sides and each part's top and foot, in pixels; where each kind's silk lies, in units of 318 across
-    float fold(vec2 q, float y, float sway, float w, float p, float speed) {
-      float a = q.x * .0125 + p + t * speed, lean = sway * .0125 * cos(a), d = (q.y - y - sway * sin(a)) / sqrt(1. + lean * lean);
-      return exp(-pow(abs(d) / (d > 0. ? w : w * 2.), d > 0. ? 1.7 : 1.4)) * (.72 + .28 * sin(q.x * .017 + 2. * p - t * .13));
-    }
+  // the planner's bars: each kind of money brightest at its foot and dark toward its head, the same at the same height in every month
+  const LIT = FILM.replace('vec3 film(float v)', 'vec3 film(float v, float row)').replace('256., .5))', '256., row))') + `
+    uniform float tall, sides[24], tops[36], feet[36], spans[6]; // each month's sides and each part's top and foot, in pixels; where each kind starts and ends in the year, in units of 318 across
     void main() {
       vec2 at = vec2(gl_FragCoord.x, box.y - gl_FragCoord.y), q = at * vec2(318. / box.x, tall / box.y);
       int month = clamp(int(at.x * 12. / box.x), 0, 11), kind = 0;
@@ -143,11 +139,8 @@
       if (at.x < sides[month * 2] || at.x > sides[month * 2 + 1]) return;
       while (kind < 3 && (at.y < tops[month * 3 + kind] || at.y > feet[month * 3 + kind])) kind++;
       if (kind > 2) return; // no bar here
-      float high = spans[kind * 2 + 1] - spans[kind * 2], y = tall - spans[kind * 2] - high * .5, v;
-      if (kind == 0) { float s = high / 85.; v = max(max(.8 * fold(q, y - 6. * s, 24. * s, 13., .4, .21), .72 * fold(q, y + 34. * s, 20. * s, 14., 2.6, .16)), .6 * fold(q, y - 50. * s, 18. * s, 12., 4.4, .25)); }
-      else v = .78 * fold(q, y, high * .32, max(high * .3, 4.), kind == 1 ? 1.9 : 3.6, kind == 1 ? .19 : .24);
-      float row = (float(kind) + .5) / 3.;
-      o = vec4(film(.065 + .4 * v, row), 1.);
+      float row = (float(kind) + .5) / 3., foot = spans[kind * 2], up = clamp((tall - q.y - foot) / (spans[kind * 2 + 1] - foot), 0., 1.);
+      o = vec4(film(.05 + .265 * pow(1. - up, 1.25), row), 1.);
       if (at.y < tops[month * 3 + kind] + floor(1.5 * box.x / 318. + .5)) o.rgb = texture(ramp, vec2(4. / 14., row)).rgb; // the line it ends in
       if (tops[month * 3 + kind] >= 0. && at.y < box.y * .2) o.rgb *= .7; // past the income
     }`;
@@ -230,12 +223,13 @@
     return { draw: (clock, box) => show({ grain: film(box), ramp, box, t: from + clock / 1000 }) };
   }
 
-  /** The bars' silk, over the still one: it waits while they grow (js/motion.js), then fades in where they stand. */
-  function loom(gl, [noise]) {
-    const { program, image, grain } = tools(gl), show = program(LOOM), film = grain(noise, 318);
+  /** The bars' light, at their very size over the stretched still one: it waits while they grow (js/motion.js), fades in where
+   *  they stand, and rests until they change. */
+  function bars(gl, [noise]) {
+    const { program, image, grain } = tools(gl), show = program(LIT), film = grain(noise, 318);
     const ramp = image(new Uint8Array([0, 1, 2].flatMap((k) => Array.from(blend(BARS + k)))));
     const sides = new Float32Array(24), tops = new Float32Array(36), feet = new Float32Array(36), spans = new Float32Array(6);
-    let stacks = [], tall = 1, was = '', waits = true, whole = 0;
+    let stacks = [], tall = 1, was = '', waits = true, done = false, whole = 0;
     const veiled = (yes) => { waits = yes; gl.canvas.style.transition = yes ? 'none' : 'opacity 600ms ease'; gl.canvas.style.opacity = yes ? 0 : 1; clearTimeout(whole); gl.canvas.className = ''; if (!yes) whole = setTimeout(() => { gl.canvas.className = 'whole'; }, 700); };
     /** Takes the bars' places from the page, in the picture's pixels (a wide page is zoomed); whether they are new. */
     function wear(home) {
@@ -253,18 +247,20 @@
         }
       });
       const now = [sides, tops, feet, spans].join(), other = now !== was;
-      was = now;
+      was = now; done = false; // they may be about to grow: the next picture tells
       return other;
     }
     return {
       wear,
+      rests: () => done,
       draw(clock, box, home) {
         if (home) {
           const grow = stacks.some((s) => s.getAnimations && s.getAnimations().length);
           if (grow) { if (!waits) veiled(true); return; }
           if (waits) { wear(home); veiled(false); }
         }
-        show({ grain: film(box), ramp, box, t: 20 + clock / 1000, tall, sides, tops, feet, spans }); // from the still one's moment
+        show({ grain: film(box), ramp, box, tall, sides, tops, feet, spans });
+        done = true;
       },
       /** One kind's, whole, for the still picture. */
       whole(kind, [w, h]) {
@@ -281,14 +277,14 @@
     let asked = false, off = false, seen = true, going = 0, last = 0, clock = 0;
     function start(pictures) {
       canvas = document.createElement('canvas');
-      gl = canvas.getContext('webgl2', { alpha: make === loom, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+      gl = canvas.getContext('webgl2', { alpha: make === bars, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
       if (!gl) return give();
       art = make(gl, pictures); // throws where the phone can't: the still picture stays
       canvas.addEventListener('webglcontextlost', give); // the phone took the graphics back: the still picture again
       sizes = new ResizeObserver(size);
       looking = new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; go(); });
       place();
-      if (canvas.animate && make !== loom) canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease' }); // over the still picture
+      if (canvas.animate && make !== bars) canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease' }); // over the still picture
     }
     function give() {
       off = true;
@@ -300,14 +296,14 @@
     function size() {
       if (off || !home || !home.clientWidth) return;
       const px = Math.min(root.devicePixelRatio || 1, 3);
-      const size = make === loom ? home.getBoundingClientRect() : { width: home.clientWidth, height: home.clientHeight };
+      const size = make === bars ? home.getBoundingClientRect() : { width: home.clientWidth, height: home.clientHeight };
       const w = Math.round(size.width * px), h = Math.round(size.height * px);
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       gl.viewport(0, 0, w, h);
       if (art.wear) art.wear(home);
       draw();
     }
-    const moving = () => !off && art && home && home.isConnected && seen && !document.hidden && !calm.matches && !(layer && !layer.hidden);
+    const moving = () => !off && art && !(art.rests && art.rests()) && home && home.isConnected && seen && !document.hidden && !calm.matches && !(layer && !layer.hidden);
     function go() { if (!going && moving()) { last = 0; going = requestAnimationFrame(frame); } }
     function frame(now) {
       going = 0;
@@ -335,7 +331,7 @@
   const pictures = [
     picture('.page:not([hidden]) > .stage > .scene > i', silk, ['vendor/paper/noise.png']),
     picture('.page:not([hidden]) .veil', veil, ['vendor/paper/noise.png']),
-    picture('.page:not([hidden]) .yloom', loom, ['vendor/paper/noise.png']),
+    picture('.page:not([hidden]) .ylight', bars, ['vendor/paper/noise.png']),
   ];
   const go = () => pictures.forEach((x) => x.go());
   /** Puts the living pictures on the page that shows (they go with you from tab to tab), and starts or rests them; to
@@ -349,7 +345,7 @@
   /** One still picture, as a data URL (tools/light.js): the page's for row 0, else the total's in that row's colours, or the bars'. */
   async function still(row, w, h) {
     const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h }), gl = canvas.getContext('webgl2', { alpha: false });
-    const art = (row >= BARS ? loom : row ? veil : silk)(gl, [await load('vendor/paper/noise.png')]);
+    const art = (row >= BARS ? bars : row ? veil : silk)(gl, [await load('vendor/paper/noise.png')]);
     if (row && row < BARS) { const home = document.body.appendChild(document.createElement('i')); home.style.setProperty('--light', row); art.wear(home); home.remove(); }
     gl.viewport(0, 0, w, h);
     if (row >= BARS) art.whole(row - BARS, [w, h]);
