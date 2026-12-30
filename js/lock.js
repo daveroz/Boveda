@@ -1,6 +1,6 @@
 /*
  * The lock: the vault's door over the whole app until the phone knows its owner. The Android app listens for the
- * finger and keeps whether it is locked (MainActivity, the lock); this only shows the door, on a dark wall with one quiet light behind it,
+ * finger and keeps whether it is locked (MainActivity, the lock); this only shows the door, in the dark, under one light from above,
  * above the place of the sensor, or of the phone's own sheet where it shows one:
  *   finger()     it listens: says so, and offers the phone's PIN
  *   opened()     the wheel turns, the rods and bolts draw back, the door comes ajar on the light inside, and the app is there
@@ -27,7 +27,7 @@
       <div class="v-say"><p role="status"></p><button class="btn lit" hidden>${T('Unlock')}</button></div>`;
     root.addEventListener('resize', fit);
     $('button').addEventListener('click', () => { if (pin) app().lockPin(); else ask(); });
-    try { solid = root.Door.make($('canvas'), ACROSS); } catch (e) { solid = null; }
+    try { solid = root.Door.make($('canvas'), ACROSS, 1); } catch (e) { solid = null; }
     if (solid) {
       new ResizeObserver(() => solid && solid.show()).observe($('canvas'));
       $('canvas').addEventListener('webglcontextlost', flat); // the phone took the graphics back

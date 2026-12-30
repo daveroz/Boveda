@@ -119,7 +119,7 @@
   const FRAGMENT = `#version 300 es
     precision highp float;
     in vec3 world, way, own; flat in float stuff; out vec4 o;
-    uniform vec2 arm[24]; uniform int corners; uniform float red, group, open; uniform vec3 pull; // group: 1 the door itself; pull: how far each rod is drawn back
+    uniform vec2 arm[24]; uniform int corners; uniform float red, group, open, above; uniform vec3 pull; // group: 1 the door itself; pull: how far each rod is drawn back
     float box(vec2 p, vec2 c, vec2 h) { vec2 d = abs(p - c) - h; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
     float rod(vec2 p, float turn, float from, float to, float r) { vec2 a = vec2(cos(turn), -sin(turn)); float k = clamp(dot(p, a), from, to); return length(p - a * k) - r; }
     float plate(vec2 p) {
@@ -164,7 +164,10 @@
         c = mix(c, vec3(.06, .01, .02), line); glow = vec3(.86, .22, .30) * line; // the groove alone lights red
       } else if (group > .5 && m == ${DARK} && way.z > -.2) lit = shade(own.xy, own.z);
       if (m == ${STEEL} && own.z < -29.) c *= .72; // the plug, that the wall holds
-      o = vec4(c * mix(vec3(.10, .20, .15), vec3(1.), lit) + glow, 1.);
+      c *= mix(vec3(.10, .20, .15), vec3(1.), lit);
+      float high = world.y / 190. + .30 * n.y; // the lock's one lamp hangs over the door: what is high or looks up catches it, the rest sinks away
+      vec3 lamp = mix(vec3(.085, .130, .108), vec3(1.10, 1.12, 1.02), smoothstep(-.95, 1.05, high)) + vec3(.26, .30, .24) * pow(max(n.y, 0.), 3.) * smoothstep(-.1, .9, world.y / 190.);
+      o = vec4(c * mix(vec3(1.), lamp, above) + glow, 1.);
     }`;
 
   const turnZ = (t) => { const c = Math.cos(t), s = Math.sin(t); return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; };
@@ -173,8 +176,9 @@
   const swung = (t) => { const c = Math.cos(t), s = Math.sin(t); return times(times(shift(HINGE, 0, AXIS), [c, 0, s, 0, 0, 1, 0, 0, -s, 0, c, 0, 0, 0, 0, 1]), shift(-HINGE, 0, -AXIS)); };
 
   /** Draws the door on `canvas`, a square `across` units wide; null where the phone can't. `show` takes the wheel's turn and the door's swing (radians),
-   *  how far the rods are drawn back (units) and how red its groove is (0 to 1). */
-  function make(canvas, across) {
+   *  how far the rods are drawn back (units) and how red its groove is (0 to 1).
+   *  `above`: how much only a lamp over it lights it (0 to 1), as on the lock. */
+  function make(canvas, across, above = 0) {
     const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, depth: true, stencil: false });
     if (!gl) return null;
     const prog = gl.createProgram();
@@ -183,7 +187,7 @@
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
     gl.useProgram(prog);
-    const at = (n) => gl.getUniformLocation(prog, n), u = Object.fromEntries(['place', 'view', 'red', 'group', 'open', 'pull', 'corners', 'arm'].map((n) => [n, at(n)]));
+    const at = (n) => gl.getUniformLocation(prog, n), u = Object.fromEntries(['place', 'view', 'red', 'group', 'open', 'above', 'pull', 'corners', 'arm'].map((n) => [n, at(n)]));
     const s = solids(), all = [], runs = {};
     const add = (name, list) => { runs[name] = [all.length / 7, list.length / 7]; for (const x of list) all.push(x); };
     add('hinges', s.hinges); add('door', s.door); add('bolts', s.bolts); add('wheel', s.wheel); s.rods.forEach((r, i) => add('rod' + i, r));
@@ -191,7 +195,7 @@
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(all), gl.STATIC_DRAW);
     [[3, 0], [3, 12], [1, 24]].forEach(([n, from], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 28, from); });
     const p = outline();
-    gl.uniform1i(u.corners, p.length); gl.uniform2fv(u.arm, new Float32Array(p.flat()));
+    gl.uniform1f(u.above, above); gl.uniform1i(u.corners, p.length); gl.uniform2fv(u.arm, new Float32Array(p.flat()));
     gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
     let now = { turn: 0, swing: 0, back: 0, red: 0 };
     function show(next) {
