@@ -54,54 +54,80 @@
   /*
    * A figure changes as a car's speed does: in each place the old digit leaves upwards while the new one comes up from
    * below, both soft at the edges, quick at first and slow to settle, the last place a moment ahead of the first. A
-   * digit that stays the same stays still; an amount that falls rolls the other way. The figure itself is on the page
-   * all along (unseen until its digits have settled), so nothing around it moves and it is read aloud whole.
+   * digit that stays the same stays still; an amount that falls rolls the other way. No digit is passed on the way, so
+   * no amount is ever shown that isn't one. The figure itself is on the page all along (unseen until its digits have
+   * settled): nothing around it moves, it is read aloud whole, and each digit is drawn on the very spot it will have.
    */
-  const TURN = 'cubic-bezier(.22,.75,.2,1)', AHEAD = 26; // ms each place starts after the one to its right
-  const digit = (c) => c >= '0' && c <= '9';
-  /** The digits a place passes, first to last: from `a` to `b`, up or down; from an empty place, the last few before `b`. */
-  function passed(a, b, up, turns) {
-    if (!digit(b)) return [a, b];
-    const d = up ? 1 : 9, cells = [b], n = digit(a) ? ((b - a) * d + 100) % 10 : turns;
-    for (let i = 1; i < n; i++) cells.unshift(String((+cells[0] + 10 - d) % 10));
-    return [a, ...cells];
-  }
-  /** Where each character of an element's text stands, from the left of `box`, in px. */
-  function places(text, box) {
-    const r = document.createRange(), out = [], left = box.getBoundingClientRect(), k = box.offsetWidth / left.width || 1;
-    for (let i = 0; i < text.length; i++) { r.setStart(text, i); r.setEnd(text, i + 1); const q = r.getBoundingClientRect(); out.push({ x: (q.left - left.left) * k, w: q.width * k }); }
+  const AHEAD = 26; // ms each place starts after the one to its right
+  const turn = (t) => 1 - Math.pow(1 - t, 3.5);
+  const rolls = new Set();
+  /** Where each character of a text stands, in px across the window. */
+  function places(text) {
+    const r = document.createRange(), out = [];
+    for (let i = 0; i < text.length; i++) { r.setStart(text, i); r.setEnd(text, i + 1); const q = r.getBoundingClientRect(); out.push({ x: q.left, w: q.width }); }
     return out;
+  }
+  /** Puts each place where the figure has it; again if its width changes, as when its typeface comes after the roll began. */
+  function place(c) {
+    const text = c.said.firstChild, wide = c.said.getBoundingClientRect().width;
+    if (c.wide === wide) return;
+    c.wide = wide;
+    let old = [];
+    if (c.was) { text.data = c.was; old = places(text); text.data = c.to; }
+    const now = places(text), left = c.box.getBoundingClientRect().left;
+    for (const s of c.strips) {
+      const at = now[s.i] || old[s.j];
+      s.reel.style.left = `${at.x - left}px`; s.reel.style.width = `${at.w}px`;
+      s.dx = now[s.i] && old[s.j] ? old[s.j].x - at.x : 0; // the amount grew or lost a place, so the others stand elsewhere now
+    }
   }
   /** Rolls an element's text to `to` from `was`, what it showed (nothing: it comes in from empty), done `duration` after `delay`. */
   function digits(el, to, was, delay, duration, up) {
     if (!el) return;
+    for (const c of rolls) if (c.el === el) rolls.delete(c);
     el.rolls = null; el.textContent = to;
-    if (still() || !el.animate || was === to || !el.offsetParent) return;
-    const box = document.createElement('span'), said = document.createElement('span'), reels = document.createElement('span');
-    box.className = 'rolls'; said.className = 'said'; reels.className = 'reels'; reels.setAttribute('aria-hidden', 'true');
+    if (still() || was === to || !el.offsetParent) return;
+    const make = (cls) => { const e = document.createElement('span'); if (cls) e.className = cls; return e; };
+    const box = make('rolls'), said = make('said'), reels = make('reels'), n = to.length, m = was ? was.length : 0;
+    said.textContent = to; reels.setAttribute('aria-hidden', 'true');
     box.append(said, reels); el.replaceChildren(box);
-    let old = null;
-    if (was) { said.textContent = was; old = places(said.firstChild, box); }
-    said.textContent = to;
-    const now = places(said.firstChild, box), n = to.length, m = was ? was.length : 0, tall = box.offsetHeight, late = Math.min(AHEAD, 160 / Math.max(n, m)), ends = [];
+    const c = { el, to, was, box, said, strips: [], down: up === false, from: held ? null : zero, delay: delay || 0, t0: null, dur: duration || 600, late: Math.min(AHEAD, 160 / Math.max(n, m)) };
     // both texts from their last place back, so ones stand over ones; what the old one had more of leaves
     for (let k = 0; k < Math.max(n, m); k++) {
-      const i = n - 1 - k, j = m - 1 - k, a = j >= 0 ? was[j] : '', b = i >= 0 ? to[i] : '', at = i >= 0 ? now[i] : old[j];
-      const reel = document.createElement('span'), strip = document.createElement('span'), wait = (delay || 0) + k * late, last = Math.max(200, (duration || 600) - k * late);
-      const cells = a === b ? [b] : passed(a, b, up !== false, Math.min(4, Math.max(2, 5 - k)));
-      if (up === false) cells.reverse();
-      reel.style.cssText = `left:${at.x}px;width:${at.w}px`;
-      for (const c of cells) { const s = document.createElement('i'); s.textContent = c; strip.append(s); }
-      reel.append(strip); reels.append(reel);
-      const top = 'translateY(0)', end = `translateY(${-(cells.length - 1) * tall}px)`, o = { duration: last, delay: wait, easing: TURN, fill: 'both' };
-      if (cells.length > 1) ends.push(run(strip, [{ transform: up === false ? end : top }, { transform: up === false ? top : end }], o));
-      // the amount grew or lost a place, so the others stand elsewhere now
-      if (i >= 0 && j >= 0 && Math.abs(old[j].x - now[i].x) > 0.5) ends.push(run(reel, [{ transform: `translateX(${old[j].x - now[i].x}px)` }, { transform: 'none' }], o));
+      const s = { k, i: n - 1 - k, j: m - 1 - k, reel: make(), strip: make(), dx: 0 }, a = s.j >= 0 ? was[s.j] : '', b = s.i >= 0 ? to[s.i] : '';
+      s.moves = a !== b;
+      for (const ch of !s.moves ? [b] : c.down ? [b, a] : [a, b]) { const d = document.createElement('i'); d.textContent = ch; s.strip.append(d); }
+      s.reel.append(s.strip); reels.append(s.reel); c.strips.push(s);
     }
-    if (!ends.length) { el.textContent = to; return; }
-    // until its digits have settled, a redraw that says the same leaves it alone (js/morph.js)
-    el.rolls = to;
-    Promise.all(ends.map((a) => a.finished)).then(() => { if (box.parentNode === el) { el.rolls = null; el.textContent = to; } }, () => {});
+    place(c); show(c, 0);
+    el.rolls = to; // until its digits have settled, a redraw that says the same leaves it alone (js/morph.js)
+    if (held) held.push(() => { if (box.parentNode === el) { rolls.add(c); tick(); } }); else { rolls.add(c); tick(); }
+  }
+  /** The digits `ms` into the roll; whether they have all settled. */
+  function show(c, ms) {
+    let done = true;
+    for (const s of c.strips) {
+      const t = Math.max(0, Math.min(1, (ms - s.k * c.late) / Math.max(200, c.dur - s.k * c.late))), k = turn(t);
+      if (t < 1) done = false;
+      if (s.moves) s.strip.style.transform = `translateY(${-100 * (c.down ? 1 - k : k)}%)`;
+      if (s.dx) s.reel.style.transform = `translateX(${s.dx * (1 - k)}px)`;
+    }
+    return done;
+  }
+  let ticking = false;
+  function tick() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function frame(now) {
+      for (const c of rolls) {
+        if (c.box.parentNode !== c.el || !c.el.isConnected) { rolls.delete(c); continue; }
+        if (c.settled) { rolls.delete(c); c.el.rolls = null; c.el.textContent = c.to; continue; } // its last frame has been seen
+        if (c.t0 == null) c.t0 = (c.from != null ? c.from : now) + c.delay;
+        place(c);
+        c.settled = show(c, now - c.t0);
+      }
+      if (rolls.size) requestAnimationFrame(frame); else ticking = false;
+    });
   }
   /** Rolls an element to its amount (data-n) from `was`, the amount it showed, or in from empty. */
   function countUp(el, format, delay, duration, was) {
