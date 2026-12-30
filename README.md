@@ -35,7 +35,7 @@ by the shaders and colours of `js/light.js`.
 Each kind of money has one family, in the charts and on its section's total: sand for income, navy for expenses and the
 money to spend from, olive for savings, chestnut for debt, stone for funds. Each line, account or fund is a step of its
 family; with more of them than the family has colours, they take colours in between (`FAMILY` in `js/app.js`). Charts
-stay on the cards' ground. The three in the planner's chart (navy, olive, chestnut) are as vivid as the page's silk; its bars
+stay on the cards' ground. The three in the planner's chart (navy, olive, chestnut) are clearer than the rest, halfway to the page's silk; its bars
 are lit from the foot, with the silk's grain, and hold still (`bars` in `js/light.js`; `assets/bars-*.webp` while they grow). All twelve scales, 100 to 900, are at the top of `css/app.css`; a number is close to one lightness in
 every one, so families can be swapped step for step.
 

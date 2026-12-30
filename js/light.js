@@ -1,7 +1,7 @@
 /*
  * The app's light, alive. Behind the top of every page it is silk: long folds falling side by side, teal, then a
  * line of soft yellow, then copper in their heart (opposite colours never touch), swaying where they are, each at its
- * own pace, so it never repeats. The planner's bars have the same grain and colours as vivid, lit
+ * own pace, so it never repeats. The planner's bars have the same grain and softer colours, lit
  * from the foot, and hold still. On the open section's total two soft swirls in its money's colour sway where they are,
  * quieter behind the words. Over both lies the grain of Paper's Grain Gradient (vendor/paper): it gives
  * the light a little more or less, as spray does, with a few specks of the next colour, and holds still while the light moves under it.
@@ -17,16 +17,16 @@
   // fold and dark again; then each kind of money's, by --light (css/app.css), through its colour in the charts and back
   const HEAT = [[0, '#030A0A'], [.20, '#001B1B'], [.31, '#015957'], [.395, '#09B89B'], [.47, '#FFDA7E'], [.55, '#FDB269'], [.635, '#C7622C'], [.74, '#652D12'], [.85, '#140804']];
   const COLOURS = [HEAT, ...[
-    ['#08142A', '#0C2044', '#1F559A', '#6FA3DA', '#3A78BE', '#11356A', '#08142A'], // navy
-    ['#17170A', '#2E2D0C', '#716C20', '#CFC55F', '#A9A033', '#4C4A12', '#17170A'], // olive
-    ['#1F0A0E', '#3B1219', '#963642', '#EC8E8F', '#CB5560', '#651F2B', '#1F0A0E'], // chestnut
+    ['#0F1829', '#162640', '#32537F', '#9CB8D9', '#567CAA', '#1D3455', '#0F1829'], // navy
+    ['#19190D', '#2F2F19', '#6A6335', '#C8C184', '#99924F', '#494825', '#19190D'], // olive
+    ['#211011', '#391C1F', '#88464A', '#E0A8A5', '#B56266', '#633236', '#211011'], // chestnut
     ['#1B1916', '#2D2B26', '#57534B', '#A09B90', '#827D73', '#45423B', '#1B1916'], // stone
     ['#1F180F', '#322A1E', '#6F5D44', '#B5A18A', '#8D7A61', '#4E4130', '#1F180F'], // sand
   ].map((row) => [HEAT[0], ...row.map((c, i) => [[.18, .34, .50, .62, .75, .90, 1][i], c])]), ...[
-    // the planner's bars, as vivid as the page's silk: near black, the money's own colour, and past it soft yellow, which only their specks reach
-    ['#050911', '#08142A', '#11356A', '#2560A6', '#3A78BE', '#8FB4C4', '#FFE08E', '#FFE9B4'], // expenses
-    ['#0B0B04', '#212008', '#4C4A12', '#8A8426', '#A9A033', '#D6C35E', '#FFE08E', '#FFE9B4'], // savings
-    ['#0F0607', '#2B0D12', '#651F2B', '#B2404E', '#CB5560', '#EC9C7E', '#FFDC8A', '#FFE9B4'], // debt
+    // the planner's bars, softer than the page's silk: near black, the money's own colour, and past it soft yellow, which only their specks reach
+    ['#080D17', '#0F1829', '#1D3455', '#426592', '#567CAA', '#C4C8BB', '#FFE08E', '#FFE9B4'], // expenses
+    ['#0E0E07', '#19190D', '#494825', '#7F7841', '#99924F', '#DECD88', '#FFE08E', '#FFE9B4'], // savings
+    ['#120909', '#211011', '#633236', '#9C5357', '#B56266', '#ECBE9C', '#FFE08E', '#FFE9B4'], // debt
   ].map((row) => row.map((c, i) => [i / 14, c]))], BARS = 6; // the first of the bars' rows
   /** A row of COLOURS as one continuous blend, 256 steps, smoothed so that no colour leaves a ring. */
   function blend(row) {
