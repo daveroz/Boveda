@@ -168,6 +168,8 @@
     play(el, [{ opacity: 0, transform: 'scale(0.2)' }, { opacity: 1, transform: 'scale(1.35)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }],
       { duration: POP, easing: 'ease-out', delay: delay || 0 });
   }
+  /** A dot that was just somewhere else: in sight at once, it only settles, so dragging along a chart never makes it blink. */
+  function settle(el) { play(el, [{ transform: 'scale(0.7)' }, { transform: 'scale(1)' }], { duration: POP, easing: LAND }); }
   function draw(svg, delay, end) {
     if (!svg) return;
     const dur = Math.max(1, end - delay), WHOLE = 0.75;
@@ -218,6 +220,6 @@
       { duration: duration || 480, easing: LAND, delay: delay || 0 });
   }
 
-  root.Motion = { at, hold, chart, countUp, pageIn, rise, navigate, ring, roll, ignite, fill, grow, draw, pop, still, SETTLED,
+  root.Motion = { at, hold, chart, countUp, pageIn, rise, navigate, ring, roll, ignite, fill, grow, draw, pop, settle, still, SETTLED,
     wipe, light, focus, cascade, spread };
 })(typeof window !== 'undefined' ? window : globalThis);

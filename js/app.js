@@ -647,7 +647,7 @@
     ui.salId = el.dataset.ids.split(' ')[i];
     const light = $('.sal-light', panel);
     if (light) { light.dataset.near = $('.sal-sel.on .dot', panel).getAttribute('cx'); window.Light.spray(light); }
-    MO.pop($('.sal-sel.on .dot', panel));
+    MO.settle($('.sal-sel.on .dot', panel));
     MO.roll($('.sal-head.on .bal-fig', panel));
   }
   /** The salary whose start is nearest the finger. */
