@@ -1,39 +1,38 @@
-/* Budgetwise's icon: a white vault on a banknote's green, its door the ground showing through, with a gold handle; see-through feet.
+/* Budgetwise's icon: a vault's round door, white, with its bolts and a gold handle, in a see-through frame on a banknote's green.
  *
  *     node tools/icon.js [<file.png>]      writes the app's icons, or one 512 px picture of it (needs Playwright and its Chromium)
  *
- * Its units are 512 across what launchers show, about the middle 72 dp of the adaptive icon's 108. The vault stands where the eye
- * puts its middle: the feet stick out but weigh little.
+ * Its units are 512 across what launchers show, about the middle 72 dp of the adaptive icon's 108.
  */
 'use strict';
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), RES = path.join(ROOT, 'android/app/src/main/res');
-const BODY = 'M154 96H358A58 58 0 0 1 416 154V328A58 58 0 0 1 358 386H154A58 58 0 0 1 96 328V154A58 58 0 0 1 154 96ZM150.0 241.0A106 106 0 1 0 362.0 241.0A106 106 0 1 0 150.0 241.0Z'; // the door is a hole in it (even-odd)
-const HANDLE = 'M225.0 241.0A31 31 0 1 0 287.0 241.0A31 31 0 1 0 225.0 241.0ZM247.0 241.0L265.0 241.0L265.0 175.0L247.0 175.0ZM240.0 175.0A16 16 0 1 0 272.0 175.0A16 16 0 1 0 240.0 175.0ZM260.5 233.2L251.5 248.8L308.7 281.8L317.7 266.2ZM297.2 274.0A16 16 0 1 0 329.2 274.0A16 16 0 1 0 297.2 274.0ZM260.5 248.8L251.5 233.2L194.3 266.2L203.3 281.8ZM182.8 274.0A16 16 0 1 0 214.8 274.0A16 16 0 1 0 182.8 274.0Z'; // a hub, three rods and their knobs
-const FEET = 'M156 366H188A14 14 0 0 1 202 380V398A14 14 0 0 1 188 412H156A14 14 0 0 1 142 398V380A14 14 0 0 1 156 366ZM324 366H356A14 14 0 0 1 370 380V398A14 14 0 0 1 356 412H324A14 14 0 0 1 310 398V380A14 14 0 0 1 324 366Z';
-const PLACE = [0, 9], SIZE = 1; // to the eye's middle
+const DOOR = 'M100.0 256.0A156 156 0 1 0 412.0 256.0A156 156 0 1 0 100.0 256.0ZM156.0 256.0A100 100 0 1 0 356.0 256.0A100 100 0 1 0 156.0 256.0ZM363.2 305.4A12 12 0 1 0 387.2 305.4A12 12 0 1 0 363.2 305.4ZM293.4 375.2A12 12 0 1 0 317.4 375.2A12 12 0 1 0 293.4 375.2ZM194.6 375.2A12 12 0 1 0 218.6 375.2A12 12 0 1 0 194.6 375.2ZM124.8 305.4A12 12 0 1 0 148.8 305.4A12 12 0 1 0 124.8 305.4ZM124.8 206.6A12 12 0 1 0 148.8 206.6A12 12 0 1 0 124.8 206.6ZM194.6 136.8A12 12 0 1 0 218.6 136.8A12 12 0 1 0 194.6 136.8ZM293.4 136.8A12 12 0 1 0 317.4 136.8A12 12 0 1 0 293.4 136.8ZM363.2 206.6A12 12 0 1 0 387.2 206.6A12 12 0 1 0 363.2 206.6Z'; // its bolts and its middle are holes in it (even-odd)
+const HANDLE = 'M225.0 256.0A31 31 0 1 0 287.0 256.0A31 31 0 1 0 225.0 256.0ZM246.0 256.0L266.0 256.0L266.0 190.0L246.0 190.0ZM239.0 190.0A17 17 0 1 0 273.0 190.0A17 17 0 1 0 239.0 190.0ZM261.0 247.3L251.0 264.7L308.2 297.7L318.2 280.3ZM296.2 289.0A17 17 0 1 0 330.2 289.0A17 17 0 1 0 296.2 289.0ZM261.0 264.7L251.0 247.3L193.8 280.3L203.8 297.7ZM181.8 289.0A17 17 0 1 0 215.8 289.0A17 17 0 1 0 181.8 289.0Z'; // a hub, three rods and their knobs
+const FRAME = 'M158 74H354A84 84 0 0 1 438 158V354A84 84 0 0 1 354 438H158A84 84 0 0 1 74 354V158A84 84 0 0 1 158 74ZM106 256A150 150 0 1 0 406 256A150 150 0 1 0 106 256Z'; // open behind the door (even-odd)
+const PLACE = [0, 0], SIZE = 1;
 const ON = `translate(256 256) scale(${SIZE}) translate(${PLACE[0] - 256} ${PLACE[1] - 256})`;
 
 const blend = (id, line, stops) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" ${line}>${stops.map(([at, c]) => `<stop offset="${at}" stop-color="${c}"/>`).join('')}</linearGradient>`;
 const DEFS = `<defs>${blend('ground', 'x1="0" x2="0" y1="0" y2="512"', [[0, '#1F5136'], [1, '#07170E']])}
-  ${blend('white', 'x1="0" x2="0" y1="96" y2="386"', [[0, '#FFFFFF'], [.3, '#FFFFFF'], [.5, '#F9FDF9'], [.7, '#ECF7EE'], [.86, '#DBEFDF'], [1, '#C9E6D0']])}
-  ${blend('gold', 'x1="196" y1="181" x2="316" y2="301"', [[0, '#FFE08C'], [1, '#C48A22']])}
+  ${blend('white', 'x1="0" x2="0" y1="100" y2="412"', [[0, '#FFFFFF'], [.3, '#FFFFFF'], [.5, '#F9FDF9'], [.7, '#ECF7EE'], [.86, '#DBEFDF'], [1, '#C9E6D0']])}
+  ${blend('gold', 'x1="196" y1="196" x2="316" y2="316"', [[0, '#FFE08C'], [1, '#C48A22']])}
   <filter id="shade" filterUnits="userSpaceOnUse" x="-60" y="-60" width="640" height="640" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000" flood-opacity=".42"/></filter></defs>`;
-const MARK = `<g transform="${ON}"><path d="${FEET}" fill="#CDF3D3" fill-opacity=".5"/>
-  <path d="${BODY}" fill="url(#white)" fill-rule="evenodd" filter="url(#shade)"/><path d="${HANDLE}" fill="url(#gold)" filter="url(#shade)"/></g>`;
+const MARK = `<g transform="${ON}"><path d="${FRAME}" fill="#CDF3D3" fill-opacity=".28" fill-rule="evenodd"/>
+  <path d="${DOOR}" fill="url(#white)" fill-rule="evenodd" filter="url(#shade)"/><path d="${HANDLE}" fill="url(#gold)" filter="url(#shade)"/></g>`;
 const GROUND = '<rect x="-128" y="-128" width="768" height="768" fill="url(#ground)"/>';
 const SHOWN = [0, 512], WHOLE = [-128, 768];
 
-/** The silhouette for themed icons, on the 108 grid: the feet see-through, as in the icon. */
+/** The silhouette for themed icons, on the 108 grid: the frame see-through, as in the icon. */
 function silhouette() {
   const k = 72 / 512, group = (inner) => `    <group android:translateX="${18 + 256 * k}" android:translateY="${18 + 256 * k}" android:scaleX="${(SIZE * k).toFixed(5)}" android:scaleY="${(SIZE * k).toFixed(5)}">
         <group android:translateX="${PLACE[0] - 256}" android:translateY="${PLACE[1] - 256}">\n${inner}\n        </group>\n    </group>`;
   return `<?xml version="1.0" encoding="utf-8"?>
-<!-- The themed icon's silhouette: the vault, drawn by tools/icon.js -->
+<!-- The themed icon's silhouette: the vault's door, drawn by tools/icon.js -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-${group(`            <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.45" android:pathData="${FEET}" />
-            <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="${BODY}" />
+${group(`            <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.3" android:fillType="evenOdd" android:pathData="${FRAME}" />
+            <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="${DOOR}" />
             <path android:fillColor="#FFFFFFFF" android:pathData="${HANDLE}" />`)}
 </vector>
 `;
