@@ -132,7 +132,7 @@
 
   // the planner's bars: each kind of money brightest at its foot and dark toward its head, the same at the same height in every month
   const LIT = FILM.replace('vec3 film(float v)', 'vec3 film(float v, float row)').replace('256., .5))', '256., row))') + `
-    uniform float tall, sides[24], tops[36], feet[36], spans[6]; // each month's sides and each part's top and foot, in pixels; where each kind starts and ends in the year, in units of 318 across
+    uniform float tall, sides[24], tops[36], feet[36], spans[6], grown[12]; // each month's sides and each part's top and foot, in pixels; how far a month has grown, 0 to 1; where each kind starts and ends in the year, in units of 318 across
     void main() {
       vec2 at = vec2(gl_FragCoord.x, box.y - gl_FragCoord.y), q = at * vec2(318. / box.x, tall / box.y);
       int month = clamp(int(at.x * 12. / box.x), 0, 11), kind = 0;
@@ -140,7 +140,7 @@
       if (at.x < sides[month * 2] || at.x > sides[month * 2 + 1]) return;
       while (kind < 3 && (at.y < tops[month * 3 + kind] || at.y > feet[month * 3 + kind])) kind++;
       if (kind > 2) return; // no bar here
-      float row = (float(kind) + .5) / 3., foot = spans[kind * 2], up = clamp((tall - q.y - foot) / (spans[kind * 2 + 1] - foot), 0., 1.);
+      float row = (float(kind) + .5) / 3., foot = spans[kind * 2], up = clamp(((tall - q.y) / max(grown[month], .001) - foot) / (spans[kind * 2 + 1] - foot), 0., 1.);
       o = vec4(film(.05 + .265 * pow(1. - up, 1.25), row), 1.);
       if (at.y < tops[month * 3 + kind] + floor(1.5 * box.x / 318. + .5)) o.rgb = texture(ramp, vec2(4. / 14., row)).rgb; // the line it ends in
       if (tops[month * 3 + kind] >= 0. && at.y < box.y * .2) o.rgb *= .7; // past the income
@@ -224,14 +224,19 @@
     return { draw: (clock, box) => show({ grain: film(box), ramp, box, t: from + clock / 1000 }) };
   }
 
-  /** The bars' light, at their very size over the stretched still one: it waits while they grow (js/motion.js), fades in where
-   *  they stand, and rests until they change. */
+  /** The bars' light, at their very size over the stretched still one: it grows with them (js/motion.js), drawn for where they are
+   *  in each frame: the light rises with its bar, the grain holds still and is there from the first one, never stretched; then it rests until they change. */
   function bars(gl, [noise]) {
     const { program, image, grain } = tools(gl), show = program(LIT), film = grain(noise, 318);
     const ramp = image(new Uint8Array([0, 1, 2].flatMap((k) => Array.from(blend(BARS + k)))));
-    const sides = new Float32Array(24), tops = new Float32Array(36), feet = new Float32Array(36), spans = new Float32Array(6);
-    let stacks = [], tall = 1, was = '', waits = true, done = false, whole = 0;
-    const veiled = (yes) => { waits = yes; gl.canvas.style.transition = yes ? 'none' : 'opacity 600ms ease'; gl.canvas.style.opacity = yes ? 0 : 1; clearTimeout(whole); gl.canvas.className = ''; if (!yes) whole = setTimeout(() => { gl.canvas.className = 'whole'; }, 700); };
+    const sides = new Float32Array(24), tops = new Float32Array(36), feet = new Float32Array(36), spans = new Float32Array(6), grown = new Float32Array(12).fill(1);
+    let stacks = [], tall = 1, was = '', done = false, growing = false, fresh = true;
+/** It comes in over the still one once, when the app opens; from then on it is all there is (.whole, css/app.css). */
+    function appear() {
+      fresh = false;
+      const whole = () => { gl.canvas.className = 'whole'; }, a = gl.canvas.animate && gl.canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease' });
+      if (a) a.onfinish = whole; else whole();
+    }
     /** Takes the bars' places from the page, in the picture's pixels (a wide page is zoomed); whether they are new. */
     function wear(home) {
       const all = getComputedStyle(home.parentNode), from = home.getBoundingClientRect(), x = (v) => Math.round((v - from.left) * gl.canvas.width / from.width), y = (v) => Math.round((v - from.top) * gl.canvas.height / from.height);
@@ -241,27 +246,30 @@
       stacks = Array.from(home.parentNode.querySelectorAll('.ystack'));
       stacks.forEach((stack, month) => {
         const box = stack.getBoundingClientRect();
+        grown[month] = box.height / from.height;
         sides[month * 2] = x(box.left); sides[month * 2 + 1] = x(box.right);
         for (const el of stack.querySelectorAll('i:not(.over)')) {
           const i = month * 3 + (el.classList.contains('y-expense') ? 0 : el.classList.contains('y-saving') ? 1 : 2), r = el.getBoundingClientRect();
           tops[i] = y(r.top); feet[i] = y(r.bottom);
         }
       });
-      const now = [sides, tops, feet, spans].join(), other = now !== was;
+      const now = [sides, tops, feet, spans, grown].join(), other = now !== was;
       was = now; done = false; // they may be about to grow: the next picture tells
       return other;
     }
     return {
       wear,
       rests: () => done,
+      grows: () => growing,
       draw(clock, box, home) {
         if (home) {
-          const grow = stacks.some((s) => s.getAnimations && s.getAnimations().length);
-          if (grow) { if (!waits) veiled(true); return; }
-          if (waits) { wear(home); veiled(false); }
+          const was = growing;
+          growing = stacks.some((s) => s.getAnimations && s.getAnimations().length);
+          if (growing || was) wear(home); // where they are now, and once more where they end
+          if (fresh) appear();
         }
-        show({ grain: film(box), ramp, box, tall, sides, tops, feet, spans });
-        done = true;
+        show({ grain: film(box), ramp, box, tall, sides, tops, feet, spans, grown });
+        done = !growing;
       },
       /** One kind's, whole, for the still picture. */
       whole(kind, [w, h]) {
@@ -310,7 +318,7 @@
       going = 0;
       if (!moving()) return;
       if (!last) last = now - EVERY;
-      if (now - last >= EVERY - 4) { clock += Math.min(66, now - last); last = now; draw(); }
+      if (now - last >= EVERY - 4 || (art.grows && art.grows())) { clock += Math.min(66, now - last); last = now; draw(); }
       going = requestAnimationFrame(frame);
     }
     function place() {
@@ -322,7 +330,7 @@
         sizes.disconnect(); looking.disconnect();
         home = to; seen = true;
         if (to) { to.appendChild(canvas); sizes.observe(to); looking.observe(to.parentNode); size(); }
-        // the bars may be about to grow (js/app.js arrive): their light waits for the next frame, which tells; drawn now, it would hide them
+        // the bars may be about to grow (js/app.js arrive): the next frame tells, and draws their light where they are
       } else if (other && !(art.rests && moving())) draw();
       go();
     }
