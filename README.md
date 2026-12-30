@@ -43,8 +43,8 @@ stay on the cards' ground. The three in the planner's chart (silver, emerald, bu
 are lit from the foot, with the silk's grain, and hold still (`bars` in `js/light.js`; `assets/bars-*.webp` while they grow). All twelve scales, 100 to 900, are at the top of `css/app.css`; a number is close to one lightness in
 every one, so families can be swapped step for step.
 
-**The lock.** The Android app opens with your fingerprint. The vault's door (`js/vault.js`, the same drawing as the icon's,
-`tools/icon.js`) stands over the whole app, above the phone's own sheet that asks for the finger (`js/lock.js`; the asking
+**The lock.** The Android app opens with your fingerprint. The vault's door (the icon's, `js/vault.js`, made
+solid with WebGL in `js/door.js`; flat where the phone can't) stands on a wall of green silk over the whole app, above the phone's own sheet that asks for the finger (`js/lock.js`; the asking
 and whether it is locked are Android's, in `MainActivity`). The right finger turns the wheel, draws the rods back and swings the door
 open on the app; a wrong one makes the wheel jerk, the door shake and its groove light red. It locks when the app opens and after
 more than a minute away. The phone's PIN, pattern or password always works too; on a phone with no screen lock there is

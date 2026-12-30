@@ -38,5 +38,5 @@
   const hinges = HINGES.map(barrel).join(''), pivots = PIVOTS.map(barrel).join('');
   const wheel = near(`${Array.from({ length: SPOKES }, (_, i) => bar(30 + i * 360 / SPOKES, 0, WHEEL, RIM * .8, 'v-spoke')).join('')}<path d="${disc(WHEEL + RIM / 2)}${disc(WHEEL - RIM / 2)}" fill="url(#v-gold)" fill-rule="evenodd"/><circle cx="${X}" cy="${Y}" r="${RIM * 1.15}" fill="url(#v-gold)"/><circle cx="${X}" cy="${Y}" r="${RIM * .45}" fill="#7A500C"/>`);
 
-  return { X, Y, HINGE, DOOR, HINGES, PIVOTS, RODS, REACH, WHEEL, RIM, SPOKES, DEFS, blend, disc, plate: face + arm, face, groove, arm, rod, hinges, pivots, wheel };
+  return { X, Y, HINGE, DOOR, ARM, HINGES, PIVOTS, RODS, REACH, WHEEL, RIM, SPOKES, DEFS, blend, disc, plate: face + arm, face, groove, arm, rod, hinges, pivots, wheel };
 });

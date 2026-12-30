@@ -27,10 +27,12 @@
     ['#0D1012', '#181C20', '#323B42', '#646F7A', '#7B8792', '#ddd2ad', '#FFE08E', '#FFE9B4'], // expenses
     ['#0A120E', '#131E18', '#335543', '#588E72', '#69AB88', '#cfdda4', '#FFE08E', '#FFE9B4'], // savings
     ['#0F0608', '#1D0B0F', '#5A2732', '#8E4253', '#A65063', '#e8bb97', '#FFE08E', '#FFE9B4'], // debt
-  ].map((row) => row.map((c, i) => [i / 14, c]))], BARS = 6; // the first of the bars' rows
+  ].map((row) => row.map((c, i) => [i / 14, c])),
+    // the silk on the vault's wall (js/lock.js): the page's, in its greens alone, so the gold is the wheel's
+    [[0, '#06110B'], [.20, '#0C2115'], [.33, '#1B4530'], [.45, '#35694D'], [.56, '#5F9A79'], [.66, '#35694D'], [.80, '#143524'], [1, '#0A1D12']]], BARS = 6, WALL = 9; // the first of the bars' rows; the wall's
   /** A row of COLOURS as one continuous blend, 256 steps, smoothed so that no colour leaves a ring. */
   function blend(row) {
-    const stops = COLOURS[row].map(([at, c]) => [at, ...[1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))]), soft = row >= BARS ? .02 : row ? .0356 : .0309;
+    const stops = COLOURS[row].map(([at, c]) => [at, ...[1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))]), soft = row === WALL ? .0309 : row >= BARS ? .02 : row ? .0356 : .0309;
     const at = (x, k) => {
       const n = stops.findIndex((s) => s[0] >= x);
       if (n < 1) return n ? stops[stops.length - 1][k] : stops[0][k];
@@ -219,10 +221,12 @@
   }
 
   /** The silk: it begins at some other moment each time. */
-  function silk(gl, [noise]) {
-    const { program, image, grain } = tools(gl), show = program(SILK), film = grain(noise, 390), ramp = image(blend(0)), from = Math.random() * 900;
+  function silk(gl, [noise], row = 0) {
+    const { program, image, grain } = tools(gl), show = program(SILK), film = grain(noise, 390), ramp = image(blend(row)), from = Math.random() * 900;
     return { draw: (clock, box) => show({ grain: film(box), ramp, box, t: from + clock / 1000 }) };
   }
+
+  const wall = (gl, pictures) => silk(gl, pictures, WALL);
 
   /** The bars' light, at their very size over the stretched still one: it grows with them (js/motion.js), drawn for where they are
    *  in each frame: the light rises with its bar, the grain holds still and is there from the first one, never stretched; then it rests until they change. */
@@ -304,7 +308,7 @@
     const draw = () => art.draw(clock, [canvas.width, canvas.height], home);
     function size() {
       if (off || !home || !home.clientWidth) return;
-      const px = Math.min(root.devicePixelRatio || 1, 3);
+      const px = Math.min(root.devicePixelRatio || 1, make === wall ? 2 : 3); // the wall is the whole screen
       const size = make === bars ? home.getBoundingClientRect() : { width: home.clientWidth, height: home.clientHeight };
       const w = Math.round(size.width * px), h = Math.round(size.height * px);
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -312,7 +316,7 @@
       if (art.wear) art.wear(home);
       draw();
     }
-    const moving = () => !off && art && !(art.rests && art.rests()) && home && home.isConnected && seen && !document.hidden && !calm.matches && !(layer && !layer.hidden);
+    const moving = () => !off && art && !(art.rests && art.rests()) && home && home.isConnected && seen && !document.hidden && !calm.matches && (make === wall || !(root.Lock && root.Lock.locked)) && !(layer && !layer.hidden);
     function go() { if (!going && moving()) { last = 0; going = requestAnimationFrame(frame); } }
     function frame(now) {
       going = 0;
@@ -339,6 +343,7 @@
   }
 
   const pictures = [
+    picture('.lock:not([hidden]):not(.opening) .v-silk', wall, ['vendor/paper/noise.png']),
     picture('.page:not([hidden]) > .stage > .scene > i', silk, ['vendor/paper/noise.png']),
     picture('.page:not([hidden]) .veil', veil, ['vendor/paper/noise.png']),
     picture('.page:not([hidden]) .ylight', bars, ['vendor/paper/noise.png']),
@@ -429,10 +434,10 @@
   /** One still picture, as a data URL (tools/light.js): the page's for row 0, else the total's in that row's colours, or the bars'. */
   async function still(row, w, h) {
     const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h }), gl = canvas.getContext('webgl2', { alpha: false });
-    const art = (row >= BARS ? bars : row ? veil : silk)(gl, [await load('vendor/paper/noise.png')]);
+    const art = (row === WALL ? wall : row >= BARS ? bars : row ? veil : silk)(gl, [await load('vendor/paper/noise.png')]);
     if (row && row < BARS) { const home = document.body.appendChild(document.createElement('i')); home.style.setProperty('--light', row); art.wear(home); home.remove(); }
     gl.viewport(0, 0, w, h);
-    if (row >= BARS) art.whole(row - BARS, [w, h]);
+    if (row >= BARS && row < WALL) art.whole(row - BARS, [w, h]);
     art.draw(0, [w, h]);
     return canvas.toDataURL('image/webp', .86);
   }

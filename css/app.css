@@ -646,31 +646,29 @@ textarea.well { resize: vertical; min-height: 80px; }
 .lock[hidden] { display: none; }
 .v-defs { position: absolute; }
 .v-room { position: absolute; left: 50%; top: var(--at); width: 0; height: 0; will-change: transform; }
-.v-room svg, .v-shake, .v-door { position: absolute; width: var(--side); height: var(--side); left: calc(var(--side) / -2); top: calc(var(--side) / -2); }
-.v-door svg, .v-shake > svg { left: 0; top: 0; overflow: visible; }
-.v-door { left: 0; top: 0; transform-style: preserve-3d; will-change: transform; }
-.v-shake { perspective: 1100px; will-change: transform; }
-.v-wheel, .v-rod { will-change: transform; }
-/* the doorway: 0.345 of the square, a little inside the door's rim (0.386); the wall is the screen's size, as it only ever grows */
-.v-wall { position: absolute; left: -50vw; top: calc(var(--at) * -1); width: 100vw; height: 100vh;
-  background: radial-gradient(circle at 50% var(--at), transparent calc(var(--side) * 0.345), #8FB199 calc(var(--side) * 0.345 + 1px), #4E6E59 calc(var(--side) * 0.36), #0A1D12 calc(var(--side) * 0.368),
-    #1A4530 calc(var(--side) * 0.4), #0B2015 60vmax, var(--bg) 90vmax); }
+.v-shake { position: absolute; width: var(--side); height: var(--side); left: calc(var(--side) / -2); top: calc(var(--side) / -2); perspective: 1100px; will-change: transform; }
+.v-shake canvas { position: absolute; left: 50%; top: 50%; width: calc(var(--side) * var(--across)); height: calc(var(--side) * var(--across)); transform: translate(-50%, -50%); }
+/* the wall: the app's silk in its greens (assets/wall.webp, and js/light.js moving it), sinking into the dark toward the foot; the screen's size, as it only ever grows.
+   The doorway is 0.345 of the square, a little inside the door's rim (0.386) */
+.v-wall, .v-jamb { position: absolute; left: -50vw; top: calc(var(--at) * -1); width: 100vw; height: 100vh; }
+.v-wall { background: var(--bg); -webkit-mask-image: radial-gradient(circle at 50% var(--at), transparent calc(var(--side) * 0.35), #000 calc(var(--side) * 0.35 + 1px)); mask-image: radial-gradient(circle at 50% var(--at), transparent calc(var(--side) * 0.35), #000 calc(var(--side) * 0.35 + 1px)); }
+.v-silk { position: absolute; inset: 0; background: url('../assets/wall.webp') top / cover no-repeat; }
+.v-silk canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v-wall::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(2 5 3 / 0.1), rgb(2 5 3 / 0.2) 45%, rgb(2 5 3 / 0.82)); }
+.v-jamb { background: radial-gradient(circle at 50% var(--at), transparent calc(var(--side) * 0.345), #C9DECE calc(var(--side) * 0.345 + 1px), #7D9C87 calc(var(--side) * 0.357), #2C4636 calc(var(--side) * 0.37), rgb(4 12 8 / 0.7) calc(var(--side) * 0.375), rgb(4 12 8 / 0) calc(var(--side) * 0.43)); }
+/* the door's shadow on it */
+.v-cast { position: absolute; left: -9%; top: -3%; width: 122%; height: 122%; border-radius: 50%; background: radial-gradient(circle closest-side, rgb(0 8 4 / 0.75) 58%, rgb(0 8 4 / 0.5) 70%, rgb(0 8 4 / 0.16) 86%, transparent); }
 .v-dark { position: absolute; left: calc(var(--side) * -0.35); top: calc(var(--side) * -0.35); width: calc(var(--side) * 0.7); height: calc(var(--side) * 0.7); border-radius: 50%;
   background: radial-gradient(circle, #6B5220 0%, #2A2110 45%, #050A07 78%); }
-/* the door is thick: three discs behind its face, seen as it swings */
-.v-edge { position: absolute; left: 11.5%; top: 11.5%; width: 77%; height: 77%; border-radius: 50%; background: #7D9C87; transform: translateZ(-5px); }
-.v-edge:nth-child(2) { background: #5F7F6A; transform: translateZ(-10px); }
-.v-edge:nth-child(3) { background: #4E6E59; transform: translateZ(-15px); }
-/* a finger it doesn't know: the groove round the door lights red, and the wall around it a little */
+/* the flat door, for a phone that can't draw the solid one */
+.v-door, .v-door svg, .v-shake > svg:not(.v-defs) { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.v-door, .v-wheel, .v-rod { will-change: transform; }
+/* a finger it doesn't know: the groove round the door lights red (js/door.js), and nothing else does */
 .v-groove { fill: none; stroke: #D8485A; stroke-width: 9; opacity: 0; }
-.v-red { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 50%; opacity: 0;
-  background: radial-gradient(circle closest-side, #E4566A 77%, rgb(228 86 106 / 0.6) 81%, rgb(216 72 90 / 0.22) 88%, transparent 98%); }
 .bad .v-groove { opacity: 1; animation: v-lit 520ms ease-out; }
-.bad .v-red { opacity: 0.7; animation: v-red 900ms ease-out; }
 @keyframes v-lit { 0% { opacity: 0; } 18% { opacity: 1; } 45% { opacity: 0.35; } 70%, 100% { opacity: 1; } }
-@keyframes v-red { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0.7; } }
 .v-say { position: absolute; left: var(--page); right: var(--page); top: calc(var(--at) + var(--side) / 2 - 4px); text-align: center; }
 .v-say p { min-height: 22px; color: var(--ink); }
 .v-say .btn { margin-top: var(--block); padding: 0 28px; }
 .v-say .btn[hidden] { display: none; }
-@media (prefers-reduced-motion: reduce) { .bad .v-groove, .bad .v-red { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bad .v-groove { animation: none; } }
