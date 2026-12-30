@@ -3,7 +3,7 @@
  * finger and keeps whether it is locked (MainActivity, the lock); this only shows the door, on a wall of the app's silk in its greens,
  * above the place of the sensor, or of the phone's own sheet where it shows one:
  *   finger()     it listens: says so, and offers the phone's PIN
- *   opened()     the wheel turns, the rods and bolts draw back, the door swings on its hinges, and the app is there behind it
+ *   opened()     the wheel turns, the rods and bolts draw back, the door comes ajar on the light inside, and the app is there
  *   wrong()      the wheel jerks against its rods, the door shakes and its groove lights red
  *   pin(say)     too many tries: only the PIN is left
  *   closed(say)  the sheet went away without a yes: why, if there is a reason, and a button to ask again
@@ -82,14 +82,14 @@
     return true;
   }
 
-  const SPIN = 700, DRAW = 240, SWING = 560, IN = 1120, END = 1660; // ms: the wheel; when the rods, the door and the way in begin; all of it
-  const TURN = 420, WIDE = 104, BACK = 38; // degrees the wheel turns and the door swings; how far the rods draw back
+  const SPIN = 700, DRAW = 200, SWING = 440, IN = 900, END = 1160; // ms: the wheel; when the rods and the door begin and the app comes in; all of it
+  const TURN = 420, WIDE = 52, BACK = 38; // degrees the wheel turns and the door swings, only just open; how far the rods draw back
   function opened() {
     if (!locked || opening) return;
     calm(); say('');
     const moves = [], timers = [];
     const move = (at, frames, from, ms, easing) => { if (at) moves.push(at.animate(frames, { duration: ms, delay: from, easing, fill: 'both' })); };
-    const reveal = () => { document.documentElement.classList.remove('locked'); if (behind) { const f = behind; behind = null; f(); } };
+    const reveal = () => { document.documentElement.classList.remove('locked'); if (behind) { const f = behind; behind = null; f(); } silk(); };
     const end = () => {
       if (!opening) return;
       opening = null; locked = false;
@@ -109,21 +109,19 @@
       return;
     }
     if (solid) {
-      run(END, (t) => ({ turn: -ease(span(t, 0, SPIN)) * TURN * Math.PI / 180, back: soft(span(t, DRAW, 340)) * BACK, swing: ease(span(t, SWING, 860)) * WIDE * Math.PI / 180 }));
+      run(END, (t) => ({ turn: -ease(span(t, 0, SPIN)) * TURN * Math.PI / 180, back: soft(span(t, DRAW, 340)) * BACK, swing: soft(span(t, SWING, 620)) * WIDE * Math.PI / 180 }));
     } else {
       move($('.v-wheel'), [{ transform: 'rotate(0deg)' }, { transform: `rotate(${TURN}deg)` }], 0, SPIN, 'cubic-bezier(0.45, 0, 0.2, 1)');
       el.querySelectorAll('.v-rod').forEach((r, i) => {
         const a = V.RODS[i] * Math.PI / 180, far = -BACK / SIDE * 100;
         move(r, [{ transform: 'none' }, { transform: `translate(${(far * Math.cos(a)).toFixed(2)}%, ${(far * Math.sin(a)).toFixed(2)}%)` }], DRAW, 340, 'cubic-bezier(0.4, 0, 0.2, 1)');
       });
-      move($('.v-door'), [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-82deg)' }], SWING, 860, 'cubic-bezier(0.5, 0, 0.25, 1)');
+      move($('.v-door'), [{ transform: 'rotateY(0deg)' }, { transform: `rotateY(-${WIDE}deg)` }], SWING, 620, 'ease-in-out');
     }
-    move($('.v-cast'), [{ opacity: 1 }, { opacity: 0 }], SWING, 420, 'ease-in-out');
-    move($('.v-dark'), [{ opacity: 1 }, { opacity: 0 }], SWING + 240, 440, 'ease-in-out');
-    move($('.v-room'), [{ transform: 'scale(1)' }, { transform: 'scale(5.2)' }], IN, END - IN, 'cubic-bezier(0.55, 0, 0.6, 1)');
-    move(el, [{ opacity: 1 }, { opacity: 0 }], END - 200, 200, 'linear');
+    move($('.v-room'), [{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }], IN - 120, END - IN + 120, 'ease-in');
+    move(el, [{ opacity: 1 }, { opacity: 0 }], IN, END - IN, 'ease-in-out');
     try { app().feel('switch'); } catch (e) { /* an older app */ }
-    timers.push(setTimeout(reveal, SWING + 180), setTimeout(end, END + 20));
+    timers.push(setTimeout(reveal, IN - 40), setTimeout(end, END + 20));
   }
 
   /** A finger the phone doesn't know. The sheet stays, so the next try is the finger again. */

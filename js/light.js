@@ -316,7 +316,7 @@
       if (art.wear) art.wear(home);
       draw();
     }
-    const moving = () => !off && art && !(art.rests && art.rests()) && home && home.isConnected && seen && !document.hidden && !calm.matches && (make === wall || !(root.Lock && root.Lock.locked)) && !(layer && !layer.hidden);
+    const moving = () => !off && art && !(art.rests && art.rests()) && home && home.isConnected && seen && !document.hidden && !calm.matches && (make === wall || !document.documentElement.classList.contains('locked')) && !(layer && !layer.hidden);
     function go() { if (!going && moving()) { last = 0; going = requestAnimationFrame(frame); } }
     function frame(now) {
       going = 0;
