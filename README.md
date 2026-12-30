@@ -17,7 +17,8 @@ under the status bar. No page has a title or keeps room for one: the first thing
 are on the switch's line. The picture ends halfway down that line (Planner: the switch of sections under the chart, whose card stands on the picture; Settings: its Back up now
 button), where the solid page
 rises over it; nothing is see-through, and charts stay in their cards below. As in Koma, the page goes up over it and
-the picture drifts after it a fifth as far (with reduced motion it goes with the page). It stands
+the picture drifts after it a fifth as far (with reduced motion it goes with the page). What passes under the clock stretches up,
+runs together and sinks into the dark, in a strip 12 px taller than the status bar (`.page-shade`). It stands
 still while a page comes in (`.stage` in `css/app.css`). Where the phone can, it is alive: the folds sway under a grain that holds still, never the same twice
 (`js/light.js`; the sections' totals have it too); it rests when out of sight or when the phone's animations are off.
 
