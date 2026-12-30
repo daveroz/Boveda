@@ -658,7 +658,7 @@ textarea.well { resize: vertical; min-height: 80px; }
 .v-wall::after { content: ''; position: absolute; inset: 0; background: url('../vendor/paper/noise.png') 0 0 / 64px; opacity: 0.05; mix-blend-mode: soft-light; }
 .v-jamb { background: radial-gradient(circle at var(--mid) var(--at), transparent calc(var(--side) * 0.345), #C9DECE calc(var(--side) * 0.345 + 1px), #7D9C87 calc(var(--side) * 0.357), #2C4636 calc(var(--side) * 0.37), rgb(4 12 8 / 0.7) calc(var(--side) * 0.375), rgb(4 12 8 / 0) calc(var(--side) * 0.43)); }
 /* the door's shadow on it */
-.v-cast { position: absolute; left: -9%; top: -3%; width: 122%; height: 122%; border-radius: 50%; background: radial-gradient(circle closest-side, rgb(0 8 4 / 0.75) 58%, rgb(0 8 4 / 0.5) 70%, rgb(0 8 4 / 0.16) 86%, transparent); }
+.v-cast { position: absolute; left: -11%; top: 3%; width: 122%; height: 122%; border-radius: 50%; background: radial-gradient(circle closest-side, rgb(0 8 4 / 0.75) 58%, rgb(0 8 4 / 0.5) 70%, rgb(0 8 4 / 0.16) 86%, transparent); }
 .v-dark { position: absolute; left: calc(var(--side) * -0.35); top: calc(var(--side) * -0.35); width: calc(var(--side) * 0.7); height: calc(var(--side) * 0.7); border-radius: 50%;
   background: radial-gradient(circle, #6B5220 0%, #2A2110 45%, #050A07 78%); }
 /* the flat door, for a phone that can't draw the solid one */

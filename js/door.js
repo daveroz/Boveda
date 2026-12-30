@@ -109,16 +109,18 @@
   }
 
   // ---------------------------------------------------------------- the light on them
+  const LAMP = '0., 430., 270.'; // the lock's lamp: over the middle of the door, before the wall
   const VERTEX = `#version 300 es
-    in vec3 at, no; in float metal; uniform mat4 place; uniform vec2 view; out vec3 world, way, own; flat out float stuff;
+    in vec3 at, no; in float metal; uniform mat4 place; uniform vec2 view; uniform float above; out vec3 world, way, own; flat out vec3 lamp; flat out float stuff;
     void main() {
       vec4 w = place * vec4(at, 1.); world = w.xyz; way = mat3(place) * no; own = at; stuff = metal;
+      lamp = above > .5 ? transpose(mat3(place)) * (vec3(${LAMP}) - place[3].xyz) : vec3(0.); // where the lamp is, for the part itself
       float d = ${FAR}. - w.z; // the eye looks straight at the door's middle
       gl_Position = vec4(w.xy * ${FAR}. / view.x, (d - ${FAR}.) / 700. * d, d);
     }`;
   const FRAGMENT = `#version 300 es
     precision highp float;
-    in vec3 world, way, own; flat in float stuff; out vec4 o;
+    in vec3 world, way, own; flat in vec3 lamp; flat in float stuff; out vec4 o;
     uniform vec2 arm[24]; uniform int corners; uniform float red, group, open, above; uniform vec3 pull; // group: 1 the door itself; pull: how far each rod is drawn back
     float box(vec2 p, vec2 c, vec2 h) { vec2 d = abs(p - c) - h; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
     float rod(vec2 p, float turn, float from, float to, float r) { vec2 a = vec2(cos(turn), -sin(turn)); float k = clamp(dot(p, a), from, to); return length(p - a * k) - r; }
@@ -131,8 +133,9 @@
       return s * sqrt(d);
     }
     float under(float d, float high) { return 1. - .62 * (1. - smoothstep(-.35 * high, .75 * high + 2., d)); } // what a thing so high above leaves of the light
-    float shade(vec2 p, float z) { // the light falls from the upper left, so a shadow lies lower the higher its thing is
-      vec2 l = vec2(-.16, .42); float s = 1., h;
+    vec2 toward(vec2 p, float z) { return above > .5 ? clamp((lamp.xy - p) / max(lamp.z - z, 40.), -1.9, 1.9) : vec2(-.16, .42); }
+    float shade(vec2 p, float z) { // the light falls from the upper left, or from the lamp: a shadow lies farther from it the higher its thing is
+      vec2 l = toward(p, z); float s = 1., h;
       h = ${TURN}. - z; { vec2 q = p + l * h; s *= under(abs(length(q) - ${V.WHEEL}.) - 8., h * .55); s *= under(length(q) - 19., h * .6); }
       h = ${ROD}. - z; { vec2 q = p + l * h; float r = rod(q, ${(V.RODS[0] * Math.PI / 180).toFixed(4)}, 10., 118. - pull.x, 7.); r = min(r, rod(q, ${(V.RODS[0] * Math.PI / 180).toFixed(4)}, 124. - pull.x, 140. - pull.x, 17.));
         r = min(r, rod(q, ${(V.RODS[1] * Math.PI / 180).toFixed(4)}, 10., 118. - pull.y, 7.)); r = min(r, rod(q, ${(V.RODS[1] * Math.PI / 180).toFixed(4)}, 124. - pull.y, 140. - pull.y, 17.)); r = min(r, rod(q, 3.14159, 10., 152. - pull.z, 7.)); s *= under(r, h * .7); }
@@ -165,9 +168,21 @@
       } else if (group > .5 && m == ${DARK} && way.z > -.2) lit = shade(own.xy, own.z);
       if (m == ${STEEL} && own.z < -29.) c *= .72; // the plug, that the wall holds
       c *= mix(vec3(.10, .20, .15), vec3(1.), lit);
-      float high = world.y / 190. + .30 * n.y; // the lock's one lamp hangs over the door: what is high or looks up catches it, the rest sinks away
-      vec3 lamp = mix(vec3(.085, .130, .108), vec3(1.10, 1.12, 1.02), smoothstep(-.95, 1.05, high)) + vec3(.26, .30, .24) * pow(max(n.y, 0.), 3.) * smoothstep(-.1, .9, world.y / 190.);
-      o = vec4(c * mix(vec3(1.), lamp, above) + glow, 1.);
+      if (above > .5) { // the lock's one lamp, over the door and a little before it: only what faces it is lit, and all else is nearly night
+        vec3 to = vec3(${LAMP}) - world, l = normalize(to), h = normalize(l + v);
+        vec3 base = m == ${GOLD} ? vec3(.95, .64, .22) : m == ${DARK} ? vec3(.44, .60, .50) : m == ${HOLE} ? vec3(.05) : vec3(.80, .88, .83);
+        if (m == ${BRIGHT}) { vec2 q = own.xy + toward(own.xy, own.z) * (${TURN}. - own.z); lit = under(abs(length(q) - ${V.WHEEL}.) - 8., 16.) * under(length(q) - 19., 16.); } // the wheel's shadow on the bars under it
+        if (face) base *= mix(vec3(.45, .62, .52), vec3(1.), smoothstep(1.2, 2.8, abs(wide - ${V.DOOR - 19}.)));
+        float across = world.x / (150. + .30 * (200. - world.y)), falls = 150000. / dot(to, to) * exp(-across * across * .8); // wider and fainter as it falls
+        float dark = lit * lit, faces = max(dot(n, l), 0.), shine = max(dot(n, h), 0.), brushed = max(dot(n, normalize(h * vec3(1., .3, 1.))), 0.); // turned metal draws the lamp out into a line along it
+        vec3 gleam = m == ${GOLD} ? vec3(1., .80, .42) : vec3(.92, 1., .95);
+        c = base * (vec3(.030, .052, .043) + faces * falls * dark * 1.5 * mix(.5, 1., max(n.z, n.y)) * vec3(1., 1.02, .95)) + c * .05
+          + gleam * falls * dark * step(.001, faces) * (.42 * pow(shine, 14.) + 1.3 * pow(shine, 80.) + (m == ${BRIGHT} || m == ${GOLD} ? .50 * pow(brushed, 40.) : 0.)) * (m == ${HOLE} ? 0. : m == ${DARK} ? .5 : face ? .7 : 1.)
+          + vec3(.10, .16, .13) * edge * (.35 + .65 * smoothstep(-.4, 1., n.y));
+        c = c / (1. + .22 * c);
+        if (face) c = mix(c, vec3(.06, .01, .02), min(1., red * exp(-pow(abs(wide - ${V.DOOR - 19}.) / 4.6, 4.))));
+      }
+      o = vec4(c + glow, 1.);
     }`;
 
   const turnZ = (t) => { const c = Math.cos(t), s = Math.sin(t); return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; };
