@@ -12,10 +12,12 @@
    so its faces are scaled to Jost's capital height: the sizes, rows and chart keep their proportions in either face */
 @font-face { font-family: 'Futura 100 Installed'; font-weight: 400; font-style: normal; font-display: block; size-adjust: 92.8%; src: local('Futura 100 Text Book'), local('Futura100-TextBook'), url('../fonts/futura100-text-400.woff2') format('woff2'); }
 @font-face { font-family: 'Futura 100 Installed'; font-weight: 500; font-style: normal; font-display: block; size-adjust: 92.8%; src: local('Futura 100 Text Medium'), local('Futura100-TextMedium'), url('../fonts/futura100-text-500.woff2') format('woff2'); }
-@font-face { font-family: 'Futura 100 Installed'; font-weight: 700; font-style: normal; font-display: block; size-adjust: 92.8%; src: local('Futura 100 Bold'), local('Futura100-Bold'), url('../fonts/futura100-700.woff2') format('woff2'); }
+@font-face { font-family: 'Futura 100 Installed'; font-weight: 600; font-style: normal; font-display: block; size-adjust: 92.8%; src: local('Futura 100 Text Demibold'), local('Futura100Text-Demibold'), local('Futura100-TextDemibold'), url('../fonts/futura100-text-600.woff2') format('woff2'); }
+@font-face { font-family: 'Futura 100 Installed'; font-weight: 700; font-style: normal; font-display: block; size-adjust: 92.8%; src: local('Futura 100 Text Bold'), local('Futura100Text-Bold'), local('Futura100-TextBold'), url('../fonts/futura100-text-700.woff2') format('woff2'); }
 @font-face { font-family: 'Futura 100 Figures'; font-weight: 500; font-style: normal; font-display: block; size-adjust: 92.8%; src: local('Futura 100 Medium'), local('Futura100-Medium'), url('../fonts/futura100-figures-500.woff2') format('woff2'); }
 @font-face { font-family: 'Jost'; font-weight: 400; font-style: normal; font-display: swap; src: url('../fonts/jost-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Jost'; font-weight: 500; font-style: normal; font-display: swap; src: url('../fonts/jost-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Jost'; font-weight: 600; font-style: normal; font-display: swap; src: url('../fonts/jost-latin-600-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Jost'; font-weight: 700; font-style: normal; font-display: swap; src: url('../fonts/jost-latin-700-normal.woff2') format('woff2'); }
 
 :root {
@@ -143,10 +145,10 @@ h1, h2, p { margin: 0; }
    what is read is a sentence: a card's and a field's label, a name typed in, a chart's key. Bold, two steps from the book weight,
    marks titles, sections, buttons, what's chosen and a sum of rows; a big figure is told by its size */
 .kicker, .lbl { font: 400 14px/1.2 var(--font); color: var(--label); }
-.title { font: 700 34px/1 var(--font); letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); }
+.title { font: 600 34px/1 var(--font); letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); }
 .sub { font: 400 14px/1.35 var(--font); color: var(--soft); margin-top: 10px; }
-/* a section's title names a block, so it is medium, not bold: the page's title is the one bold heading */
-.section { font: 700 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
+/* a section's title names a block: Demibold, as a title, what's chosen and a sum; Bold is a button's alone */
+.section { font: 600 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
 .hint { font: 400 14px/1.5 var(--font); color: var(--label); padding: 12px 0 0; }
 .fig { font-family: var(--fig); font-weight: 500; letter-spacing: -0.01em; line-height: 1; color: var(--ink); }
 
@@ -206,7 +208,7 @@ h1, h2, p { margin: 0; }
 /* tapped anywhere in the track's 44 px, not only on the cell */
 .seg button::after { content: ''; position: absolute; top: -4px; bottom: -4px; left: 0; right: 0; }
 .seg button[aria-pressed='true'] { color: var(--ink); }
-.seg button[aria-pressed='true'], .seg.fitting button, .chip.on { font-weight: 700; } /* the cells keep their width, so nothing moves */
+.seg button[aria-pressed='true'], .seg.fitting button, .chip.on { font-weight: 600; } /* the cells keep their width, so nothing moves */
 .seg .thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); background: var(--picked); pointer-events: none;
   transform: translateX(calc(var(--k) * 100%)); transition: transform 320ms cubic-bezier(0.3, 0.8, 0.3, 1); }
 .seg.lead .thumb { background: var(--fill); }
@@ -309,7 +311,7 @@ button.row:active { background: var(--press); }
 .tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 0; background: none;
   color: var(--label); font: 500 11px/1 var(--font); letter-spacing: 0.06em; text-transform: uppercase; transition: color 420ms ease; }
 .tabbar button .icon { width: 22px; height: 22px; }
-.tabbar button[aria-selected='true'] { color: var(--accent); font-weight: 700; }
+.tabbar button[aria-selected='true'] { color: var(--accent); font-weight: 600; }
 .tabbar .glide { position: absolute; top: -1px; left: 0; width: 25%; height: 2px; opacity: 0; pointer-events: none;
   background: linear-gradient(90deg, rgb(193 139 104 / 0), var(--accent) 30%, var(--accent) 70%, rgb(193 139 104 / 0)); }
 
@@ -332,7 +334,7 @@ button.row:active { background: var(--press); }
 /* a figure turns rust when the month spends more than it brings in, or nothing is left free */
 .fig.short, .value.short, .sub b.short { color: var(--short); }
 /* the line under a page's title can carry its key figure */
-.sub b { font-weight: 700; color: var(--ink); }
+.sub b { font-weight: 600; color: var(--ink); }
 
 /* under the year's columns, the chosen month: its name, how much of its income is assigned and what is left over */
 .ymonth { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--edge); }
@@ -400,8 +402,8 @@ button.free:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 
 .ledger-row .detail { display: block; margin-top: 4px; font: 400 14px/1.4 var(--font); color: var(--soft); }
 .ledger-row .fig { font-size: 16px; white-space: nowrap; }
 .ledger-row.total { border-top: 1px solid var(--edge); }
-.ledger-row.total .name { color: var(--ink); font-weight: 700; }
-.ledger-row.total .fig { font-family: var(--font); font-weight: 700; }
+.ledger-row.total .name { color: var(--ink); font-weight: 600; }
+.ledger-row.total .fig { font-family: var(--font); font-weight: 600; }
 .ledger-row .fig.short { color: var(--short); }
 
 /* a bill between payments: its share set aside, nothing to tick yet: its square dimmed */
@@ -411,7 +413,7 @@ button.free:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 
 /* the Debt section's debt capacity: a reading under its heading, not one of its lines; tap it for how it's worked out */
 button.seccap { all: unset; box-sizing: border-box; width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px;
   margin-top: -2px; padding: 0 0 2px; cursor: pointer; }
-.seccap-fig { display: flex; align-items: baseline; gap: 8px; font: 700 16px/1 var(--font); color: var(--ink); white-space: nowrap; }
+.seccap-fig { display: flex; align-items: baseline; gap: 8px; font: 600 16px/1 var(--font); color: var(--ink); white-space: nowrap; }
 .seccap-fig small { font: 400 12px/1 var(--font); color: var(--label); }
 .seccap .lbl .icon, .yweeks .icon { width: 11px; height: 11px; margin-left: 5px; vertical-align: -1px; }
 button.seccap:focus-visible, button.yweeks:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 3px; }
@@ -469,13 +471,13 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 @container (max-width: 345px) { .ymonths > span:not(.on) small { display: none; } }
 .ymonths > span { display: flex; flex-direction: column; align-items: center; gap: 4px; white-space: nowrap; }
 .ymonths > span::before { content: ''; display: block; width: 1px; height: 5px; background: var(--ring); }
-.ymonths .on { color: var(--ink); font-weight: 700; }
+.ymonths .on { color: var(--ink); font-weight: 600; }
 .ymonths .on::before { background: var(--accent); }
 
 /* a section's sum beside its title (what's left of the budgets, the bills to pay): 16 px, the size of a row's figure, in
    every section */
 .sec-head .sec-sum { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 4px 8px; min-width: 0;
-  font: 700 16px/1 var(--font); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+  font: 600 16px/1 var(--font); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
 /* where the words after the figure don't fit beside the title (Spanish on a narrow phone) they drop under it */
 .sec-head .sec-sum small { font: 400 12px/1 var(--font); letter-spacing: 0; color: var(--label); }
 .sec-head .section i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; vertical-align: 0; }
@@ -496,8 +498,8 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .row.paid .name, .row.paid .value { color: var(--label); text-decoration: line-through; text-decoration-color: var(--ring); }
 
 /* a total under a list: the same size as the rows it adds up */
-.row.sum .name { font-weight: 700; }
-.row.sum .value { font-weight: 700; }
+.row.sum .name { font-weight: 600; }
+.row.sum .value { font-weight: 600; }
 
 /* the months of a line, three across (two on the smallest phones): one group, 4 px apart; every amount at one size, the
    largest that lets the longest show whole (js/app.js fitMonths) */
@@ -584,7 +586,7 @@ button.sal-head:focus-visible { outline: 1.5px solid var(--accent); outline-offs
 .notice { display: flex; gap: 12px; align-items: flex-start; margin-bottom: var(--block); padding: var(--pad); background: var(--card); }
 .notice .lead { width: 20px; height: 20px; margin-top: 1px; color: var(--accent); }
 .notice .words { flex: 1; min-width: 0; font: 400 14px/1.45 var(--font); color: var(--soft); }
-.notice .words b { display: block; margin-bottom: 4px; color: var(--ink); font-weight: 700; }
+.notice .words b { display: block; margin-bottom: 4px; color: var(--ink); font-weight: 600; }
 .notice .actions { margin-top: 12px; }
 .dot-tab { position: absolute; top: 14px; margin-left: 16px; width: 6px; height: 6px; background: var(--rust-600); }
 .tabbar button { position: relative; }
