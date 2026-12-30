@@ -27,7 +27,8 @@ a tile, a switch, a box); half of it inside a card or a dialog, and never less t
 payday's days are groups, 4 px apart, with one outline. Buttons are pills and discs, small marks and a chart's bars square. No borders: only
 guides (between rows, an axis). A switch's chosen piece slides to the word tapped, its words written as sentences; a
 box being typed in lightens. Type has seven sizes: 44, 34, 22, 16, 14, 12 and 11.
-Bold marks a title, a section, a button, what's chosen and a sum of rows. Capitals name a fixed part of the app (a title, a section, a tab,
+Each weight has one job: Book is what's read; Medium the main amounts, what's typed, and small capitals (a tag, a tab);
+Demibold a title, a section, what's chosen and a sum of rows; Bold a button, and nothing else. Capitals name a fixed part of the app (a title, a section, a tab,
 a tag); everything read is a sentence. A button is always in capitals, and holds words or an icon, never both. Nova's four checkers
 (`tools/check-*.js` there) pass on every page and dialog.
 
@@ -153,7 +154,7 @@ Without it, builds are signed with a throwaway key: they install, but not over a
 know them.
 
 One more secret unlocks Futura 100, the app's typeface: a licensed font, so it is never readable in the repository.
-`.github/futura100.tar.enc` holds its four Latin cuts (Text Book, Text Medium, Bold, and Medium for figures) locked
+`.github/futura100.tar.enc` holds its five Latin cuts (Text Book, Medium, Demibold and Bold, and Medium for figures) locked
 with AES-256, and **FUTURA100_KEY** (one short line) is the key the build uses to unlock them into the APK. The build
 checks each font comes out whole. Without the key the APK shows Jost, as the web app does.
 
