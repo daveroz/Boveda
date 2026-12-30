@@ -21,7 +21,7 @@
     'Debit card': 'Tarjeta débito', 'Cash': 'Efectivo',
 
     // the lock (js/lock.js)
-    'Unlock': 'Desbloquear', 'Not recognized. Try again.': 'No reconocida. Inténtalo de nuevo.', 'Budgetwise is locked.': 'Budgetwise está bloqueado.',
+    'Unlock': 'Desbloquear', 'Use screen lock': 'Usar bloqueo de pantalla', 'Touch the fingerprint sensor.': 'Toca el sensor de huellas.', 'Not recognized. Try again.': 'No reconocida. Inténtalo de nuevo.', 'Budgetwise is locked.': 'Budgetwise está bloqueado.',
     'Lock': 'Bloqueo', 'Open with your fingerprint': 'Abrir con tu huella',
     "Asked when you open the app, and when you come back after a minute away. Your phone's PIN, pattern or password works too.":
       'Se pide al abrir la app y al volver después de un minuto. También sirve el PIN, patrón o contraseña del teléfono.',

@@ -9,6 +9,7 @@
 
     <!-- so the app can ask for your fingerprint before it opens -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
 
     <application
         android:allowBackup="true"
