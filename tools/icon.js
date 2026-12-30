@@ -26,7 +26,7 @@ const DEFS = `<defs>${blend('ground', 'x1="0" x2="0" y1="0" y2="512"', [[0, '#1F
   ${drop('shade', 14, 14, .42)}${drop('near', 5, 5, .5)}</defs>`;
 
 const disc = (r) => `M${X - r} ${Y}A${r} ${r} 0 1 0 ${X + r} ${Y}A${r} ${r} 0 1 0 ${X - r} ${Y}Z`;
-const ARM = 'M114 124H196C222 124 222 152 244 152H284V206H232A18 18 0 0 0 214 224V288A18 18 0 0 0 232 306H284V360H244C222 360 222 388 196 388H114V316H140A16 16 0 0 0 156 300V212A16 16 0 0 0 140 196H114Z';
+const ARM = 'M120 128H208L240 160H280V198H232L212 218V294L232 314H280V352H240L208 384H120V316H142L156 302V210L142 196H120Z';
 const BARRELS = [[118, 100, 44, 104], [118, 308, 44, 104], [272, 88, 40, 100], [272, 324, 40, 100]]; // its two hinges, and the pivots at the door's middle: x of the middle, top, width, height
 const RODS = [-58, 58], REACH = 130, WHEEL = 64, RIM = 16, SPOKES = 6; // degrees; how far the rods go; the wheel's radius, thickness and arms
 const bar = (turn, from, to, w, fill) => { // a round bar from the door's middle outwards, at so many degrees
@@ -34,9 +34,9 @@ const bar = (turn, from, to, w, fill) => { // a round bar from the door's middle
 };
 const near = (inner) => `<g filter="url(#near)">${inner}</g>`;
 const MARK = `<g transform="${ON}"><path d="${disc(162)}" fill="url(#door)" filter="url(#shade)"/><path d="${disc(143)}" fill="none" stroke="#8FB199" stroke-width="4"/>
-  <path d="${ARM}" fill="url(#arm)" filter="url(#near)"/>
+  <path d="${ARM}" fill="url(#arm)" stroke="url(#arm)" stroke-width="10" stroke-linejoin="round" filter="url(#near)"/>
   ${RODS.map((t) => near(bar(t, 4, REACH, 15, 'rod') + bar(t, REACH - 30, REACH - 4, 26, 'rod') + bar(t, REACH - 10, REACH + 16, 38, 'barrel'))).join('')}${near(bar(180, 10, 158, 15, 'rod'))}
-  ${BARRELS.map(([x, y, w, h]) => near(`<rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" rx="${w * .36}" fill="url(#barrel)"/><rect x="${x - w / 2}" y="${y + h / 2 - 2.5}" width="${w}" height="5" fill="#2C4636" fill-opacity=".75"/>`)).join('')}
+  ${BARRELS.map(([x, y, w, h]) => near(`<rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" rx="7" fill="url(#barrel)"/><rect x="${x - w / 2}" y="${y + h / 2 - 2.5}" width="${w}" height="5" fill="#2C4636" fill-opacity=".75"/>`)).join('')}
   ${near(`${Array.from({ length: SPOKES }, (_, i) => bar(30 + i * 360 / SPOKES, 0, WHEEL, RIM * .8, 'spoke')).join('')}<path d="${disc(WHEEL + RIM / 2)}${disc(WHEEL - RIM / 2)}" fill="url(#gold)" fill-rule="evenodd"/><circle cx="${X}" cy="${Y}" r="${RIM * 1.15}" fill="url(#gold)"/><circle cx="${X}" cy="${Y}" r="${RIM * .45}" fill="#7A500C"/>`)}</g>`;
 const GROUND = '<rect x="-128" y="-128" width="768" height="768" fill="url(#ground)"/>';
 const SHOWN = [0, 512], WHOLE = [-128, 768];
@@ -55,7 +55,7 @@ function silhouette() {
 ${[solid(disc(162) + disc(WHEEL + RIM / 2 + 8), even + ' android:fillAlpha="0.4"'),
     solid(disc(162) + disc(150), even),
     ...RODS.flatMap((t) => [turned(t, WHEEL + 18, REACH, 15), turned(t, REACH - 14, REACH + 14, 36)]), turned(180, WHEEL + 18, 150, 15),
-    ...BARRELS.map(([x, y, w, h]) => solid(box(x - w / 2, y, w, h, 14))),
+    ...BARRELS.map(([x, y, w, h]) => solid(box(x - w / 2, y, w, h, 7))),
     ...Array.from({ length: SPOKES }, (_, i) => turned(30 + i * 360 / SPOKES, 0, WHEEL, 11)),
     solid(disc(WHEEL + RIM / 2) + disc(WHEEL - RIM / 2), even), solid(disc(18))].join('\n')}
     </group>
