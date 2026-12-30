@@ -180,7 +180,10 @@
     for (const sw of $$('.seg')) {
       if (!sw.offsetParent) continue; // hidden: fitted when it shows
       sw.classList.remove('tight');
-      if ($$('button', sw).some(over)) sw.classList.add('tight');
+      sw.classList.add('fitting'); // measured as if each were chosen (bold), so the size is the same whichever is
+      const tight = $$('button', sw).some(over);
+      sw.classList.remove('fitting');
+      sw.classList.toggle('tight', tight);
     }
   }
   /** A long list in a dialog fades at its foot while there is more under it. */
@@ -596,7 +599,7 @@
     if (later.length) out.push(`<path class="mark" d="M${f(X(tm))} 0V${H}"/>`);
     out.push(`<path class="axis" d="M${pl} ${H}H${W}"/>`);
     dated.forEach((r, i) => out.push(`<circle class="pt${r.est ? ' est' : ''}" data-at="${along(dotX[i])}" cx="${f(dotX[i])}" cy="${f(Y(r.amount))}" r="2.5"/>`));
-    if (later.length) out.push(`<text class="today halo" x="${f(X(tm) - 4)}" y="9" text-anchor="end">${esc(T('Today')).toLocaleUpperCase(loc())}</text>`);
+    if (later.length) out.push(`<text class="today halo" x="${f(X(tm) - 4)}" y="9" text-anchor="end">${esc(T('Today'))}</text>`);
     // the salary picked, to start with the one paid now: its dot made bigger, its year under the axis in white, and
     // the first and last years where it leaves them room and they are other years; one of these for each salary, only the picked one showing
     const yearOf = (m) => Math.floor(m / 12), near = 34;
@@ -803,7 +806,7 @@
       }
       case 'restore-from':
         return { title: T('Restore'), sub: T('Google Drive or a file'), body: `<p class="dlg-text">${T('Restoring a backup replaces what is on this phone.')}</p>
-          <div class="actions"><button class="btn" data-act="restore-drive">${icon('download')}${T('From Google Drive')}</button><button class="btn" data-act="restore-file">${T('From a file')}</button></div>
+          <div class="actions"><button class="btn" data-act="restore-drive">${T('From Google Drive')}</button><button class="btn" data-act="restore-file">${T('From a file')}</button></div>
           <div class="actions"><button class="btn" data-act="close">${T('Cancel')}</button></div>` };
       case 'payday': {
         const nx = nextPayday(), cur = s.payday;
@@ -890,7 +893,7 @@
           title: String(p.year), sub: T('{n} lines · left over {v} in the year', { n: p.lines.length, v: money(c.total.surplus) }),
           body: `<div class="card stepper inset"><div class="words"><div class="name">${T('Year')}</div><div class="detail">${T('Move this planner to another year')}</div></div>
               <span class="count" data-of="plan-year">${p.year}</span>${stepBtn('plan-year', -1, 1990, 2200, T('A year earlier'))}${stepBtn('plan-year', 1, 1990, 2200, T('A year later'))}</div>
-            <div class="actions"><button class="btn" data-act="plan-copy">${icon('copy')}${T('Copy to {y}', { y: nextFreeYear(p.year) })}</button></div>
+            <div class="actions"><button class="btn" data-act="plan-copy">${T('Copy to {y}', { y: nextFreeYear(p.year) })}</button></div>
             <div class="actions">${roundBtn('data-act="plan-delete"', 'trash', T('Delete this planner'), S.plans.length < 2)}${closeBtn()}</div>`,
         };
       }
@@ -1110,7 +1113,7 @@
   }
   function renderPill() {
     let html = '';
-    if (!ui.dialog && ui.tab === 'spending' && S.spending.tracked.length) html = `<button class="pill float-pill" data-act="new-entry">${T('Add expense')} ${icon('plus', { w: 2 })}</button>`;
+    if (!ui.dialog && ui.tab === 'spending' && S.spending.tracked.length) html = `<button class="pill float-pill" data-act="new-entry">${T('Add expense')}</button>`;
     const had = $('#pill-slot .pill');
     morph($('#pill-slot'), html);
     // it grows out from its centre as it appears (with the page, or as a dialog over it closes)

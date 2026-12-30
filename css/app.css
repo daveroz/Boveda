@@ -139,11 +139,14 @@ h1, h2, p { margin: 0; }
 }
 
 /* ------------------------------------------------------------------ text */
-.kicker, .lbl { font: 500 12px/1.2 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); }
+/* capitals name a fixed part of the app in one to three words (a title, a section, a tab, a tag) and stand on every button;
+   what is read is a sentence: a card's and a field's label, a name typed in, a chart's key. Bold, two steps from the book weight,
+   marks titles, sections, buttons, what's chosen and a sum of rows; a big figure is told by its size */
+.kicker, .lbl { font: 400 14px/1.2 var(--font); color: var(--label); }
 .title { font: 700 34px/1 var(--font); letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); }
 .sub { font: 400 14px/1.35 var(--font); color: var(--soft); margin-top: 10px; }
 /* a section's title names a block, so it is medium, not bold: the page's title is the one bold heading */
-.section { font: 500 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
+.section { font: 700 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); }
 .hint { font: 400 14px/1.5 var(--font); color: var(--label); padding: 12px 0 0; }
 .fig { font-family: var(--fig); font-weight: 500; letter-spacing: -0.01em; line-height: 1; color: var(--ink); }
 
@@ -187,25 +190,23 @@ h1, h2, p { margin: 0; }
 
 /* the one filled button, floating over the tab bar (Add expense) */
 #pill-slot .pill { z-index: 7; }
-.pill { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px 0 22px; border: 0; border-radius: 22px;
+.pill { display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border: 0; border-radius: 22px;
   background: var(--fill); color: var(--on-accent); font: 700 12px/1 var(--font); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.6); }
-.pill .icon { width: 16px; height: 16px; }
 .float-pill { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar) + var(--inset-bottom) + 18px); }
-.pill.working .icon { animation: turn 900ms linear infinite; }
-@keyframes turn { to { transform: rotate(360deg); } }
 
 /* ------------------------------------------------------------------ the switch, after the car's mode selector */
 /* one track on the ground; the chosen word stands on a lighter piece that slides to the next choice (--n cells, standing at
-   --k). Tap a word or swipe across. Words read as sentences, at one weight chosen or not. A page's own switch (.lead: the
+   --k). Tap a word or swipe across. Words read as sentences, the chosen one bold. A page's own switch (.lead: the
    year, the pay period, the section) has its piece filled in burnt sienna */
 .seg, .strip { position: relative; display: flex; height: 44px; padding: 4px; background: var(--ground); user-select: none; -webkit-user-select: none; }
 .seg { touch-action: pan-y; }
-.seg button, .chip { position: relative; border: 0; background: none; color: var(--label); font: 500 14px/1.15 var(--font); transition: color 320ms ease, background-color 320ms ease; }
+.seg button, .chip { position: relative; border: 0; background: none; color: var(--label); font: 400 14px/1.15 var(--font); transition: color 320ms ease, background-color 320ms ease; }
 .seg button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
 /* tapped anywhere in the track's 44 px, not only on the cell */
 .seg button::after { content: ''; position: absolute; top: -4px; bottom: -4px; left: 0; right: 0; }
 .seg button[aria-pressed='true'] { color: var(--ink); }
+.seg button[aria-pressed='true'], .seg.fitting button, .chip.on { font-weight: 700; } /* the cells keep their width, so nothing moves */
 .seg .thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); background: var(--picked); pointer-events: none;
   transform: translateX(calc(var(--k) * 100%)); transition: transform 320ms cubic-bezier(0.3, 0.8, 0.3, 1); }
 .seg.lead .thumb { background: var(--fill); }
@@ -244,7 +245,7 @@ h1, h2, p { margin: 0; }
 .row .detail { margin-top: 4px; font: 400 14px/1.4 var(--font); color: var(--soft); }
 .row .value { flex: none; font: 400 16px/1.2 var(--font); color: var(--ink); white-space: nowrap; text-align: right; }
 .row .value.zero { color: var(--label); }
-.row .value.est small { display: block; margin-top: 4px; font: 500 11px/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); }
+.row .value.est small { display: block; margin-top: 4px; font: 400 12px/1 var(--font); color: var(--label); }
 .row .chev { width: 16px; height: 16px; color: var(--soft); }
 .row .lead { width: 22px; height: 22px; color: var(--soft); }
 .row .check { width: 18px; height: 18px; color: var(--accent); }
@@ -331,7 +332,7 @@ button.row:active { background: var(--press); }
 /* a figure turns rust when the month spends more than it brings in, or nothing is left free */
 .fig.short, .value.short, .sub b.short { color: var(--short); }
 /* the line under a page's title can carry its key figure */
-.sub b { font-weight: 500; color: var(--ink); }
+.sub b { font-weight: 700; color: var(--ink); }
 
 /* under the year's columns, the chosen month: its name, how much of its income is assigned and what is left over */
 .ymonth { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--edge); }
@@ -346,7 +347,7 @@ button.row:active { background: var(--press); }
 button.tile { all: unset; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; gap: var(--gap); padding: var(--pad); background: var(--card); cursor: pointer; }
 button.tile:active { background: var(--press); }
 button.tile:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 2px; }
-.tile-name { font: 500 12px/1.3 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); overflow-wrap: anywhere; }
+.tile-name { font: 400 14px/1.3 var(--font); color: var(--label); overflow-wrap: anywhere; }
 .tile-name .tag { vertical-align: 1px; }
 .tile-fig { font: 500 22px/1 var(--fig); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tile-fig.over { color: var(--short); }
@@ -399,7 +400,8 @@ button.free:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 
 .ledger-row .detail { display: block; margin-top: 4px; font: 400 14px/1.4 var(--font); color: var(--soft); }
 .ledger-row .fig { font-size: 16px; white-space: nowrap; }
 .ledger-row.total { border-top: 1px solid var(--edge); }
-.ledger-row.total .name { color: var(--ink); font-weight: 500; }
+.ledger-row.total .name { color: var(--ink); font-weight: 700; }
+.ledger-row.total .fig { font-family: var(--font); font-weight: 700; }
 .ledger-row .fig.short { color: var(--short); }
 
 /* a bill between payments: its share set aside, nothing to tick yet: its square dimmed */
@@ -409,8 +411,8 @@ button.free:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 
 /* the Debt section's debt capacity: a reading under its heading, not one of its lines; tap it for how it's worked out */
 button.seccap { all: unset; box-sizing: border-box; width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px;
   margin-top: -2px; padding: 0 0 2px; cursor: pointer; }
-.seccap-fig { display: flex; align-items: baseline; gap: 8px; font: 500 16px/1 var(--fig); color: var(--ink); white-space: nowrap; }
-.seccap-fig small { font: 500 12px/1 var(--font); color: var(--label); }
+.seccap-fig { display: flex; align-items: baseline; gap: 8px; font: 700 16px/1 var(--font); color: var(--ink); white-space: nowrap; }
+.seccap-fig small { font: 400 12px/1 var(--font); color: var(--label); }
 .seccap .lbl .icon, .yweeks .icon { width: 11px; height: 11px; margin-left: 5px; vertical-align: -1px; }
 button.seccap:focus-visible, button.yweeks:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 3px; }
 
@@ -427,8 +429,7 @@ button.seccap:focus-visible, button.yweeks:focus-visible { outline: 1.5px solid 
 .y-expense { --light-in: url('../assets/bars-expense.webp'); --key: var(--navy-500); --foot: var(--expense-foot); --head: var(--expense-head); }
 .y-saving { --light-in: url('../assets/bars-saving.webp'); --key: var(--olive-500); --foot: var(--saving-foot); --head: var(--saving-head); }
 .y-debt { --light-in: url('../assets/bars-debt.webp'); --key: var(--chestnut-500); --foot: var(--debt-foot); --head: var(--debt-head); }
-.ykey { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font: 500 11px/1 var(--font); letter-spacing: 0.06em;
-  text-transform: uppercase; color: var(--soft); }
+.ykey { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font: 400 12px/1 var(--font); color: var(--soft); }
 .ykey span { display: inline-flex; align-items: center; gap: 5px; }
 .ykey span + span::before { content: ''; display: block; width: 1px; height: 10px; margin-right: 3px; background: var(--ring); }
 .ykey i { display: block; width: 6px; height: 10px; background: var(--key); }
@@ -436,7 +437,7 @@ button.seccap:focus-visible, button.yweeks:focus-visible { outline: 1.5px solid 
 .yhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 /* the chosen month's weeks, in the chart's title; a taller touch area than it looks */
 button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; margin: -15px 0; cursor: pointer; white-space: nowrap;
-  font: 500 12px/1.2 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); }
+  font: 400 14px/1.2 var(--font); color: var(--label); }
 .yplot { position: relative; margin-top: 22px; padding-left: 12px; }
 .yaxis { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; }
 .yaxis i { position: absolute; right: 0; display: block; }
@@ -461,9 +462,10 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .ypct { position: absolute; left: -10px; right: -10px; text-align: center; font: 500 11px/1 var(--fig); color: var(--ink); pointer-events: none; }
 .ypct.short { color: var(--short); }
 .ymonths { margin-left: 12px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; text-align: center;
-  font: 400 11px/1 var(--font); letter-spacing: 0; text-transform: uppercase; color: var(--label); }
+  font: 400 11px/1 var(--font); color: var(--label); }
 /* twelve names don't fit side by side on a phone: each its first letter, the chosen one whole */
 .ymonths small { font: inherit; }
+.ymonths, .ymonth .lbl, .mcell .mname { text-transform: capitalize; } /* Spanish writes its months small */
 @container (max-width: 345px) { .ymonths > span:not(.on) small { display: none; } }
 .ymonths > span { display: flex; flex-direction: column; align-items: center; gap: 4px; white-space: nowrap; }
 .ymonths > span::before { content: ''; display: block; width: 1px; height: 5px; background: var(--ring); }
@@ -473,9 +475,9 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 /* a section's sum beside its title (what's left of the budgets, the bills to pay): 16 px, the size of a row's figure, in
    every section */
 .sec-head .sec-sum { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 4px 8px; min-width: 0;
-  font: 500 16px/1 var(--fig); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+  font: 700 16px/1 var(--font); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
 /* where the words after the figure don't fit beside the title (Spanish on a narrow phone) they drop under it */
-.sec-head .sec-sum small { font: 500 12px/1 var(--font); letter-spacing: 0; color: var(--label); }
+.sec-head .sec-sum small { font: 400 12px/1 var(--font); letter-spacing: 0; color: var(--label); }
 .sec-head .section i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; vertical-align: 0; }
 .row .value small { display: block; margin-top: 4px; font: 400 14px/1.4 var(--font); color: var(--soft); text-align: right; }
 .row .name .tag { margin-left: 8px; vertical-align: 1px; }
@@ -494,16 +496,16 @@ button.yweeks { all: unset; box-sizing: border-box; padding: 15px 0 15px 12px; m
 .row.paid .name, .row.paid .value { color: var(--label); text-decoration: line-through; text-decoration-color: var(--ring); }
 
 /* a total under a list: the same size as the rows it adds up */
-.row.sum .name { font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; font-size: 12px; color: var(--soft); }
-.row.sum .value { font: 500 16px/1.2 var(--fig); }
+.row.sum .name { font-weight: 700; }
+.row.sum .value { font-weight: 700; }
 
 /* the months of a line, three across (two on the smallest phones): one group, 4 px apart; every amount at one size, the
    largest that lets the longest show whole (js/app.js fitMonths) */
 .mgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 16px; }
 @media (max-width: 359px) { .mgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .mgrid .mcell { flex-direction: column; align-items: stretch; justify-content: space-between; gap: var(--near); min-height: 72px; padding: var(--pad-s); }
-.mcell .mname { font: 500 12px/1.2 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); white-space: nowrap; overflow: hidden; }
-.mcell .mname span { letter-spacing: 0; text-transform: none; color: var(--tick); }
+.mcell .mname { font: 400 14px/1.2 var(--font); color: var(--label); white-space: nowrap; overflow: hidden; }
+.mcell .mname span { text-transform: none; color: var(--tick); }
 .mcell input { flex: none; font-size: 16px; line-height: 1.2; padding: 0; }
 .calc { display: block; padding: 8px 0 0; font: 400 14px/1.4 var(--font); color: var(--soft); overflow-wrap: anywhere; }
 .calc.bad { color: var(--short); }
@@ -582,7 +584,7 @@ button.sal-head:focus-visible { outline: 1.5px solid var(--accent); outline-offs
 .notice { display: flex; gap: 12px; align-items: flex-start; margin-bottom: var(--block); padding: var(--pad); background: var(--card); }
 .notice .lead { width: 20px; height: 20px; margin-top: 1px; color: var(--accent); }
 .notice .words { flex: 1; min-width: 0; font: 400 14px/1.45 var(--font); color: var(--soft); }
-.notice .words b { display: block; margin-bottom: 4px; color: var(--ink); font-weight: 500; }
+.notice .words b { display: block; margin-bottom: 4px; color: var(--ink); font-weight: 700; }
 .notice .actions { margin-top: 12px; }
 .dot-tab { position: absolute; top: 14px; margin-left: 16px; width: 6px; height: 6px; background: var(--rust-600); }
 .tabbar button { position: relative; }

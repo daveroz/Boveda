@@ -26,7 +26,9 @@ still while a page comes in (`.stage` in `css/app.css`). Where the phone can, it
 a tile, a switch, a box); half of it inside a card or a dialog, and never less than 4; a line's twelve months and the
 payday's days are groups, 4 px apart, with one outline. Buttons are pills and discs, small marks and a chart's bars square. No borders: only
 guides (between rows, an axis). A switch's chosen piece slides to the word tapped, its words written as sentences; a
-box being typed in lightens. Type has seven sizes: 44, 34, 22, 16, 14, 12 and 11. Nova's four checkers
+box being typed in lightens. Type has seven sizes: 44, 34, 22, 16, 14, 12 and 11.
+Bold marks a title, a section, a button, what's chosen and a sum of rows. Capitals name a fixed part of the app (a title, a section, a tab,
+a tag); everything read is a sentence. A button is always in capitals, and holds words or an icon, never both. Nova's four checkers
 (`tools/check-*.js` there) pass on every page and dialog.
 
 A section's total is lit by two soft swirls over the whole card, swaying where they are, quieter behind the words and the bar:
