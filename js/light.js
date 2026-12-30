@@ -337,20 +337,23 @@
 
   /*
    * The light under the salary's line: sand specks, thick at each salary's top and scattering until only the card is left (never a
-   * darker colour on their way), the brightest toward soft yellow. No WebGL and nothing moving: painted once,
-   * at its very size, and again only when the salaries or the size change.
+   * darker colour on their way), the brightest toward soft yellow. It gathers at the salary picked. No WebGL and nothing moving: painted once,
+   * at its very size, and again only when the salaries, the one picked or the size change; for another one picked, the new light fades in over the old.
    */
-  const REACH = 70, sprayed = new WeakMap(); // how far down it goes, in the chart's units; what each was painted from
+  const REACH = 130, sprayed = new WeakMap(); // how far down it goes, in the chart's units; what each was painted from
   function spray(el) {
-    const { from, wide, tall, steps, shape } = el.dataset, r = el.getBoundingClientRect(), px = Math.min(root.devicePixelRatio || 1, 3);
-    const w = Math.round(r.width * px), h = Math.round(r.height * px), now = [w, h, from, wide, steps, shape].join();
-    if (!w || !h || sprayed.get(el) === now) return;
-    sprayed.set(el, now);
-    const canvas = el.firstChild || el.appendChild(document.createElement('canvas'));
+    const { from, wide, tall, steps, shape, near } = el.dataset, r = el.getBoundingClientRect(), px = Math.min(root.devicePixelRatio || 1, 3);
+    const w = Math.round(r.width * px), h = Math.round(r.height * px), place = [w, h, from, wide, steps, shape].join(), was = sprayed.get(el);
+    if (!w || !h || (was && was.place === place && was.near === near)) return;
+    sprayed.set(el, { place, near });
+    const old = Array.from(el.children), canvas = el.appendChild(document.createElement('canvas')), clear = () => old.forEach((c) => c.remove());
+    if (was && was.place === place && canvas.animate && !calm.matches) canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease' }).finished.then(clear, clear);
+    else clear();
     canvas.width = w; canvas.height = h;
     const pen = canvas.getContext('2d'), out = pen.createImageData(w, h), kx = w / wide, ky = h / tall, all = steps.split(',').map((s) => s.split(' ').map(Number));
     const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), own = hex(getComputedStyle(el).getPropertyValue('--sal').trim()), yellow = hex('#FFE08E');
     const step = Array.from({ length: w }, (_, x) => all.find(([a, b]) => x / kx + +from >= a && x / kx + +from < b));
+    const glows = Float32Array.from({ length: w }, (_, x) => Math.exp(-(((x / kx + +from - near) / 60) ** 2)));
     for (let y = 0; y < h; y++) {
       let seed = (y + 1) * 7919, bright = 0; // so it is the same each time
       const chance = () => { seed = (seed + 0x6D2B79F5) | 0; let k = Math.imul(seed ^ seed >>> 15, 1 | seed); k = k + Math.imul(k ^ k >>> 7, 61 | k) ^ k; return ((k ^ k >>> 14) >>> 0) / 4294967296; };
@@ -358,9 +361,9 @@
         bright = chance() < .05 ? chance() : bright * .45;
         const speck = chance(), s = step[x];
         if (!s || y / ky < s[2] - 3) continue;
-        const left = 1 - Math.min(1, Math.max(0, (y / ky - s[2]) / Math.min(REACH, tall - s[2]))), much = .72 * Math.pow(left, 1.5), glint = bright * .5 * left, i = (y * w + x) * 4;
+        const left = 1 - Math.min(1, Math.max(0, (y / ky - s[2]) / Math.min(REACH, tall - s[2]))), glow = glows[x], much = (.62 + .75 * glow) * Math.pow(left, 2.4 - .2 * glow), glint = (bright * .5 + glow * .3 * left) * left, i = (y * w + x) * 4;
         for (let k = 0; k < 3; k++) out.data[i + k] = own[k] + (yellow[k] - own[k]) * glint;
-        out.data[i + 3] = 255 * (much * .35 + (speck < much * .8 ? .6 * (.45 + .55 * left) : 0));
+        out.data[i + 3] = 255 * (Math.min(.95, much * (.35 + .25 * glow)) + (speck < much * .8 ? (.6 - .25 * glow) * (.45 + .55 * left) : 0));
       }
     }
     pen.putImageData(out, 0, 0);
@@ -391,5 +394,5 @@
     art.draw(0, [w, h]);
     return canvas.toDataURL('image/webp', .86);
   }
-  root.Light = { place, still };
+  root.Light = { place, still, spray };
 })(window);
