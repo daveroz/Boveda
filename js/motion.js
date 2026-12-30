@@ -159,7 +159,7 @@
   }
 
   /*
-   * A line chart draws itself from the left: its marks (a `.sweep` group, whose box spans the part
+   * A line chart draws itself from the left: its marks (a `.sweep` group, and the light under it beside the drawing, whose box spans the part
    * drawn) are uncovered left to right; each dot on them (`data-at`, how far along the sweep it sits, 0 to 1) pops in as the line reaches
    * it.
    */
@@ -171,7 +171,7 @@
   function draw(svg, delay, end) {
     if (!svg) return;
     const dur = Math.max(1, end - delay), WHOLE = 0.75;
-    play(svg.querySelector('.sweep'), [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)', offset: WHOLE }, { clipPath: 'inset(0 0 0 0)' }], { duration: dur, easing: LAND, delay });
+    svg.parentNode.querySelectorAll('.sweep').forEach((el) => play(el, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)', offset: WHOLE }, { clipPath: 'inset(0 0 0 0)' }], { duration: dur, easing: LAND, delay }));
     // LAND is close to 1 - (1 - t)², so the line is a fraction p along at t = 1 - √(1 - p WHOLE)
     svg.querySelectorAll('[data-at]').forEach((el) => pop(el, delay + dur * (1 - Math.sqrt(1 - WHOLE * Math.max(0, Math.min(1, +el.dataset.at))))));
   }

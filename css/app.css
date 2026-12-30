@@ -347,7 +347,8 @@ button.tile.add:active { background: var(--chosen); }
 button.tile.add .plus { width: 16px; height: 16px; }
 
 /* line charts (the salary's on Balance) */
-.line-chart { display: block; width: 100%; height: auto; overflow: visible; }
+:root { --sal: #A87F4F; } /* the salary's line, and the light under it: sand, as lively as the planner's bars */
+.line-chart { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
 .line-chart text { font: 400 11px var(--font); fill: var(--label); }
 /* drawn for a 390 px phone and scaled: its words a size up on a narrower one, so they show at 11 */
 @media (max-width: 379px) { .line-chart text { font-size: 13px; } }
@@ -356,12 +357,12 @@ button.tile.add .plus { width: 16px; height: 16px; }
 .line-chart text.halo { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
 .line-chart .grid { stroke: var(--div); }
 .line-chart .axis { stroke: var(--tick); }
-.line-chart .run { fill: none; stroke: url(#sal-run); stroke-width: 2; stroke-linejoin: round; }
+.line-chart .run { fill: none; stroke: var(--sal); stroke-width: 2; stroke-linejoin: round; }
 .line-chart .ahead { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 2 3; }
 .line-chart .mark { stroke: var(--ring); stroke-dasharray: 2 3; }
 .line-chart .dot { fill: var(--sand-400); stroke: var(--card); stroke-width: 2; }
 .line-chart .dot.est { fill: var(--accent); }
-.line-chart .pt { fill: var(--sand-500); }
+.line-chart .pt { fill: var(--sal); }
 .line-chart .pt.est { fill: var(--card); stroke: var(--accent); stroke-width: 1.5; }
 /* what draws itself in (js/motion.js draw): the box that spans it, and the dots that pop from their own centres */
 .line-chart .box { fill: none; }
@@ -369,7 +370,7 @@ button.tile.add .plus { width: 16px; height: 16px; }
 .line-key { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font: 400 12px/1.2 var(--font); color: var(--soft); }
 .line-key span { display: inline-flex; align-items: center; gap: 7px; }
 .line-key i { display: block; flex: none; width: 16px; }
-.line-key .k-run { height: 2px; background: var(--sand-400); }
+.line-key .k-run { height: 2px; background: var(--sal); }
 .line-key .k-ahead { border-top: 1.5px dotted var(--accent); }
 
 /* free to use until payday, the main reading on Balance and Spending: the figure and a line on what it means */
@@ -559,6 +560,8 @@ button.sal-head:focus-visible { outline: 1.5px solid var(--accent); outline-offs
 /* the salary over time, as a line: touch or drag along it to pick a salary */
 .sal { position: relative; padding: 20px var(--pad) var(--pad); }
 .sal-chart { position: relative; }
+.sal-light { position: absolute; top: 0; }
+.sal-light canvas { display: block; width: 100%; height: 100%; }
 .sal-pick { position: absolute; inset: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: pointer; outline: none; }
 .sal-pick:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 6px; }
 .line-chart .sal-sel { display: none; }
