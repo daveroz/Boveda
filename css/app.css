@@ -654,7 +654,7 @@ textarea.well { resize: vertical; min-height: 80px; }
 /* the room: a panelled wall, a lamp in its ceiling and a polished floor, drawn once (js/door.js) over a plain gradient. Only as big as the screen, as it only ever grows a little. */
 .v-wall { position: absolute; left: calc(var(--mid) * -1); top: calc(var(--at) * -1); width: 100vw; height: 100vh; }
 .v-wall { background: radial-gradient(ellipse 70vw 46vh at var(--mid) 0, #0F2118, #0A1711 34%, #050C08 68%, #020503); -webkit-mask-image: radial-gradient(circle at var(--mid) var(--at), transparent calc(var(--side) * 0.35), #000 calc(var(--side) * 0.35 + 1px)); mask-image: radial-gradient(circle at var(--mid) var(--at), transparent calc(var(--side) * 0.35), #000 calc(var(--side) * 0.35 + 1px)); }
-/* drawn, it has its own doorway and can go in grain: nothing may stand behind it */
+/* drawn, it has its own doorway */
 .v-wall.drawn { background: none; -webkit-mask-image: none; mask-image: none; }
 .v-wall canvas { position: absolute; left: -4px; top: -4px; width: calc(100% + 8px); height: calc(100% + 8px); } /* a little past the screen, so that no edge shows as it moves */
 /* the door's shadow on it */
@@ -664,6 +664,11 @@ textarea.well { resize: vertical; min-height: 80px; }
 /* the flat door, for a phone that can't draw the solid one */
 .v-door, .v-door svg, .v-shake > svg:not(.v-defs) { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
 .v-door, .v-wheel, .v-rod { will-change: transform; }
+/* while the eye goes in, the door has the whole screen; then the grain does */
+.entering .v-solid { left: calc(var(--side) / 2 - var(--mid)); top: calc(var(--side) / 2 - var(--at)); width: 100vw; height: 100vh; }
+.v-wall { transform-origin: var(--mid) var(--at); }
+.v-grain { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v-grain[hidden] { display: none; }
 /* a finger it doesn't know: the groove round the door lights red (js/door.js), and nothing else does */
 .v-groove { fill: none; stroke: #D8485A; stroke-width: 9; opacity: 0; }
 .bad .v-groove { opacity: 1; animation: v-lit 520ms ease-out; }

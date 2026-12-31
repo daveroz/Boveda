@@ -312,7 +312,7 @@
       if (art.wear) art.wear(home);
       draw();
     }
-    const moving = () => !off && art && !(art.rests && art.rests()) && home && home.isConnected && seen && !document.hidden && !calm.matches && !document.documentElement.classList.contains('locked') && !(make === bars && document.documentElement.classList.contains('unseen')) && !(layer && !layer.hidden);
+    const moving = () => !off && art && !(art.rests && art.rests()) && home && home.isConnected && seen && !document.hidden && !calm.matches && !document.documentElement.classList.contains('locked') && !document.documentElement.classList.contains('unseen') && !(layer && !layer.hidden);
     function go() { if (!going && moving()) { last = 0; going = requestAnimationFrame(frame); } }
     function frame(now) {
       going = 0;
@@ -334,8 +334,9 @@
       } else if (other && !(art.rests && moving())) draw();
       go();
     }
+    const drawn = (fn) => { if (!off && art && home && home.isConnected) { size(); draw(); fn(canvas); } };
     const rest = () => { if (canvas) canvas.remove(); home = null; };
-    return { place, go, rest };
+    return { place, go, rest, drawn, ready: () => off || !!art || !asked };
   }
 
   const pictures = [
@@ -436,5 +437,7 @@
     art.draw(0, [w, h]);
     return canvas.toDataURL('image/webp', .86);
   }
-  root.Light = { place, still, spray };
+  /** Each living picture on the page that shows, just drawn, as only then can it be copied (js/grain.js). */
+  const drawn = (fn) => pictures.forEach((x) => x.drawn(fn));
+  root.Light = { place, still, spray, drawn, ready: () => pictures.every((x) => x.ready()) };
 })(window);
