@@ -652,7 +652,7 @@ textarea.well { resize: vertical; min-height: 80px; }
 .v-room { position: absolute; left: var(--mid); top: var(--at); width: 0; height: 0; will-change: transform; }
 .v-vault { position: absolute; width: var(--side); height: var(--side); left: calc(var(--side) / -2); top: calc(var(--side) / -2); perspective: 1100px; will-change: transform; }
 .v-solid { position: absolute; left: calc((var(--side) - var(--wide)) / 2); top: calc((var(--side) - var(--wide)) / 2); width: var(--wide); height: var(--wide); }
-/* the room: a panelled wall, a lamp in its ceiling and a polished floor, drawn once (js/door.js) over a plain gradient. */
+/* the room: a wall with folds of silk light, a lamp above and a polished floor, drawn (js/door.js) over a plain gradient. */
 .v-wall { position: absolute; left: calc(var(--mid) * -1); top: calc(var(--at) * -1); width: 100vw; height: 100vh; }
 .v-wall { background: radial-gradient(ellipse 70vw 46vh at var(--mid) 0, #07221B, #061813 34%, #030C09 68%, #010504); -webkit-mask-image: radial-gradient(circle at var(--mid) var(--at), transparent calc(var(--side) * 0.35), #000 calc(var(--side) * 0.35 + 1px)); mask-image: radial-gradient(circle at var(--mid) var(--at), transparent calc(var(--side) * 0.35), #000 calc(var(--side) * 0.35 + 1px)); }
 /* drawn, it has its own doorway */
