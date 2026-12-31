@@ -1,6 +1,6 @@
 /*
- * The vault's door in three dimensions, for the lock (js/lock.js): the icon's door (js/vault.js), whose every part is a solid: a thick
- * door with a stepped plug and its bolts behind it, a yoke of an arm that lies on it, round hinges and pivots, two bars across it, and a wheel with handles. Steel and
+ * The vault's door in three dimensions, for the lock (js/lock.js): the icon's door (js/vault.js), whose every part is a solid: a frame in
+ * the wall lined with bronze, a thick door with a stepped plug, a heavy arm on hinges, rods that run through blocks on the door into catches on the frame, and a wheel. Steel and
  * gold reflect one light from the upper left, and each part throws its shadow on what is under it. Drawn with WebGL 2, only when
  * something changes: at rest it costs nothing. Under the lock's lamp each part shows what it is made of: a door turned on a lathe, its arm of
  * the same steel brushed straight, machined bars and a polished brass wheel. Its units are the icon's, from the door's middle: x right, y up, z toward you.
@@ -8,9 +8,9 @@
 (function (root) {
   'use strict';
   const V = root.Vault, TAU = Math.PI * 2, FAR = 1250; // how far away the eye is
-  const FACE = 0, ARM = 14, ROD = 23, TURN = 45; // how high the door's face, the arm's, the rods' middle and the wheel's stand
-  const HINGE = V.HINGE - V.X, AXIS = 6; // the line the door swings on: its x and its z
-  const [STEEL, ARMS, BRIGHT, GOLD, HOLE, PLATE] = [0, 1, 2, 3, 4, 5];
+  const FACE = 0, ARM = 21, ROD = 12, TURN = 42, RIM = 3; // how high the door's face, the arm's, the rods' middle, the wheel's and the frame's stand
+  const HINGE = V.HINGE - V.X, AXIS = 12; // the line the door swings on: its x and its z
+  const [STEEL, ARMS, BRIGHT, GOLD, HOLE, PLATE, LIP] = [0, 1, 2, 3, 4, 5, 6];
 
   // ---------------------------------------------------------------- solids: lists of [x, y, z, nx, ny, nz, metal]
   const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); };
@@ -77,31 +77,51 @@
   }
   const area = (p) => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - a[1] * b[0]; }, 0);
   const about = (p) => (area(p) > 0 ? p : p.slice().reverse()); // counter-clockwise
-  /** A hinge or a pivot: barrels one on the other, a hair apart. */
+  /** A hinge or a pivot: barrels one on the other, a hair apart, with a stepped cap at each end. */
   const barrels = (out, list, z) => list.forEach(([x, y, w, h]) => {
-    const top = V.Y - y, r = w / 2;
-    bar(out, [x - V.X, top - h + 1, z], [x - V.X, top - 1, z], r, BRIGHT, 3);
-    if (list.some((b) => b[0] === x && b[1] + b[3] === y)) bar(out, [x - V.X, top - 3, z], [x - V.X, top + 3, z], r - 3, HOLE, 0); // the pin between two
+    const top = V.Y - y, r = w / 2, on = (a, b, thick, metal, ease) => bar(out, [x - V.X, a, z], [x - V.X, b, z], thick, metal, ease);
+    const above = list.some((b) => b[0] === x && b[1] + b[3] === y), below = list.some((b) => b[0] === x && b[1] === y + h);
+    on(top - h + .8, top - .8, r, BRIGHT, 2.5);
+    if (above) on(top - 3, top + 3, r - 2.5, HOLE, 0); else { on(top - 1, top + 1.8, r - 2, BRIGHT, .8); on(top + 1.5, top + 3.6, r - 5, BRIGHT, 1); }
+    if (!below) { on(top - h - 1.8, top - h + 1, r - 2, BRIGHT, .8); on(top - h - 3.6, top - h - 1.5, r - 5, BRIGHT, 1); }
   });
+  /** A block: along a line at so many radians from the door's middle, from one distance to another, and so far to its sides. */
+  function block(out, turn, [from, to], [left, right], low, high, metal, ease = 1.2) {
+    const c = Math.cos(turn), s = Math.sin(turn);
+    plate(out, [[from, left], [to, left], [to, right], [from, right]].map(([a, b]) => [a * c - b * s, a * s + b * c]), low, high, metal, ease);
+  }
+  const nut = (out, x, y, z) => { lathe(out, [[0, 0], [3.4, 0], [3.4, 2.4], [2.6, 3], [0, 3]], [x, y, z], [0, 0, 1], BRIGHT, false, 6); lathe(out, [[1.7, 0], [1.7, 1.4], [0, 2]], [x, y, z + 3], [0, 0, 1], BRIGHT, false, 14); };
   function solids() {
-    const parts = { hinges: [], door: [], wheel: [], rods: [[], []], guides: [], bolts: [] }, R = V.DOOR;
+    const parts = { frame: [], hinges: [], door: [], wheel: [], rods: [[], [], []] }, R = V.DOOR, [IN, OUT] = V.RING, f = parts.frame, d = parts.door, w = parts.wheel;
+    lathe(f, [[OUT, -8], [OUT, RIM - 2], [OUT - 2, RIM], [IN + 1.5, RIM], [IN, RIM - 1.5]], [0, 0, 0], [0, 0, 1], STEEL, false, 160);
+    lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 5, -11], [IN - 10, -30]], [0, 0, 0], [0, 0, 1], LIP, false, 160);
     barrels(parts.hinges, V.HINGES, AXIS);
-    lathe(parts.door, [[0, -64], [128, -64], [134, -58], [134, -30], [R - 5, -30], [R, -25], [R, -6], [R - 2, -2], [R - 6, FACE], [0, FACE]], [0, 0, 0], [0, 0, 1], STEEL, false, 160);
-    plate(parts.door, about(V.YOKED), FACE, ARM, ARMS, 3);
-    barrels(parts.door, V.PIVOTS, 17);
-    V.RODS.forEach((y, i) => {
-      bar(parts.rods[i], [V.ENDS[0], y, ROD], [V.ENDS[1], y, ROD], V.ROD / 2, BRIGHT);
-      for (const [from, to] of V.GUIDES) bar(parts.guides, [from, y, ROD], [to, y, ROD], 8.5, BRIGHT, 2);
-      lathe(parts.door, [[V.BOSS, 0], [V.BOSS, 30], [V.BOSS - 2, 32], [0, 32]], [0, y, 0], [0, 0, 1], PLATE, false, 72);
+    for (const side of [-1, 1]) { // what holds the hinges on the wall
+      const y = [146, 164].map((v) => v * side).sort((a, b) => a - b);
+      block(parts.hinges, 0, [HINGE, HINGE + 29], y, -6, 6, PLATE); block(parts.hinges, 0, [HINGE, HINGE + 17], y, 5, 15, PLATE, 3);
+      for (const v of [150, 160]) nut(parts.hinges, HINGE + 23, v * side, 6);
+    }
+    lathe(d, [[0, -64], [122, -64], [127, -58], [127, -30], [R - 4, -28], [R, -24], [R, -2], [R - 2, FACE], [0, FACE]], [0, 0, 0], [0, 0, 1], STEEL, false, 160);
+    plate(d, about(V.YOKED), FACE, ARM, ARMS, 2);
+    barrels(d, V.PIVOTS, AXIS);
+    for (const [x, y] of V.PLATES) block(d, 0, [x - 19, x + 19], [y - 13, y + 13], FACE, 4, PLATE);
+    for (const [x, y] of V.BOLTS) nut(d, x, y, 4);
+    V.RODS.forEach((turn, i) => {
+      const a = -turn * Math.PI / 180, at = (r) => [r * Math.cos(a), r * Math.sin(a), ROD];
+      bar(parts.rods[i], at(8), at(V.REACH), V.ROD / 2, BRIGHT);
+      block(d, a, V.GUIDE, [-9, 9], FACE, 21, PLATE, 1.6); // on the door
+      block(d, a, [V.GUIDE[0] - 7, V.GUIDE[0] + 4], [-19, 19], FACE, 3.5, PLATE);
+      for (const t of [-14.5, 14.5]) nut(d, (V.GUIDE[0] - 1.5) * Math.cos(a) - t * Math.sin(a), (V.GUIDE[0] - 1.5) * Math.sin(a) + t * Math.cos(a), 3.5);
+      block(f, a, V.CATCH, [-13, 13], RIM, 6, PLATE); // on the frame: a fork that the rod's end lies in
+      block(f, a, V.CATCH, [-13, -5.5], 5, 21, PLATE, 1.6); block(f, a, V.CATCH, [5.5, 13], 5, 21, PLATE, 1.6);
     });
-    for (let i = 0; i < 12; i++) { const a = (i + .5) / 12 * TAU, at = (r) => [r * Math.cos(a), r * Math.sin(a), -46]; bar(parts.bolts, at(110), at(150), 9, BRIGHT); }
-    const w = parts.wheel;
+    lathe(d, [[V.BASE, 0], [V.BASE, 20], [V.BASE - 2, 22], [0, 22]], [0, 0, 0], [0, 0, 1], PLATE, false, 72);
     ring(w, V.WHEEL, V.RIM / 2, TURN, GOLD);
-    lathe(w, [[0, 0], [8, 0], [8, 36], [V.WHEEL - 1, 38], [V.WHEEL - 1, 42], [0, 42]], [0, 0, 0], [0, 0, 1], GOLD, false, 60);
-    lathe(w, [[7, 0], [7, 5], [4, 9], [0, 10]], [0, 0, 42], [0, 0, 1], GOLD, false, 40);
-    for (let i = 0; i < V.SPOKES; i++) { // each handle: a pin, a swelling grip and a round end
-      const a = (V.TILT + i * 360 / V.SPOKES) * Math.PI / 180;
-      lathe(w, [[0, 0], [2.2, .1], [2.2, 7], [2.8, 8], [3.7, 11], [4.3, 15], [4.3, 19], [3.7, 23], [2.6, 25.5], [1.9, 26.3], [2.5, 27.4], [2.8, 28.8], [2.3, 30.2], [1.2, 31], [0, 31.2]], [(V.WHEEL - 1) * Math.cos(a), (V.WHEEL - 1) * Math.sin(a), TURN], [Math.cos(a), Math.sin(a), 0], GOLD, true, 24);
+    lathe(w, [[0, 0], [V.HUB, 0], [V.HUB, 21], [V.HUB - 1.5, 22.5], [18.6, 22.5], [17.8, 21], [0, 21]], [0, 0, 22], [0, 0, 1], GOLD, false, 72);
+    lathe(w, [[5.5, 0], [5.5, 3], [4.5, 4], [2.4, 4], [2, 3.2], [0, 3.2]], [0, 0, 43], [0, 0, 1], GOLD, false, 30);
+    for (let i = 0; i < V.SPOKES; i++) { // flat arms, wide at the hub
+      const a = -(V.TILT + i * 360 / V.SPOKES) * Math.PI / 180, c = Math.cos(a), n = Math.sin(a);
+      plate(w, [[V.HUB - 1, -5.5], [V.WHEEL, -2.6], [V.WHEEL, 2.6], [V.HUB - 1, 5.5]].map(([x, y]) => [x * c - y * n, x * n + y * c]), TURN - 3, TURN + 1, GOLD, 1.2);
     }
     return parts;
   }
@@ -119,7 +139,7 @@
   const FRAGMENT = `#version 300 es
     precision highp float;
     in vec3 world, way, own; flat in vec3 lamp; flat in float stuff; out vec4 o;
-    uniform vec2 arm[48]; uniform int corners; uniform float red, group, open, above; uniform mat3 aside; uniform float pull; // group: 1 the door itself, -1 a bar across; aside: how the part is turned; pull: how far the bars are drawn back
+    uniform vec2 arm[48]; uniform int corners; uniform float red, group, open, above; uniform mat3 aside; uniform float pull; // group: 2 the frame, 1 the door itself, -1 a rod; aside: how the part is turned; pull: how far the bars are drawn back
     float box(vec2 p, vec2 c, vec2 h) { vec2 d = abs(p - c) - h; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
     float plate(vec2 p) {
       p.y = abs(p.y); float d = 1e9, s = 1.; // its lower half is its upper one's mirror image
@@ -130,14 +150,18 @@
       return s * sqrt(d);
     }
     float under(float d, float high) { return 1. - .62 * (1. - smoothstep(-.35 * high, .75 * high + 2., d)); } // what a thing so high above leaves of the light
-    float gold(vec2 q, float h) { return under(abs(length(q) - ${V.WHEEL}.) - 4., h * .5) * under(length(q) - 21., h * .6) * mix(1., under(length(q) - 46., h), .4); } // the wheel's shadow; its handles turn, so theirs is a haze
+    float gold(vec2 q, float h) { return under(abs(length(q) - ${V.WHEEL}.) - 3., h * .5) * under(length(q) - ${V.HUB}., h * .6) * mix(1., under(length(q) - 45., h), .25); } // the wheel's shadow; its arms turn, so theirs is a haze
     vec2 toward(vec2 p, float z) { return above > .5 ? clamp((lamp.xy - p) / max(lamp.z - z, 40.), -1.9, 1.9) : vec2(-.16, .42); }
     float shade(vec2 p, float z) { // the light falls from the upper left, or from the lamp: a shadow lies farther from it the higher its thing is
       vec2 l = toward(p, z); float s = 1., h;
       h = ${TURN}. - z; s *= gold(p + l * h, h);
-      h = ${ROD}. - z; { vec2 q = p + l * h; q.y = abs(q.y) - ${V.RODS[0]}.; s *= under(min(box(q, vec2(${(V.ENDS[0] + V.ENDS[1]) / 2} - pull, 0.), vec2(${(V.ENDS[1] - V.ENDS[0]) / 2}, 5.)), box(vec2(abs(q.x) - 136., q.y), vec2(0.), vec2(12., 8.))), h * .7); if (z < 2.) s *= under(length(q) - ${V.BOSS}., 12.); }
-      { vec2 q = p + l * 10.; q.y = abs(q.y); s *= under(box(q, vec2(0., 112.5), vec2(11.5, 46.5)), 12.); s *= under(box(q, vec2(${HINGE}., 131.), vec2(13., 36.)) + 60. * open, 12.); }
-      if (z < ${ARM - 2}.) s *= under(plate(p + l * 14.), 12.);
+      h = ${ROD}. - z; if (h > 0.) { vec2 q = p + l * h; q.y = abs(q.y); // the rods, two of them each other's mirror image, and the blocks they run in
+        vec2 a = vec2(q.x + q.y, q.y - q.x) * .7071, b = vec2(-q.x, q.y); float to = ${V.REACH}. - pull;
+        s *= under(min(length(a - vec2(clamp(a.x, 20., to), 0.)), length(b - vec2(clamp(b.x, 20., to), 0.))) - ${V.ROD / 2}, h * .7);
+        q = p + l * 17.; q.y = abs(q.y); a = vec2(q.x + q.y, q.y - q.x) * .7071; b = vec2(-q.x, q.y);
+        s *= under(min(min(box(a, vec2(136.5, 0.), vec2(8., 9.)), box(b, vec2(136.5, 0.), vec2(8., 9.))) + 60. * open * step(1.5, group), min(box(a, vec2(160., 0.), vec2(9., 13.)), box(b, vec2(160., 0.), vec2(9., 13.))) + 60. * open * step(group, 1.5)), 13.); }
+      { vec2 q = p + l * 10.; q.y = abs(q.y); s *= under(box(q, vec2(0., 113.), vec2(10.5, 39.)), 12.); s *= under(box(q, vec2(${HINGE}., 128.), vec2(11., 40.)) + 60. * open, 12.); }
+      if (z < ${ARM - 2}.) s *= under(plate(p + l * ${ARM - 3}.) + 60. * open * step(1.5, group), 15.);
       return s;
     }
     float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -149,7 +173,7 @@
     void main() {
       vec3 n = normalize(way), v = normalize(vec3(0., 0., ${FAR}.) - world), glow = vec3(0.); int m = int(stuff + .5);
       if (m == ${ARMS} && dot(way, vec3(0., 0., ${FAR}.) - world) < 0.) discard; // a side of the arm that faces away, seen edge-on, would show through as a line
-      bool face = group > .5 && m == ${STEEL} && own.z > -.5 && own.z < .5; float wide = length(own.xy), lit = 1.;
+      bool face = m == ${STEEL} && (group > 1.5 ? own.z > ${RIM - .5} : group > .5 && abs(own.z) < .5); float wide = length(own.xy), lit = 1.;
       if (face) n = normalize(n + .16 * vec3(own.xy / ${V.DOOR}., 0.)); // a little domed, so the light runs over it
       if (group > .5 && m == ${ARMS}) n = normalize(n + .10 * vec3((own.xy - vec2(-80., 0.)) / 130., 0.));
       float k = room(reflect(-v, n)), edge = pow(1. - max(dot(n, v), 0.), 4.);
@@ -157,14 +181,12 @@
         : m == ${HOLE} ? vec3(.10, .09, .05) * (.6 + k)
         : mix(vec3(.24, .34, .28), vec3(.92, .965, .93), smoothstep(.22, m == ${STEEL} || m == ${ARMS} ? .96 : 1.12, k));
       c += edge * .12;
-      if (face) {
-        float groove = abs(wide - ${V.DOOR - 19}.);
-        lit = shade(own.xy, 0.);
-        c *= mix(vec3(.50, .64, .55), vec3(1.), smoothstep(1.2, 2.8, groove)); // a groove all round
-        float line = red * exp(-pow(groove / 4.6, 4.));
-        c = mix(c, vec3(.06, .01, .02), line); glow = vec3(.86, .22, .30) * line; // the groove alone lights red
+      if (face) lit = shade(own.xy, max(own.z, 0.));
+      else if (m == ${LIP}) { // the gap between the frame and the door: the one thing that lights red
+        c = mix(vec3(.16, .12, .07), vec3(.62, .47, .26), smoothstep(.2, 1.1, k)) * mix(.45, 1., smoothstep(-26., 0., own.z));
+        c = mix(c, vec3(.06, .01, .02), red); glow = vec3(.86, .22, .30) * red * (1. - open);
       } else if (group > .5 && m == ${ARMS} && way.z > -.2) lit = shade(own.xy, own.z);
-      if (m == ${STEEL} && own.z < -29.) c *= .72; // the plug, that the wall holds
+      if (m == ${STEEL} && own.z < -27.) c *= .72; // the plug, that the wall holds
       c *= mix(vec3(.10, .20, .15), vec3(1.), lit);
       if (above > .5) { // the lock's one lamp, over the door and a little before it: only what faces it is lit, and all else is nearly night
         // what each part is made of, in its surface: how it leans here (n), which way it was worked (along), how clean it is (gloss)
@@ -172,20 +194,22 @@
         vec2 out2 = own.xy / max(wide, 1.);
         if (face) { // turned on a lathe: fine rings, and the lamp fans out across them
           float a = atan(own.y, own.x), rings = .6 * grain(vec2(wide * 1.5, a * 5.)) + .4 * grain(vec2(wide * .55 + 40., a * 2.));
-          float cut = wide - ${V.DOOR - 19}.;
-          n = normalize(n + aside * vec3(out2 * ((rings - .5) * .34 - .9 * sign(cut) * smoothstep(.6, 1.6, abs(cut)) * (1. - smoothstep(2.4, 3.4, abs(cut)))), 0.)); // and the groove is cut into it
+          n = normalize(n + aside * vec3(out2 * (rings - .5) * .34, 0.));
           along = aside * vec3(-out2.y, out2.x, 0.); gloss = .62 + .76 * rings; drawn = 1.;
         } else if (m == ${ARMS}) { // the door's steel, brushed straight up and down
           float marks = .5 * grain(vec2(own.x * 1.9, own.y * .035)) + .3 * grain(vec2(own.x * .7 + 20., own.y * .02)) + .2 * grain(vec2(own.x * 3.4 + 50., own.y * .08));
           n = normalize(n + aside * vec3((marks - .5) * .30, 0., 0.)); along = aside * vec3(1., 0., 0.); gloss = .66 + .68 * marks; drawn = .8;
         } else if (m == ${BRIGHT} || m == ${STEEL} || m == ${PLATE}) { // machined: marks around each bar
-          float at2 = group < -.5 ? own.x : own.y, marks = .75 * grain(vec2(at2 * 2.1, 3.)) + .25 * grain(vec2(at2 * .5, 11.));
-          n = normalize(n + aside * vec3(group < -.5 ? vec2(1., 0.) : vec2(0., 1.), 0.) * (marks - .5) * .22); gloss = .72 + .56 * marks;
-        } else if (m == ${GOLD}) gloss = .62 + .62 * grain(own.xy * .11 + 5.) + .12 * grain(own.xy * 1.1); // polished, and handled
+          float at2 = group < -.5 ? wide : own.y, marks = .75 * grain(vec2(at2 * 2.1, 3.)) + .25 * grain(vec2(at2 * .5, 11.));
+          if (m == ${PLATE}) marks = mix(.5, grain(own.xy * vec2(.5, 2.4)), .35); // the small blocks are ground smooth
+          n = normalize(n + aside * vec3(group < -.5 ? out2 : vec2(0., 1.), 0.) * (marks - .5) * .22); gloss = .72 + .56 * marks;
+        } else if (m == ${GOLD}) { // polished, and handled; its flat hub is turned, like the door
+          gloss = .62 + .62 * grain(own.xy * .11 + 5.) + .12 * grain(own.xy * 1.1);
+          if (wide < ${V.HUB}. && abs(way.z) > .9 * length(way)) { float rings = grain(vec2(wide * 2.6, atan(own.y, own.x) * 2.)); n = normalize(n + aside * vec3(out2 * (rings - .5) * .22, 0.)); along = aside * vec3(-out2.y, out2.x, 0.); gloss *= .7 + .6 * rings; drawn = .7; }
+        }
         vec3 to = vec3(${LAMP}) - world, l = normalize(to), h = normalize(l + v);
-        vec3 base = m == ${GOLD} ? vec3(.95, .64, .22) : m == ${HOLE} ? vec3(.05) : vec3(.80, .88, .83);
+        vec3 base = m == ${GOLD} ? vec3(.95, .64, .22) : m == ${HOLE} ? vec3(.05) : m == ${LIP} ? vec3(.70, .50, .26) * mix(.25, .9, smoothstep(-28., 0., own.z)) : vec3(.80, .88, .83);
         if (m == ${BRIGHT} || m == ${PLATE}) { vec2 q = own.xy + toward(own.xy, own.z) * (${TURN}. - own.z); lit = gold(q, ${TURN}. - own.z); } // the wheel's shadow on the bars under it
-        if (face) base *= mix(vec3(.45, .62, .52), vec3(1.), smoothstep(1.2, 2.8, abs(wide - ${V.DOOR - 19}.)));
         float across = world.x / (150. + .30 * (200. - world.y)), falls = 150000. / dot(to, to) * exp(-across * across * .8); // wider and fainter as it falls
         float dark = lit * lit, faces = max(dot(n, l), 0.), shine = max(dot(n, h), 0.), brushed = max(dot(n, normalize(h * vec3(1., .3, 1.))), 0.), fan = sqrt(max(1. - pow(dot(along, h), 2.), 0.)); // turned metal draws the lamp out into a line across its marks
         vec3 gleam = m == ${GOLD} ? vec3(1., .80, .42) : vec3(.92, 1., .95);
@@ -197,7 +221,7 @@
           c = c * mix(.62, 1., smoothstep(-.35, .55, back.y)) + vec3(1., .80, .42) * falls * dark * gloss * (.55 * smoothstep(.62, .80, back.y) * (1. - smoothstep(.93, 1., back.y)) + .10 * smoothstep(.45, .9, -back.y));
         }
         c = c / (1. + .32 * c);
-        if (face) c = mix(c, vec3(.06, .01, .02), min(1., red * exp(-pow(abs(wide - ${V.DOOR - 19}.) / 4.6, 4.))));
+        if (m == ${LIP}) c = mix(c, vec3(.06, .01, .02), red);
       }
       o = vec4(c + glow, 1.);
     }`;
@@ -222,7 +246,7 @@
     const at = (n) => gl.getUniformLocation(prog, n), u = Object.fromEntries(['place', 'view', 'red', 'group', 'open', 'above', 'aside', 'pull', 'corners', 'arm'].map((n) => [n, at(n)]));
     const s = solids(), all = [], runs = {};
     const add = (name, list) => { runs[name] = [all.length / 7, list.length / 7]; for (const x of list) all.push(x); };
-    add('hinges', s.hinges); add('door', s.door); add('guides', s.guides); add('bolts', s.bolts); add('wheel', s.wheel); s.rods.forEach((r, i) => add('rod' + i, r));
+    add('frame', s.frame); add('hinges', s.hinges); add('door', s.door); add('wheel', s.wheel); s.rods.forEach((r, i) => add('rod' + i, r));
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(all), gl.STATIC_DRAW);
     [[3, 0], [3, 12], [1, 24]].forEach(([n, from], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 28, from); });
@@ -239,12 +263,10 @@
       gl.uniform2f(u.view, across / 2, across / 2); gl.uniform1f(u.red, now.red); gl.uniform1f(u.open, Math.min(1, Math.abs(now.swing) * 4)); gl.uniform1f(u.pull, now.back);
       const draw = (name, place, group) => { gl.uniformMatrix4fv(u.place, false, place); gl.uniformMatrix3fv(u.aside, false, [0, 1, 2, 4, 5, 6, 8, 9, 10].map((i) => place[i])); gl.uniform1f(u.group, group); gl.drawArrays(gl.TRIANGLES, ...runs[name]); };
       const door = swung(now.swing);
+      draw('frame', shift(0, 0, 0), 2);
       draw('hinges', shift(0, 0, 0), 0);
       draw('door', door, 1);
-      const s = 1 - now.back / 420; // drawn in with the rods
-      draw('bolts', times(door, [s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), 0);
-      draw('guides', door, -1);
-      V.RODS.forEach((y, i) => draw('rod' + i, times(door, shift(-now.back, 0, 0)), -1));
+      V.RODS.forEach((t, i) => { const a = -t * Math.PI / 180; draw('rod' + i, times(door, shift(-now.back * Math.cos(a), -now.back * Math.sin(a), 0)), -1); });
       draw('wheel', times(door, turnZ(now.turn)), 0);
     }
     return { show };

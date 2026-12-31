@@ -1,4 +1,4 @@
-/* Budgetwise's icon: a vault's round door on a banknote's green, hung on a steel arm with two heavy hinges, a gold wheel at its middle and two bars across.
+/* Budgetwise's icon: a vault's round door on a banknote's green, hung on a steel arm with two heavy hinges, a gold wheel at its middle and three rods.
  *
  *     node tools/icon.js [<file.png>]      writes the app's icons, or one 512 px picture of it (needs Playwright and its Chromium)
  *
@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), RES = path.join(ROOT, 'android/app/src/main/res');
 const V = require('../js/vault.js'); // the door itself, shared with the app's lock
-const { X, Y, WHEEL, RIM, REACH, SPOKES, TILT, disc } = V, BARRELS = [...V.HINGES, ...V.PIVOTS];
+const { X, Y, WHEEL, RIM, HUB, REACH, SPOKES, TILT, RING, disc } = V, BARRELS = [...V.HINGES, ...V.PIVOTS];
 const PLACE = [272, 256], SIZE = 1.03; // what stands in the icon's middle: the wheel
 const ON = `translate(256 256) scale(${SIZE}) translate(${-PLACE[0]} ${-PLACE[1]})`;
 const DEFS = `<defs>${V.blend('ground', 'x1="0" x2="0" y1="0" y2="512"', [[0, '#1F5136'], [1, '#07170E']])}${V.DEFS}</defs>`;
@@ -31,12 +31,12 @@ function silhouette() {
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <group android:translateX="${+(54 - PLACE[0] * k).toFixed(3)}" android:translateY="${+(54 - PLACE[1] * k).toFixed(3)}" android:scaleX="${k.toFixed(5)}" android:scaleY="${k.toFixed(5)}">
 ${[solid(disc(V.DOOR) + disc(WHEEL + RIM / 2 + 5), even + ' android:fillAlpha="0.4"'),
-    solid(disc(V.DOOR) + disc(150), even),
+    solid(disc(RING[1]) + disc(RING[0]), even),
     solid(V.ARM, ' android:fillAlpha="0.6"'),
-    ...V.RODS.map((y) => solid(box(X + V.ENDS[0], Y - y - 7, V.ENDS[1] - V.ENDS[0], 14, 3))),
+    ...V.RODS.flatMap((t) => [turned(t, t === 180 ? 128 : WHEEL + 8, REACH, 12), turned(t, V.CATCH[0], V.CATCH[1], 26)]),
     ...BARRELS.map(([x, y, w, h]) => solid(box(x - w / 2 - 2, y + 2, w + 4, h - 4, 4))),
-    ...Array.from({ length: SPOKES }, (_, i) => turned(TILT + i * 360 / SPOKES, WHEEL, REACH, 9)),
-    solid(disc(WHEEL + RIM / 2 + 1) + disc(WHEEL - RIM / 2 - 3), even), solid(disc(8))].join('\n')}
+    ...Array.from({ length: SPOKES }, (_, i) => turned(TILT + i * 360 / SPOKES, 0, WHEEL, 8)),
+    solid(disc(WHEEL + RIM / 2 + 1) + disc(WHEEL - RIM / 2 - 1), even), solid(disc(HUB - 4))].join('\n')}
     </group>
 </vector>
 `;

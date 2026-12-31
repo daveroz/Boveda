@@ -3,8 +3,8 @@
  * finger and keeps whether it is locked (MainActivity, the lock); this only shows the door, in a dark room, under one lamp,
  * above the place of the sensor, or of the phone's own sheet where it shows one:
  *   finger()     it listens: says so, and offers the phone's PIN
- *   opened()     the wheel turns, the rods and bolts draw back, the door comes ajar on the light inside, and the app is there
- *   wrong()      the wheel jerks against its rods, the door shakes and its groove lights red
+ *   opened()     the wheel turns, the rods draw back out of the frame, the door comes ajar on the light inside, and the app is there
+ *   wrong()      the wheel jerks against its rods, the door shakes and the gap around it lights red
  *   pin(say)     too many tries: only the PIN is left
  *   closed(say)  the sheet went away without a yes: why, if there is a reason, and a button to ask again
  * The door is solid (js/door.js); where the phone can't draw that, it is the icon's drawing, in flat layers (js/vault.js).
@@ -22,7 +22,7 @@
 
   function draw() {
     if (el.firstChild) return;
-    el.innerHTML = `<div class="v-room" aria-hidden="true"><div class="v-wall"><canvas></canvas></div><div class="v-jamb"></div><div class="v-dark"></div>
+    el.innerHTML = `<div class="v-room" aria-hidden="true"><div class="v-wall"><canvas></canvas></div><div class="v-dark"></div>
         <div class="v-shake"><div class="v-cast"></div><canvas class="v-solid"></canvas></div></div>
       <div class="v-say"><p role="status"></p><button class="btn lit" hidden>${T('Unlock')}</button></div>`;
     root.addEventListener('resize', fit);
@@ -47,8 +47,8 @@
     solid = null;
     if (!$('.v-solid')) return;
     $('.v-solid').remove();
-    $('.v-shake').insertAdjacentHTML('beforeend', `<svg width="0" height="0" class="v-defs"><defs>${V.DEFS}</defs></svg><div class="v-door" style="transform-origin:${((V.HINGE - LEFT) / SIDE * 100).toFixed(2)}% 50%">
-      ${part('v-plate', `${V.face}<path class="v-groove" d="${V.groove}"/>${V.arm}`)}${V.RODS.map((y) => part('v-rod', V.rod(y))).join('')}${part('v-pivots', V.guides + V.pivots)}${part('v-wheel', V.wheel)}</div>${part('v-hinges', V.hinges)}`);
+    $('.v-shake').insertAdjacentHTML('beforeend', `<svg width="0" height="0" class="v-defs"><defs>${V.DEFS}</defs></svg>${part('v-frame', `${V.frame}<path class="v-groove" d="${V.groove}"/>`)}<div class="v-door" style="transform-origin:${((V.HINGE - LEFT) / SIDE * 100).toFixed(2)}% 50%">
+      ${part('v-plate', V.face)}${V.RODS.map((t) => part('v-rod', V.rod(t))).join('')}${part('v-pivots', V.guides + V.arm + V.pivots)}${part('v-wheel', V.wheel)}</div>${part('v-hinges', V.hinges)}`);
   }
   /** The line under the door, and its button: 'ask' for the finger again, 'pin' for the phone's PIN, or none. */
   const say = (text, button) => {
@@ -94,7 +94,7 @@
   }
 
   const SPIN = 700, DRAW = 200, SWING = 440, IN = 900, END = 1160; // ms: the wheel; when the rods and the door begin and the app comes in; all of it
-  const TURN = 420, WIDE = 52, BACK = 25; // degrees the wheel turns and the door swings, only just open; how far the rods draw back
+  const TURN = 420, WIDE = 52, BACK = 18; // degrees the wheel turns and the door swings, only just open; how far the rods draw back
   function opened() {
     if (!locked || opening) return;
     calm(); say('');
@@ -123,7 +123,10 @@
       run(END, (t) => ({ turn: -ease(span(t, 0, SPIN)) * TURN * Math.PI / 180, back: soft(span(t, DRAW, 340)) * BACK, swing: soft(span(t, SWING, 620)) * WIDE * Math.PI / 180 }));
     } else {
       move($('.v-wheel'), [{ transform: 'rotate(0deg)' }, { transform: `rotate(${TURN}deg)` }], 0, SPIN, 'cubic-bezier(0.45, 0, 0.2, 1)');
-      el.querySelectorAll('.v-rod').forEach((r) => move(r, [{ transform: 'none' }, { transform: `translateX(${(-BACK / SIDE * 100).toFixed(2)}%)` }], DRAW, 340, 'cubic-bezier(0.4, 0, 0.2, 1)'));
+      el.querySelectorAll('.v-rod').forEach((r, i) => {
+        const a = V.RODS[i] * Math.PI / 180, far = -BACK / SIDE * 100;
+        move(r, [{ transform: 'none' }, { transform: `translate(${(far * Math.cos(a)).toFixed(2)}%, ${(far * Math.sin(a)).toFixed(2)}%)` }], DRAW, 340, 'cubic-bezier(0.4, 0, 0.2, 1)');
+      });
       move($('.v-door'), [{ transform: 'rotateY(0deg)' }, { transform: `rotateY(-${WIDE}deg)` }], SWING, 620, 'ease-in-out');
     }
     move($('.v-room'), [{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }], IN - 120, END - IN + 120, 'ease-in');
