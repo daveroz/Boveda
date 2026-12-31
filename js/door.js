@@ -3,7 +3,7 @@
  * the wall lined with bronze, a thick door with a stepped plug, a heavy arm on hinges, rods that run through blocks on the door into catches on the frame, and a wheel. Steel and
  * gold reflect one light from the upper left, and each part throws its shadow on what is under it. Drawn with WebGL 2, only when
  * something changes: at rest it costs nothing. Under the lock's lamp each part shows what it is made of: a door turned on a lathe, its arm of
- * the same steel brushed straight, machined bars and a polished brass wheel. Its units are the icon's, from the door's middle: x right, y up, z toward you.
+ * the same steel brushed straight, machined bars and a polished brass wheel, all in fine grains of light. Its units are the icon's, from the door's middle: x right, y up, z toward you.
  */
 (function (root) {
   'use strict';
@@ -157,6 +157,19 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
       float d = eye - w.z; // the eye looks straight at the door's middle, and may go in
       gl_Position = vec4(w.xy * ${FAR}. / view.x, -w.z / 700. * d, d);
     }`;
+  // The lock's light is made of grains, like the light under the salary's line (js/light.js), but finer: one to a screen's dot, never in
+  // clumps, melting into each other; thick where it is bright, fainter and fewer until only the dark is left. They hold still on the screen.
+  const GRAINS = `float fine(vec2 p) { // how much light a dot asks for before it shows, 0 to 1, always unlike its neighbours'
+      vec2 e = vec2(1., 0.), d = vec2(1., -1.);
+      float n = hash(p) - .15 * (hash(p + e) + hash(p - e) + hash(p + e.yx) + hash(p - e.yx)) - .1 * (hash(p + 1.) + hash(p - 1.) + hash(p + d) + hash(p - d));
+      return 1. / (1. + exp(-n * 5.2));
+    }
+    vec3 grains(vec3 c, vec2 p) {
+      vec3 dark = vec3(.0039, .0196, .0157), over = max(c - dark, 0.); float light = max(over.r, max(over.g, over.b));
+      if (light < .001) return c;
+      float much = min(.94, pow(light, .52)), on = smoothstep(-.28, .28, much - fine(p + 11.)), warm = step(.95, hash(p + 71.)) * hash(p + 131.); // a few toward soft yellow
+      return min(c, dark) + over * .3 + .7 * on * mix(over / light, vec3(1., .88, .56), warm * .4) * min(1., light / much * (1.04 + .35 * warm));
+    }`;
   const FRAGMENT = `#version 300 es
     precision highp float;
     in vec3 world, way, own; flat in vec3 lamp; flat in float stuff; out vec4 o;
@@ -186,6 +199,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
       return s;
     }
     float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    ${GRAINS}
     float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y); }
     float room(vec3 r) { // what the metal sees around it: a wide light above on the left, a strip on the left, a dark floor
       float up = dot(r, normalize(vec3(-.42, .72, .55)));
@@ -249,7 +263,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
         if (group > 1.5 && m != ${LIP}) c *= mix(.16, 1., smoothstep(-84., -10., own.z)); // the way in gets darker
         if (m == ${LIP}) c = mix(mix(c, vec3(.06, .01, .02), red), vec3(.01, .05, .03), green);
       }
-      o = vec4(c + glow, 1.);
+      c += glow; o = vec4(above > .5 ? grains(c, floor(gl_FragCoord.xy)) : c, 1.);
     }`;
 
   const turnZ = (t) => { const c = Math.cos(t), s = Math.sin(t); return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; };
@@ -316,6 +330,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
     precision highp float;
     uniform vec2 size, door; uniform float side, dot1; out vec4 o; // the door's middle and its square, and one of the page's pixels, in the picture's
     float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    ${GRAINS}
     float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y); }
     float bell(float x) { return exp(-x * x); }
     void main() {
@@ -353,7 +368,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
       }
       c = mix(vec3(.0039, .0196, .0157), c, bell(p.x / 1.5)) * mix(1., .0, smoothstep(.62, .80, p.y)) + vec3(.0039, .0196, .0157) * smoothstep(.55, .80, p.y);
       if (length(p) < .35) { o = vec4(0.); return; } // the doorway: the app is behind it
-      o = vec4(c + (hash(at) + hash(at + 57.) - 1.) / 255., 1.); // so that the dark has no rings
+      o = vec4(grains(c, floor(at)) + (hash(at) + hash(at + 57.) - 1.) / 255., 1.); // so that the dark has no rings
     }`;
   /** Draws the room on `canvas`, once: the page's own colour at its foot. Its doorway is open. Whether the phone could. */
   function room(canvas, { side, mid, at }) {
