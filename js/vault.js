@@ -35,7 +35,7 @@
   const drop = (id, dy, blur, much) => `<filter id="${id}" filterUnits="userSpaceOnUse" x="-60" y="-60" width="640" height="640" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="${dy}" stdDeviation="${blur}" flood-color="#000" flood-opacity="${much}"/></filter>`;
   /** The colours and shadows every part asks for by name: once in a page, or in a picture. */
   const DEFS = `${blend('v-door', 'x1="150" y1="90" x2="400" y2="420"', [[0, '#FFFFFF'], [.45, '#E6F1E8'], [.6, '#F8FCF9'], [1, '#B9D3BF']])}
-    ${blend('v-arm', 'x1="100" y1="120" x2="270" y2="400"', [[0, '#A9C4B0'], [.45, '#7D9C87'], [.65, '#9DBAA5'], [1, '#5F7F6A']])}
+    ${blend('v-arm', 'x1="100" y1="120" x2="270" y2="400"', [[0, '#F4FAF5'], [.45, '#D3E2D7'], [.65, '#EAF3EC'], [1, '#A9C4B0']])}
     ${blend('v-barrel', ACROSS, [[0, '#6F9079'], [.3, '#FFFFFF'], [.6, '#CFE0D3'], [1, '#5C7C66']], OWN)}
     ${blend('v-rod', ACROSS, [[0, '#8FB199'], [.35, '#FFFFFF'], [1, '#7F9F88']], OWN)}
     ${blend('v-spoke', ACROSS, [[0, '#A66E12'], [.35, '#FFE09A'], [1, '#9A650F']], OWN)}

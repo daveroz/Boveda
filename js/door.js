@@ -2,15 +2,15 @@
  * The vault's door in three dimensions, for the lock (js/lock.js): the icon's door (js/vault.js), whose every part is a solid: a thick
  * door with a stepped plug and its bolts behind it, a yoke of an arm that lies on it, round hinges and pivots, two bars across it, and a wheel with handles. Steel and
  * gold reflect one light from the upper left, and each part throws its shadow on what is under it. Drawn with WebGL 2, only when
- * something changes: at rest it costs nothing. Under the lock's lamp each part shows what it is made of: a door turned on a lathe, a cast and painted
- * arm rubbed bare at its edges, machined bars and a polished brass wheel. Its units are the icon's, from the door's middle: x right, y up, z toward you.
+ * something changes: at rest it costs nothing. Under the lock's lamp each part shows what it is made of: a door turned on a lathe, its arm of
+ * the same steel brushed straight, machined bars and a polished brass wheel. Its units are the icon's, from the door's middle: x right, y up, z toward you.
  */
 (function (root) {
   'use strict';
   const V = root.Vault, TAU = Math.PI * 2, FAR = 1250; // how far away the eye is
   const FACE = 0, ARM = 14, ROD = 23, TURN = 45; // how high the door's face, the arm's, the rods' middle and the wheel's stand
   const HINGE = V.HINGE - V.X, AXIS = 6; // the line the door swings on: its x and its z
-  const [STEEL, DARK, BRIGHT, GOLD, HOLE, PLATE] = [0, 1, 2, 3, 4, 5];
+  const [STEEL, ARMS, BRIGHT, GOLD, HOLE, PLATE] = [0, 1, 2, 3, 4, 5];
 
   // ---------------------------------------------------------------- solids: lists of [x, y, z, nx, ny, nz, metal]
   const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); };
@@ -87,7 +87,7 @@
     const parts = { hinges: [], door: [], wheel: [], rods: [[], []], guides: [], bolts: [] }, R = V.DOOR;
     barrels(parts.hinges, V.HINGES, AXIS);
     lathe(parts.door, [[0, -64], [128, -64], [134, -58], [134, -30], [R - 5, -30], [R, -25], [R, -6], [R - 2, -2], [R - 6, FACE], [0, FACE]], [0, 0, 0], [0, 0, 1], STEEL, false, 160);
-    plate(parts.door, about(V.YOKED), FACE, ARM, DARK, 3);
+    plate(parts.door, about(V.YOKED), FACE, ARM, ARMS, 3);
     barrels(parts.door, V.PIVOTS, 17);
     V.RODS.forEach((y, i) => {
       bar(parts.rods[i], [V.ENDS[0], y, ROD], [V.ENDS[1], y, ROD], V.ROD / 2, BRIGHT);
@@ -142,22 +142,20 @@
     }
     float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y); }
-    float iron(vec2 p) { return .35 * grain(p * .3) + .35 * grain(p * .95 + 7.) + .3 * grain(p * 2. + 19.); } // cast iron, under its paint
     float room(vec3 r) { // what the metal sees around it: a wide light above on the left, a strip on the left, a dark floor
       float up = dot(r, normalize(vec3(-.42, .72, .55)));
       return .30 + .50 * smoothstep(-.55, .95, up) + .62 * exp(-pow((dot(r, normalize(vec3(-.62, .28, .73))) - 1.) * 7., 2.)) + .20 * exp(-pow((r.x - .72) * 5., 2.)) * step(0., r.z);
     }
     void main() {
       vec3 n = normalize(way), v = normalize(vec3(0., 0., ${FAR}.) - world), glow = vec3(0.); int m = int(stuff + .5);
-      if (m == ${DARK} && dot(way, vec3(0., 0., ${FAR}.) - world) < 0.) discard; // a side of the arm that faces away, seen edge-on, would show through as a line
+      if (m == ${ARMS} && dot(way, vec3(0., 0., ${FAR}.) - world) < 0.) discard; // a side of the arm that faces away, seen edge-on, would show through as a line
       bool face = group > .5 && m == ${STEEL} && own.z > -.5 && own.z < .5; float wide = length(own.xy), lit = 1.;
       if (face) n = normalize(n + .16 * vec3(own.xy / ${V.DOOR}., 0.)); // a little domed, so the light runs over it
-      if (group > .5 && m == ${DARK}) n = normalize(n + .10 * vec3((own.xy - vec2(-80., 0.)) / 130., 0.));
+      if (group > .5 && m == ${ARMS}) n = normalize(n + .10 * vec3((own.xy - vec2(-80., 0.)) / 130., 0.));
       float k = room(reflect(-v, n)), edge = pow(1. - max(dot(n, v), 0.), 4.);
       vec3 c = m == ${GOLD} ? mix(vec3(.40, .24, .05), vec3(1.05, .80, .38), smoothstep(.28, 1.05, k)) + vec3(.55, .48, .30) * smoothstep(1.02, 1.5, k)
-        : m == ${DARK} ? mix(vec3(.17, .26, .20), vec3(.70, .84, .74), smoothstep(.25, 1.25, k))
         : m == ${HOLE} ? vec3(.10, .09, .05) * (.6 + k)
-        : mix(vec3(.24, .34, .28), vec3(.92, .965, .93), smoothstep(.22, m == ${STEEL} ? .96 : 1.12, k));
+        : mix(vec3(.24, .34, .28), vec3(.92, .965, .93), smoothstep(.22, m == ${STEEL} || m == ${ARMS} ? .96 : 1.12, k));
       c += edge * .12;
       if (face) {
         float groove = abs(wide - ${V.DOOR - 19}.);
@@ -165,35 +163,34 @@
         c *= mix(vec3(.50, .64, .55), vec3(1.), smoothstep(1.2, 2.8, groove)); // a groove all round
         float line = red * exp(-pow(groove / 4.6, 4.));
         c = mix(c, vec3(.06, .01, .02), line); glow = vec3(.86, .22, .30) * line; // the groove alone lights red
-      } else if (group > .5 && m == ${DARK} && way.z > -.2) lit = shade(own.xy, own.z);
+      } else if (group > .5 && m == ${ARMS} && way.z > -.2) lit = shade(own.xy, own.z);
       if (m == ${STEEL} && own.z < -29.) c *= .72; // the plug, that the wall holds
       c *= mix(vec3(.10, .20, .15), vec3(1.), lit);
       if (above > .5) { // the lock's one lamp, over the door and a little before it: only what faces it is lit, and all else is nearly night
         // what each part is made of, in its surface: how it leans here (n), which way it was worked (along), how clean it is (gloss)
-        vec3 along = vec3(0.); float gloss = 1., worn = 0., drawn = 0.;
+        vec3 along = vec3(0.); float gloss = 1., drawn = 0.;
         vec2 out2 = own.xy / max(wide, 1.);
         if (face) { // turned on a lathe: fine rings, and the lamp fans out across them
           float a = atan(own.y, own.x), rings = .6 * grain(vec2(wide * 1.5, a * 5.)) + .4 * grain(vec2(wide * .55 + 40., a * 2.));
           float cut = wide - ${V.DOOR - 19}.;
           n = normalize(n + aside * vec3(out2 * ((rings - .5) * .34 - .9 * sign(cut) * smoothstep(.6, 1.6, abs(cut)) * (1. - smoothstep(2.4, 3.4, abs(cut)))), 0.)); // and the groove is cut into it
           along = aside * vec3(-out2.y, out2.x, 0.); gloss = .62 + .76 * rings; drawn = 1.;
-        } else if (m == ${DARK}) { // cast, painted, and rubbed bare along its edges
-          float e = .7, c0 = iron(own.xy), rim = -plate(own.xy);
-          n = normalize(n + aside * vec3(vec2(c0 - iron(own.xy + vec2(e, 0.)), c0 - iron(own.xy + vec2(0., e))) * .62, 0.));
-          worn = smoothstep(.42, .62, grain(own.xy * .16 + 3.) * .6 + grain(own.xy * .9) * .4) * (1. - smoothstep(1., 6.5, rim)); gloss = .55 + .7 * c0;
+        } else if (m == ${ARMS}) { // the door's steel, brushed straight up and down
+          float marks = .5 * grain(vec2(own.x * 1.9, own.y * .035)) + .3 * grain(vec2(own.x * .7 + 20., own.y * .02)) + .2 * grain(vec2(own.x * 3.4 + 50., own.y * .08));
+          n = normalize(n + aside * vec3((marks - .5) * .30, 0., 0.)); along = aside * vec3(1., 0., 0.); gloss = .66 + .68 * marks; drawn = .8;
         } else if (m == ${BRIGHT} || m == ${STEEL} || m == ${PLATE}) { // machined: marks around each bar
           float at2 = group < -.5 ? own.x : own.y, marks = .75 * grain(vec2(at2 * 2.1, 3.)) + .25 * grain(vec2(at2 * .5, 11.));
           n = normalize(n + aside * vec3(group < -.5 ? vec2(1., 0.) : vec2(0., 1.), 0.) * (marks - .5) * .22); gloss = .72 + .56 * marks;
         } else if (m == ${GOLD}) gloss = .62 + .62 * grain(own.xy * .11 + 5.) + .12 * grain(own.xy * 1.1); // polished, and handled
         vec3 to = vec3(${LAMP}) - world, l = normalize(to), h = normalize(l + v);
-        vec3 base = m == ${GOLD} ? vec3(.95, .64, .22) : m == ${DARK} ? mix(vec3(.36, .52, .43) * (.84 + .3 * gloss), vec3(.80, .86, .80), worn) : m == ${HOLE} ? vec3(.05) : vec3(.80, .88, .83);
+        vec3 base = m == ${GOLD} ? vec3(.95, .64, .22) : m == ${HOLE} ? vec3(.05) : vec3(.80, .88, .83);
         if (m == ${BRIGHT} || m == ${PLATE}) { vec2 q = own.xy + toward(own.xy, own.z) * (${TURN}. - own.z); lit = gold(q, ${TURN}. - own.z); } // the wheel's shadow on the bars under it
         if (face) base *= mix(vec3(.45, .62, .52), vec3(1.), smoothstep(1.2, 2.8, abs(wide - ${V.DOOR - 19}.)));
         float across = world.x / (150. + .30 * (200. - world.y)), falls = 150000. / dot(to, to) * exp(-across * across * .8); // wider and fainter as it falls
         float dark = lit * lit, faces = max(dot(n, l), 0.), shine = max(dot(n, h), 0.), brushed = max(dot(n, normalize(h * vec3(1., .3, 1.))), 0.), fan = sqrt(max(1. - pow(dot(along, h), 2.), 0.)); // turned metal draws the lamp out into a line across its marks
         vec3 gleam = m == ${GOLD} ? vec3(1., .80, .42) : vec3(.92, 1., .95);
         c = base * (vec3(.030, .052, .043) + faces * falls * dark * 1.5 * mix(.5, 1., max(n.z, n.y)) * vec3(1., 1.02, .95)) + c * .05
-          + gleam * falls * dark * step(.001, faces) * (.42 * pow(shine, 14.) + 1.3 * pow(shine, 80.) + (m == ${BRIGHT} || m == ${GOLD} ? .62 * pow(brushed, 40.) : 0.) + drawn * (.46 * pow(fan, 26.) + .34 * pow(fan, 160.))) * gloss * (m == ${HOLE} ? 0. : m == ${DARK} ? .42 + .8 * worn : face ? .8 : 1.)
+          + gleam * falls * dark * step(.001, faces) * (.42 * pow(shine, 14.) + 1.3 * pow(shine, 80.) + (m == ${BRIGHT} || m == ${GOLD} ? .62 * pow(brushed, 40.) : 0.) + drawn * (.46 * pow(fan, 26.) + .34 * pow(fan, 160.))) * gloss * (m == ${HOLE} ? 0. : face || m == ${ARMS} ? .8 : 1.)
           + vec3(.10, .16, .13) * edge * (.35 + .65 * smoothstep(-.4, 1., n.y));
         if (m == ${GOLD}) { // polished: it mirrors the lamp's light on the wall above it, and the dark everywhere else
           vec3 back = reflect(-v, n);
