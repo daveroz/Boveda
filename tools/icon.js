@@ -20,35 +20,44 @@ const turned = (turn, from, to, w, r = 3) => ({ turn: turn - 90, d: box(X - w / 
 const rod = (t) => [turned(t, WHEEL, 160, 17, 4), turned(t, 145, 174, 31, 7)];
 const PLATE = V.ARM.replace(/L272 139L272 178.*L272 334L272 373/, 'L260 139a12,12 0 0 1 12,12V361a12,12 0 0 1 -12,12').replace(/^M114 122/, 'M137 122a6,6 0 0 0 -6,6V163').replace(/L114 390L114 349L137 349/, 'L137 390a6,6 0 0 1 -6,-6V349L137 349').replace(/L137 163L114 163Z$/, 'L131 163Z').replace('V163L175.03 122', 'V163M137 122L175.03 122');
 const LAYERS = [ // back to front; turn: degrees about the door's middle
-  { paint: 'steel', parts: [{ d: disc(RING[1]) }], one: [{ d: disc(RING[1]) + disc(RING[0]) }] },
-  { paint: 'groove', parts: [{ d: disc(RING[0] - 1) }], one: [], sunk: true },
-  { paint: 'steel', parts: [{ d: disc(V.DOOR - 2) }] },
-  { paint: 'steel', parts: rod(180) },
-  { paint: 'steel', parts: [{ d: PLATE }] },
-  { paint: 'steel', parts: [...rod(-45), ...rod(45)] },
-  { paint: 'steel', parts: V.HINGES.map(([x, y, w, h]) => ({ d: box(x - (w === 24 ? 17 : 15), y + 1, w === 24 ? 34 : 30, h - 3, 7) })) },
-  { paint: 'well', parts: [{ d: disc(WHEEL + RIM / 2 + 3) }], one: [], sunk: true },
-  { paint: 'gold', parts: [...Array.from({ length: SPOKES }, (_, i) => turned(i * 360 / SPOKES, 0, WHEEL, 11)), { d: disc(WHEEL + RIM / 2) + disc(WHEEL - RIM / 2) }, { d: disc(HUB) }] },
+  { paint: 'frame', parts: [{ d: disc(RING[1]) }], one: [{ d: disc(RING[1]) + disc(RING[0]) }] },
+  { paint: 'groove', parts: [{ d: disc(RING[0] - 1) }], one: [], edge: 'none' },
+  { paint: 'door', parts: [{ d: disc(V.DOOR - 2) }] },
+  { paint: 'arm', parts: rod(180) },
+  { paint: 'arm', parts: [{ d: PLATE }] },
+  { paint: 'arm', parts: [...rod(-45), ...rod(45)] },
+  { paint: 'arm', parts: V.HINGES.map(([x, y, w, h]) => ({ d: box(x - (w === 24 ? 17 : 15), y + 1, w === 24 ? 34 : 30, h - 3, 7) })) },
+  { paint: 'well', parts: [{ d: disc(WHEEL + 2) }], one: [], edge: 'none' },
+  { paint: 'spoke', parts: Array.from({ length: SPOKES }, (_, i) => turned(i * 360 / SPOKES, 0, WHEEL, 11)), one: [], edge: 'gold' },
+  { paint: 'gold', parts: [{ d: disc(WHEEL + RIM / 2) + disc(WHEEL - RIM / 2) }, { d: disc(HUB) }], edge: 'gold',
+    one: [...Array.from({ length: SPOKES }, (_, i) => turned(i * 360 / SPOKES, 0, WHEEL, 11)), { d: disc(WHEEL + RIM / 2) + disc(WHEEL - RIM / 2) }, { d: disc(HUB) }] },
 ];
-const DEFS = `<defs>${V.blend('ground', 'x1="0" x2="0" y1="0" y2="512"', [[0, '#1F5136'], [1, '#07170E']])}
-  ${V.blend('steel', `x1="0" x2="0" y1="${Y - 165}" y2="${Y + 165}"`, [[0, '#FFFFFF'], [.3, '#F1F5F5'], [.65, '#CFD9DA'], [1, '#A3B2B5']])}
-  ${V.blend('groove', `x1="0" x2="0" y1="${Y - 145}" y2="${Y + 145}"`, [[0, '#8FA0A3'], [1, '#6C7E82']])}
-  ${V.blend('well', `x1="0" x2="0" y1="${Y - 70}" y2="${Y + 70}"`, [[0, '#0A2016'], [1, '#143524']])}
-  ${V.blend('gold', `x1="0" x2="0" y1="${Y - 68}" y2="${Y + 68}"`, [[0, '#FFD777'], [.5, '#F2BC55'], [1, '#DB9A38']])}
-  <filter id="part" filterUnits="userSpaceOnUse" x="-20" y="-20" width="560" height="560" color-interpolation-filters="sRGB">
-    <feGaussianBlur in="SourceAlpha" stdDeviation="1.6"/><feOffset dy="2.6"/><feComposite in="SourceAlpha" operator="out" result="head"/><feFlood flood-color="#FFF" flood-opacity=".85"/><feComposite in2="head" operator="in" result="light"/>
-    <feGaussianBlur in="SourceAlpha" stdDeviation="2.6"/><feOffset dy="-3.4"/><feComposite in="SourceAlpha" operator="out" result="foot"/><feFlood flood-color="#33464A" flood-opacity=".42"/><feComposite in2="foot" operator="in" result="dark"/>
-    <feMorphology in="SourceAlpha" operator="dilate" radius="1.6"/><feGaussianBlur stdDeviation="3.6"/><feOffset dy="3"/><feComponentTransfer result="cast"><feFuncR type="linear" slope="0" intercept=".05"/><feFuncG type="linear" slope="0" intercept=".13"/><feFuncB type="linear" slope="0" intercept=".12"/><feFuncA type="linear" slope=".72"/></feComponentTransfer>
-    <feMerge><feMergeNode in="cast"/><feMergeNode in="SourceGraphic"/><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge></filter>
+const down = (id, r, stops, lean = .25) => V.blend(id, `x1="${X - r * lean}" x2="${X + r * lean}" y1="${Y - r}" y2="${Y + r}"`, stops); // the light comes from above, a little from the left
+/** How a part's edge takes the light: a thin bright line at its head, a thin dark one at its foot, its face a little darker toward the foot, and its shade on what is under it, close and wide. */
+const edge = (id, light, dark, face, wide) => `<filter id="${id}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="560" height="560" color-interpolation-filters="sRGB">
+    ${[['l', 1.1, 1.7, .7, light, .95], ['d', -1.1, -1.8, 1, dark, .62], ['f', -2, -6, 6, dark, face]].map(([n, dx, dy, soft, c, much]) => `<feGaussianBlur in="SourceAlpha" stdDeviation="${soft}"/><feOffset dx="${dx}" dy="${dy}"/><feComposite in="SourceAlpha" operator="out" result="${n}0"/><feFlood flood-color="${c}" flood-opacity="${much}"/><feComposite in2="${n}0" operator="in" result="${n}"/>`).join('')}
+    ${[['c', 2.2, 2.2, .6, 1.4, '#0F2129', .74], ['w', 1, 8, 3, 9, '#0B1B22', wide]].map(([n, grow, soft, dx, dy, c, much]) => `<feMorphology in="SourceAlpha" operator="dilate" radius="${grow || .01}"/><feGaussianBlur stdDeviation="${soft}"/><feOffset dx="${dx}" dy="${dy}" result="${n}0"/><feFlood flood-color="${c}" flood-opacity="${much}"/><feComposite in2="${n}0" operator="in" result="${n}"/>`).join('')}
+    <feMerge>${['w', 'c', 'SourceGraphic', 'f', 'd', 'l'].map((n) => `<feMergeNode in="${n}"/>`).join('')}</feMerge></filter>`;
+const DEFS = `<defs>${V.blend('ground', 'x1="0" x2="0" y1="0" y2="512"', [[0, '#28553F'], [.45, '#15382A'], [1, '#05150E']])}
+  <radialGradient id="beam" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(440 0) rotate(132) scale(360 105)"><stop offset="0" stop-color="#86CFAC" stop-opacity=".70"/><stop offset=".45" stop-color="#57A07F" stop-opacity=".24"/><stop offset="1" stop-color="#57A07F" stop-opacity="0"/></radialGradient>
+  ${down('frame', 162, [[0, '#F6F8FA'], [.45, '#D6DFE6'], [1, '#93A5B1']])}
+  ${down('groove', 144, [[0, '#73868F'], [.5, '#7D909C'], [1, '#54686F']])}
+  ${down('door', 135, [[0, '#E9EEF2'], [.5, '#CAD5DD'], [1, '#93A5B1']])}
+  ${down('arm', 165, [[0, '#FCFDFE'], [.35, '#EDF1F5'], [.62, '#CFDAE1'], [1, '#A0B1BC']])}
+  ${down('well', 62, [[0, '#10271D'], [1, '#26453A']])}
+  ${down('spoke', 62, [[0, '#F8CC6C'], [1, '#DDA449']])}
+  ${down('gold', 68, [[0, '#FFE08A'], [.45, '#F7C964'], [1, '#DDA146']])}
+  ${edge('steel', '#FFFFFF', '#4F6676', .30, .46)}
+  ${edge('gold-edge', '#FFF0BF', '#A3691D', .22, .80)}
   <filter id="shade" filterUnits="userSpaceOnUse" x="-60" y="-60" width="640" height="640" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="13" stdDeviation="13" flood-color="#000" flood-opacity=".4"/></filter></defs>`;
 const shape = ({ d, turn }, more) => `<path d="${d}" fill-rule="evenodd"${more}${turn === undefined ? '' : ` transform="rotate(${turn} ${X} ${Y})"`}/>`;
 const all = (parts, more) => parts.map((p) => shape(p, more)).join(''), WHITE = ' fill="#FFF"';
 const mask = (id, inner) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">${inner}</mask>`, through = (id, fill) => `<rect width="512" height="512" fill="${fill}" mask="url(#${id})"/>`;
 // the parts of a layer are one shape, so its light runs over them as a whole
-const MARK = `<g transform="${ON}"><g filter="url(#shade)">${LAYERS.map(({ paint, parts, sunk }, i) => `${mask('m' + i, all(parts, WHITE))}<g${sunk ? '' : ' filter="url(#part)"'}>${through('m' + i, `url(#${paint})`)}</g>`).join('')}</g></g>`;
+const MARK = `<g transform="${ON}"><g filter="url(#shade)">${LAYERS.map(({ paint, parts, edge = 'steel' }, i) => `${mask('m' + i, all(parts, WHITE))}<g${edge === 'none' ? '' : ` filter="url(#${edge === 'gold' ? 'gold-edge' : edge})"`}>${through('m' + i, `url(#${paint})`)}</g>`).join('')}</g></g>`;
 const GAP = ' fill="#000" stroke="#000" stroke-width="12" stroke-linejoin="round"';
 const ONE = `<g transform="${ON}">${mask('one', LAYERS.map(({ parts, one = parts, paint }, i) => (i && one.length ? all(paint === 'gold' ? [{ d: disc(WHEEL + RIM / 2) }] : one, GAP) : '') + all(one, WHITE)).join(''))}${through('one', '#FFF')}</g>`; // for themed icons
-const GROUND = '<rect x="-128" y="-128" width="768" height="768" fill="url(#ground)"/>';
+const GROUND = '<rect x="-128" y="-128" width="768" height="768" fill="url(#ground)"/><rect x="-128" y="-128" width="768" height="768" fill="url(#beam)"/>';
 const SHOWN = [0, 512], WHOLE = [-128, 768];
 
 (async () => {
