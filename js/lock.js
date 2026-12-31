@@ -112,15 +112,19 @@
   }
   function ask() { calm(); say(''); try { app().lockAsk(); } catch (e) { closed(); } }
 
-  /** Moves the solid door for so many ms: `pose` gives it at each moment. */
-  function run(ms, pose) { // none: it moves no more
-    const from = root.performance.now();
-    let drew = -99;
+  /** Moves the door for so many ms: `pose` gives the solid one at each moment, `each` does what else there is, `done` comes after.
+   *  All of it keeps one clock, which a picture that comes late holds up, by 0.4 s in all: nothing runs ahead of the rest, or jumps when the phone catches its breath. */
+  function run(ms, pose, each, done) {
+    let last = root.performance.now(), t = 0, drew = -99, spare = 400;
     const step = (now) => {
-      const t = Math.max(0, now - from), next = { ...pose(Math.min(t, ms)), folds: root.Door.folds(clock) };
+      const late = Math.min(spare, Math.max(0, now - last - 50));
+      spare -= late; t = Math.min(ms, t + Math.max(0, now - last - late)); last = now;
+      const next = { ...pose(t), folds: root.Door.folds(clock) };
       going = t < ms ? requestAnimationFrame(step) : 0;
-      if (going && t - drew < 29) { if (solid) solid.show(next); return; } // the door at the screen's own pace; the room and the floor 30 times a second
-      drew = t; stands(next); lit();
+      if (going && t - drew < 29) { if (solid) solid.show(next); } // the door at the screen's own pace; the room and the floor 30 times a second
+      else { drew = t; stands(next); lit(); }
+      if (each) each(t);
+      if (t >= ms && done) done();
     };
     going = requestAnimationFrame(step);
   }
@@ -142,51 +146,52 @@
     return true;
   }
 
-  const SPIN = 400, SWING = 240, WIDE = 78, BACK = 18; // ms: the wheel, and when the door begins to swing; how far it does (degrees) and the rods draw back (units)
+  const LIT = 90, SPIN = 370, SWING = 240, WIDE = 78, BACK = 18; // ms: the green light, the wheel, and when the door begins to swing; how far it does (degrees) and the rods draw back (units)
   const COMES = 440, FADE = 340; // ms: when the page starts to come in, and how long the vault takes to fade over it
   const EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
   /** The door so many ms into its opening. */
-  const pose = (t) => ({ green: soft(span(t, 0, 90)), turn: -ease(span(t, 0, SPIN)) * TAU, back: soft(span(t, 70, 220)) * BACK, swing: soft(span(t, SWING, COMES + FADE - SWING)) * WIDE * Math.PI / 180 });
+  const pose = (t) => ({ green: soft(span(t, 0, LIT)), turn: -ease(span(t, LIT, SPIN)) * TAU, back: soft(span(t, LIT, 220)) * BACK, swing: soft(span(t, SWING, COMES + FADE - SWING)) * WIDE * Math.PI / 180 });
+  /**
+   * The light turns green; then, with the door still shut and nothing moving, the page is built behind it, its motion held at its first
+   * frame, as that can take a phone some tenths of a second; then the door opens, and the page only has to begin.
+   */
   function opened() {
     if (!locked || opening) return;
     calm(); say('');
-    const moves = [], timers = [];
-    const move = (at, frames, from, ms, easing) => { if (at) moves.push(at.animate(frames, { duration: ms, delay: from, easing, fill: 'both' })); };
-    const page = document.documentElement.classList;
-    const light = () => { if (page.contains('locked')) { page.add('unseen'); page.remove('locked'); silk(); } }; // through the doorway, only the app's silk: its page has yet to come in
-    let come = () => { come = () => {}; light(); page.remove('unseen'); if (comes) comes(); silk(); };
+    const moves = [], page = document.documentElement.classList, calmly = still(), comesAt = calmly ? 200 : COMES, ms = calmly ? 400 : COMES + FADE;
+    const move = (at, frames, from, long, easing) => { if (at) { const m = at.animate(frames, { duration: long, delay: from, easing, fill: 'both' }); m.pause(); moves.push(m); } }; // `run` moves them on
+    let begin = null;
+    const build = () => { if (begin) return; begin = () => {}; page.add('arriving'); page.remove('locked'); begin = (comes && comes()) || begin; silk(); }; // arriving: the page's silk is there, and rests (js/light.js)
+    const come = () => { build(); if (!page.contains('arriving')) return; page.remove('arriving'); begin(); silk(); };
     const end = () => {
       if (!opening) return;
       opening = null; locked = false;
-      timers.forEach(clearTimeout);
       come();
       el.hidden = true;
       moves.forEach((m) => m.cancel());
       calm();
-      silk();
     };
     opening = { stop: end };
     el.classList.add('opening', 'good');
     try { app().feel('switch'); } catch (e) { /* an older app */ }
-    if (still()) {
-      stands({ green: 1 }); lit();
-      timers.push(setTimeout(come, 200), setTimeout(end, 410));
-      move(el, [{ opacity: 1 }, { opacity: 0 }], 200, 200, 'linear');
-      return;
+    if (!calmly) {
+      if (!solid) {
+        move($('.v-wheel'), [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], LIT, SPIN, 'cubic-bezier(0.45, 0, 0.2, 1)');
+        el.querySelectorAll('.v-rod').forEach((r, i) => {
+          const a = V.RODS[i] * Math.PI / 180, far = -BACK / SIDE * 100;
+          move(r, [{ transform: 'none' }, { transform: `translate(${(far * Math.cos(a)).toFixed(2)}%, ${(far * Math.sin(a)).toFixed(2)}%)` }], LIT, 220, EASE);
+        });
+        move($('.v-door'), [{ transform: 'rotateY(0deg)' }, { transform: `rotateY(-${WIDE}deg)` }], SWING, COMES + FADE - SWING, 'ease-in-out');
+      }
+      move($('.v-dark'), [{ opacity: 1 }, { opacity: 0 }], SWING + 40, 200, 'linear');
+      move($('.v-cast'), [{ opacity: 1 }, { opacity: 0 }], SWING, 200, 'linear');
     }
-    if (solid) run(COMES + FADE, pose);
-    else {
-      move($('.v-wheel'), [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], 0, SPIN, 'cubic-bezier(0.45, 0, 0.2, 1)');
-      el.querySelectorAll('.v-rod').forEach((r, i) => {
-        const a = V.RODS[i] * Math.PI / 180, far = -BACK / SIDE * 100;
-        move(r, [{ transform: 'none' }, { transform: `translate(${(far * Math.cos(a)).toFixed(2)}%, ${(far * Math.sin(a)).toFixed(2)}%)` }], 70, 220, EASE);
-      });
-      move($('.v-door'), [{ transform: 'rotateY(0deg)' }, { transform: `rotateY(-${WIDE}deg)` }], SWING, COMES + FADE - SWING, 'ease-in-out');
-    }
-    move($('.v-dark'), [{ opacity: 1 }, { opacity: 0 }], SWING + 40, 200, 'linear');
-    move($('.v-cast'), [{ opacity: 1 }, { opacity: 0 }], SWING, 200, 'linear');
-    move(el, [{ opacity: 1 }, { opacity: 0 }], COMES, FADE, EASE);
-    timers.push(setTimeout(light, SWING), setTimeout(come, COMES), setTimeout(end, COMES + FADE + 10));
+    move(el, [{ opacity: 1 }, { opacity: 0 }], comesAt, ms - comesAt, calmly ? 'linear' : EASE);
+    run(ms, calmly ? () => ({ green: 1 }) : pose, (t) => {
+      moves.forEach((m) => { m.currentTime = t; });
+      if (t >= LIT) build();
+      if (t >= comesAt) come();
+    }, end);
   }
 
   const BLINK = 400, TIMES = 3; // ms from one blink of the red light to the next, and how many
@@ -223,7 +228,7 @@
   el.addEventListener('pointerdown', () => { if (opening) opening.stop(); });
 
   root.Lock = { show, opened, finger, wrong, closed, pin: (text) => closed(text, 'pin'), get locked() { return locked; },
-    /** `fn` brings the page in: each time the door opens, or at once when there is no lock. */
-    whenOpen(fn) { comes = fn; if (!locked) fn(); } };
+    /** `fn` sets the page coming in, held at its first frame, and gives what lets it go: each time the door opens, or at once when there is no lock. */
+    whenOpen(fn) { comes = fn; if (!locked) { const go = fn(true); if (go) go(); } } };
   try { if (app() && app().locked && app().locked()) show(); } catch (e) { /* an older app: no lock */ }
 })(window);

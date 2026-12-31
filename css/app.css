@@ -642,8 +642,6 @@ textarea.well { resize: vertical; min-height: 80px; }
    It stands in the upper part of the screen, as the sensor, or the phone's own sheet for the finger, takes the lower. Everything in .v-room is
    one square (--side) around the door's middle; the wall has the doorway cut out of it, and the app is behind that */
 .locked body > :not(.lock), .locked .sal-head { visibility: hidden !important; }
-.unseen body > :not(.lock) { visibility: hidden; }
-.unseen .scene, .unseen .scene * { visibility: visible; }
 .locked body { overflow: hidden; }
 .lock { position: fixed; inset: 0; z-index: 50; overflow: hidden; --side: min(58vw, 29vh, 240px); --at: max(calc(var(--inset-top) + var(--side) / 2), 26vh); --wide: calc(var(--side) * 1.476); /* js/lock.js puts them on whole pixels */
   --mid: 50vw; }
