@@ -4,9 +4,9 @@
  *
  * It is the lock's own door (js/vault.js) in its own proportions, made simpler, its rods and the wheel's rim thicker to be read small; the level
  * rod runs under the arm. Like Nova's other icons it is flat: white
- * fading to a pale cool tint, one part in gold, one soft shade under both, on a plain fade; the door and its frame lie behind, solid, in the ground's
- * own green. Where two parts of one colour meet there is a gap, always as wide.
- * The themed icon is the same shapes in one colour, with that gap round each.
+ * fading to a pale cool tint, one part in gold, one soft shade under both, on a plain fade. The door and its
+ * frame are as white as the rest: a gap, always as wide, tells the parts apart.
+ * The themed icon is the same shapes in one colour.
  * Its units are 512 across what launchers show, about the middle 72 dp of the adaptive icon's 108.
  */
 'use strict';
@@ -15,23 +15,24 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..'), RES = path.join(ROOT, 'android/app/src/main/res');
 const V = require('../js/vault.js'); // the door itself, shared with the app's lock
 const { X, Y, RING, SPOKES, TILT, WHEEL, HUB, disc } = V, RIM = 10.5, ROD = 14; // the wheel's rim and the rods are thicker than the lock's, to be seen when small
-const GAP = 6.5; // between any two parts that don't lie on each other
+const GAP = 8; // between any two parts
 const PLACE = [272, 256], SIZE = 1; // what stands in the icon's middle: the wheel
 const ON = `translate(256 256) scale(${SIZE}) translate(${-PLACE[0]} ${-PLACE[1]})`;
 const box = (x, y, w, h, r) => `M${x + r},${y}h${w - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${h - 2 * r}a${r},${r} 0 0 1 -${r},${r}h-${w - 2 * r}a${r},${r} 0 0 1 -${r},-${r}v-${h - 2 * r}a${r},${r} 0 0 1 ${r},-${r}z`;
 const turned = (turn, from, to, w, r = 3) => ({ turn: turn - 90, d: box(X - w / 2, Y + from, w, to - from, r) }); // a bar from the middle outwards
 const rod = (t, from = WHEEL + RIM / 2 + GAP + 1) => [turned(t, from, V.REACH, ROD, 4), turned(t, V.CATCH[0] - 2, V.CATCH[1] + 2, 28, 5)]; // with its catch on the frame
-/** Round bars in pairs, one above the other: a gap is taken out where the two meet. */
-const barrels = (list) => list.map(([x, y, w, h]) => { const long = h > 35, low = y > Y, up = long !== low; return { d: box(x - w / 2 - 1, y + (up ? GAP / 2 : 0), w + 2, h - GAP / 2, 5) }; });
-const HINGES = barrels(V.HINGES), PIVOTS = barrels(V.PIVOTS);
+const pair = (x, y, w, h) => [box(x, y, w, h, 7), box(x, 2 * Y - y - h, w, h, 7)].map((d) => ({ d })); // one above, one below: each is two of the lock's round bars in one
+const HINGES = pair(100, 100, 26, 70), PIVOTS = pair(X - 12, 120, 24, 61);
+const FAR = RING[0] - GAP, EDGE = 12 + GAP, HIGH = Math.sqrt(FAR ** 2 - EDGE ** 2); // the door shows from a straight line beside its pivots; what little there is behind the arm would only be slivers
+const DOOR = { d: `M${X + EDGE} ${Y - HIGH}A${FAR} ${FAR} 0 0 1 ${X + EDGE} ${Y + HIGH}Z` };
 const spoke = (_, i) => ({ turn: TILT + i * 360 / SPOKES - 90, d: `M${X - 5} ${Y + HUB - 3}h10L${X + 3.4} ${Y + WHEEL}h-6.8Z` });
-const LEFT_ARM = X - 125, END = X - 11.5 - GAP; // the arm's edge toward the level rod, and where it ends beside its pivots
+const LEFT_ARM = X - 125, END = X - 12 - GAP; // the arm's edge toward the level rod, and where it ends beside its pivots
 const LEFT = V.HINGE + 12 + GAP; // where the arm begins, beside its hinges
 const ARM = V.ARM.replace(/^M114 122/, `M${LEFT + 4} 163a4,4 0 0 1 -4,-4V127a5,5 0 0 1 5,-5`).replace(/L114 390L114 349/, `L${LEFT + 5} 390a5,5 0 0 1 -5,-5V353a4,4 0 0 1 4,-4`).replace(/L114 163Z$/, 'Z')
   .replace(/L272 139L272 178/, `L${END - 5} 139a5,5 0 0 1 5,5V173a5,5 0 0 1 -5,5`).replace(/L272 334L272 373/, `L${END - 5} 334a5,5 0 0 1 5,5V368a5,5 0 0 1 -5,5`);
-const LAYERS = [ // back to front; turn: degrees about the door's middle; cut: what is taken out of the white under it, with the gap around
-  { paint: 'frame', parts: [{ d: disc(RING[1]) + disc(RING[0]) }] },
-  { paint: 'door', parts: [{ d: disc(RING[0] - GAP) }] },
+const LAYERS = [ // back to front; turn: degrees about the door's middle; cut: what is taken out of all under it, with the gap around
+  { paint: 'white', parts: [{ d: disc(RING[1]) + disc(RING[0]) }] },
+  { paint: 'white', parts: [DOOR] },
   { paint: 'white', parts: rod(180, X - LEFT_ARM + GAP), cut: rod(180, X - LEFT_ARM + GAP) }, // it runs through the arm
   { paint: 'white', parts: [{ d: ARM }], cut: [{ d: ARM }] },
   { paint: 'white', parts: [...rod(-45), ...rod(45)], cut: [...rod(-45), ...rod(45)] },
@@ -41,8 +42,6 @@ const LAYERS = [ // back to front; turn: degrees about the door's middle; cut: w
 const fade = (id, r, stops) => V.blend(id, `x1="0" x2="0" y1="${Y - r}" y2="${Y + r}"`, stops);
 const DEFS = `<defs>${V.blend('ground', 'x1="0" x2="0" y1="0" y2="512"', [[0, '#1F4F3F'], [.5, '#0E2B23'], [1, '#04110F']])}
   ${fade('white', 165, [[0, '#FFFFFF'], [.4, '#F6FAF9'], [1, '#C4D8D7']])}
-  ${fade('frame', 162, [[0, '#5E9681'], [.5, '#3C6B5D'], [1, '#254841']])}
-  ${fade('door', 139, [[0, '#4E7F72'], [.5, '#3A6358'], [1, '#274B45']])}
   ${fade('gold', 52, [[0, '#FFD98A'], [1, '#D9962B']])}
   <filter id="shade" filterUnits="userSpaceOnUse" x="-60" y="-60" width="640" height="640" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="13" stdDeviation="13" flood-color="#000" flood-opacity=".4"/></filter></defs>`;
 const shape = ({ d, turn }, more) => `<path d="${d}" fill-rule="evenodd"${more}${turn === undefined ? '' : ` transform="rotate(${turn} ${X} ${Y})"`}/>`;
@@ -50,11 +49,8 @@ const all = (parts, more) => parts.map((p) => shape(p, more)).join(''), WHITE = 
 const mask = (id, inner) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">${inner}</mask>`, through = (id, fill) => `<rect width="512" height="512" fill="${fill}" mask="url(#${id})"/>`;
 const OUT = ` fill="#000" stroke="#000" stroke-width="${GAP * 2}" stroke-linejoin="round"`;
 const cuts = LAYERS.map(({ cut }) => (cut ? all(cut, OUT) : ''));
-const BEHIND = ['frame', 'door'];
-const layer = ({ paint, parts }, i) => mask('m' + i, all(parts, WHITE) + (BEHIND.includes(paint) ? '' : cuts.slice(i + 1).join(''))) + through('m' + i, `url(#${paint})`);
-const drawn = LAYERS.map(layer), DISCS = LAYERS.filter((l) => BEHIND.includes(l.paint)).length;
-const MARK = `<g transform="${ON}">${drawn.slice(0, DISCS).join('')}<g filter="url(#shade)">${drawn.slice(DISCS).join('')}</g></g>`;
-const ONE = `<g transform="${ON}">${mask('one', LAYERS.map(({ parts, one = parts, cut }, i) => (cut ? all(cut, OUT) : '') + all(one, WHITE)).join(''))}${through('one', '#FFF')}</g>`; // for themed icons
+const MARK = `<g transform="${ON}"><g filter="url(#shade)">${LAYERS.map(({ paint, parts }, i) => mask('m' + i, all(parts, WHITE) + cuts.slice(i + 1).join('')) + through('m' + i, `url(#${paint})`)).join('')}</g></g>`;
+const ONE = `<g transform="${ON}">${mask('one', LAYERS.map(({ parts, cut }) => (cut ? all(cut, OUT) : '') + all(parts, WHITE)).join(''))}${through('one', '#FFF')}</g>`; // for themed icons
 const GROUND = '<rect x="-128" y="-128" width="768" height="768" fill="url(#ground)"/>';
 const SHOWN = [0, 512], WHOLE = [-128, 768];
 
