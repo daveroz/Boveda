@@ -8,7 +8,7 @@ figures that change rolling from the old amount to the new). English and Spanish
 **Colours, 60 / 30 / 10.** Muted and earthy, each taken from the owner's own palette. The ground is dark (60%): the page
 a cool green near black (`#010504`), its cards (`#040D0A`) and buttons a step or two up from it. Ecru is its opposite in lightness (30%, with the
 open section's money colour), for words and figures only: no card, bar or button is filled with it. The tab bar is the
-cards' ground, and a switch's chosen cell a lighter step (`#2F3B33`). Old gold (`#745D2B`) is the accent (10% at most): the chosen piece of a page's switch, the one filled button;
+cards' ground, and a switch's chosen cell a lighter step (`#2A3C36`). Old gold (`#745D2B`) is the accent (10% at most): the chosen piece of a page's switch, the one filled button;
 its paler step (`#C2A25F`) draws lines and words on the ground (how far the pay period has run). Clay (`#C18B68`) is kept for
 whatever runs short, and is never a kind of money.
 
