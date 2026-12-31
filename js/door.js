@@ -254,14 +254,14 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
           if (wide < ${V.HUB}. && abs(way.z) > .9 * length(way)) { float rings = grain(vec2(wide * 2.6, atan(own.y, own.x) * 2.)); n = normalize(n + aside * vec3(out2 * (rings - .5) * .22, 0.)); along = aside * vec3(-out2.y, out2.x, 0.); gloss *= .7 + .6 * rings; drawn = .7; }
         }
         vec3 to = vec3(${LAMP}) - world, l = normalize(to), h = normalize(l + v);
-        vec3 base = m == ${GOLD} ? vec3(.95, .64, .22) : m == ${HOLE} ? vec3(.05) : m == ${LIP} ? vec3(.70, .50, .26) * mix(.25, .9, smoothstep(-18., 0., own.z)) : vec3(.79, .88, .855);
+        vec3 base = m == ${GOLD} ? vec3(.84, .53, .19) : m == ${HOLE} ? vec3(.05) : m == ${LIP} ? vec3(.50, .34, .17) * mix(.25, .9, smoothstep(-18., 0., own.z)) : m == ${ARMS} || face ? vec3(.47, .565, .49) : vec3(.74, .82, .70);
         if (m == ${BRIGHT} || m == ${PLATE}) { vec2 q = own.xy + toward(own.xy, own.z) * (${TURN}. - own.z); lit = gold(q, ${TURN}. - own.z); } // the wheel's shadow on the bars under it
         float across = world.x / (150. + .30 * (200. - world.y)), falls = 150000. / dot(to, to) * exp(-across * across * .8); // wider and fainter as it falls
         float dark = lit * lit, faces = max(dot(n, l), 0.), shine = max(dot(n, h), 0.), brushed = max(dot(n, normalize(h * vec3(1., .3, 1.))), 0.), fan = sqrt(max(1. - pow(dot(along, h), 2.), 0.)); // turned metal draws the lamp out into a line across its marks
-        vec3 gleam = m == ${GOLD} ? vec3(1., .80, .42) : vec3(.92, 1., .975);
-        c = base * (vec3(.027, .052, .047) + faces * falls * dark * 1.5 * mix(.5, 1., max(n.z, n.y)) * vec3(1., 1.02, .95)) + c * .05
+        vec3 gleam = m == ${GOLD} ? vec3(.95, .74, .38) : m == ${ARMS} || face ? vec3(.60, .68, .57) : vec3(1.55, 1.64, 1.42);
+        c = base * (vec3(.050, .084, .070) + faces * falls * dark * 1.5 * mix(.5, 1., max(n.z, n.y)) * vec3(1., 1.02, .95)) + c * .05
           + gleam * falls * dark * step(.001, faces) * (.42 * pow(shine, 14.) + 1.3 * pow(shine, 80.) + (m == ${BRIGHT} || m == ${GOLD} ? .62 * pow(brushed, 40.) : 0.) + drawn * (.46 * pow(fan, 26.) + .34 * pow(fan, 160.))) * gloss * (m == ${HOLE} ? 0. : face || m == ${ARMS} ? .8 : 1.)
-          + vec3(.09, .16, .145) * edge * (.35 + .65 * smoothstep(-.4, 1., n.y));
+          + vec3(.16, .22, .18) * edge * (.35 + .65 * smoothstep(-.4, 1., n.y));
         if (m == ${GOLD}) { // polished: it mirrors the lamp's light on the wall above it, and the dark everywhere else
           vec3 back = reflect(-v, n);
           c = c * mix(.62, 1., smoothstep(-.35, .55, back.y)) + vec3(1., .80, .42) * falls * dark * gloss * (.55 * smoothstep(.62, .80, back.y) * (1. - smoothstep(.93, 1., back.y)) + .10 * smoothstep(.45, .9, -back.y));
@@ -338,44 +338,41 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
     uniform vec2 size, door; uniform float side, dot1; out vec4 o; // the door's middle and its square, and one of the page's pixels, in the picture's
     float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     ${GRAIN}
-    float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y); }
     float bell(float x) { return exp(-x * x); }
+    // a fold of light: d is how far below its crest a place is; it melts slowly upward and quickly down
+    float fold(float d, float up, float down) { return exp(-pow(abs(d) / (d < 0. ? up : down), d < 0. ? 1.5 : 1.35)); }
+    vec3 silk(float v) { // from the dark to the light: deep green, pale green, and at its brightest soft gold
+      const vec3 C[8] = vec3[8](vec3(.010, .040, .035), vec3(.040, .115, .097), vec3(.110, .275, .228), vec3(.240, .415, .330), vec3(.375, .550, .440), vec3(.515, .680, .540), vec3(.720, .780, .620), vec3(.870, .840, .670));
+      float at = clamp(v, 0., 1.) * 7.; int n = min(int(at), 6); return mix(C[n], C[n + 1], smoothstep(0., 1., at - float(n)) * .4 + (at - float(n)) * .6);
+    }
     void main() {
       vec2 at = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y), p = (at - door) / side; // from the door's middle, down
-      float px = dot1 / side, top = -door.y / side, fall = p.y - top;
-      vec3 lamp = vec3(.78, .90, .83), c;
-      // the lamp is let into the ceiling: its light falls as a cone, wider and fainter, with a brighter heart
-      float wide = .060 + .42 * fall, beam = (.55 * bell(p.x / wide) + .45 * bell(p.x / (wide * .55))) * exp(-fall * 2.1) * .78 + bell(p.x / (.085 + .5 * fall)) * exp(-fall * 15.) * .75;
-      beam *= .92 + .16 * grain(vec2(p.x * 3. / (fall + .3), fall * 1.6)); // the air isn't quite even
-      if (p.y < ${FLOOR}) {
-        float lit = .030 + .16 * exp(-fall * 1.5) * bell(p.x / .62) + .05 * bell(length(p - vec2(0., -.1)) / .7), rough = .9 + .2 * grain(at / dot1 * .9) * grain(at / dot1 * .06);
-        c = vec3(.30, .50, .445) * lit * rough;
-        for (int i = 0; i < 2; i++) { // the joints of its panels: a dark line, and an edge that catches the light
-          float x = p.x - (i == 0 ? -.62 : .62);
-          c *= 1. - .75 * bell(x / (px * .8)); c += lamp * (.012 + .10 * lit) * bell((x - (i == 0 ? 1. : -1.) * px * 1.5) / (px * .6));
-        }
-        float ceiling = p.y - top - 11. * px;
-        if (ceiling < 0.) c *= .45;
-        c += lamp * .10 * bell(ceiling / (px * .7)) * bell(p.x / .5);
-        c *= 1. - .55 * exp(-(${FLOOR} - p.y) * 26.); // darker where it meets the floor
-        c += lamp * beam;
-        vec2 cell = floor(p * 15.), mote = vec2(hash(cell + 3.), hash(cell + 41.)) * .8 + .1; // a little dust in the beam
-        float speck = step(.86, hash(cell + 90.)) * (.25 + .75 * hash(cell + 17.));
-        c += lamp * speck * smoothstep(.95, .1, length(fract(p * 15.) - mote) / 15. / px) * min(1., beam * 5.) * .55 * smoothstep(.06, .2, fall);
-      } else {
-        float down = p.y - ${FLOOR}, far = .10 / (down + .035); // dark polished stone, seen low: its marks lie long and flat, closer together far off
-        vec2 q = vec2(p.x * (2.2 + far * 1.6), far * 5.);
-        float cloud = .6 * grain(q * vec2(1.6, 1.4)) + .4 * grain(q * vec2(4.3, 3.1) + 9.), fine = grain(vec2(p.x * 26., far * 34.) + 31.); // its clouds, and the wear on it
-        float scratch = pow(grain(vec2(p.x * 5. + down * 9., down * 210.)), 7.) * .9, polish = .30 + .95 * smoothstep(.2, .85, cloud) * (.80 + .4 * fine) + scratch;
-        float x = p.x + (cloud - .5) * .045; // what stands above it, drawn down and blurred by the stone
-        float seen = bell(x / (.052 + .34 * down)) + .34 * bell(x / (.20 + .3 * down)) + .50 * bell((x + .371) / (.036 + .20 * down)) + .16 * bell((x - .26) / .12);
-        c = vec3(.018, .028, .025) * (.5 + cloud) * exp(-down * 5.) + vec3(.80, .79, .62) * seen * polish * (exp(-down * 9.) * .75 + bell((down - .035) / .045) * bell(p.x / .16) * .55) * smoothstep(-.010, .022, down);
-        c += vec3(.62, .68, .56) * bell((down - px * .7) / (px * .7)) * (.07 + .30 * bell(p.x / .30)); // the edge of it
-        c *= bell(p.x / .80);
+      float px = dot1 / side, sill = door.y + ${FLOOR} * side;
+      // the light's own units: 879 across; 743 down to the floor, at the door's scale, and 1047 more to the foot of the screen
+      float x = at.x / size.x * 879., y = at.y < sill ? 743. + (p.y - ${FLOOR}) * 523. : 743. + (at.y - sill) / (size.y - sill) * 1047., r = 879. - x, top = 743. - (${FLOOR} + door.y / side) * 523., down = y - 743.;
+      float light = .015, warm = 0., d;
+      if (down < 0.) {
+        float fall = y - top; // the lamp above the door
+        light += .52 * bell((x - 448.) / (48. + .10 * fall)) * exp(-fall / 105.) + .30 * bell((x - 448.) / (105. + .30 * fall)) * exp(-fall / 420.) + .05 * bell((x - 40.) / 120.) * exp(-fall / 90.);
+        d = y - (235. + .12 * r + .0003 * r * r); float far = exp(-pow(r / 235., 1.4)); // from the right, down to the door
+        light += far * fold(d, 74., 34.); warm += far * far * bell((d - 7.) / 17.);
+        d = y - (430. + .5 * (x - 700.)); light += .07 * smoothstep(620., 879., x) * fold(d, 50., 60.);
       }
-      c = mix(vec3(.0039, .0196, .0157), c, bell(p.x / 1.5)) * mix(1., .0, smoothstep(.62, .80, p.y)) + vec3(.0039, .0196, .0157) * smoothstep(.55, .80, p.y);
+      d = y - (610. + .30 * x + .0006 * x * x); float near = exp(-pow(x / 232., 2.4)); // from the left, down to its foot
+      light += near * fold(d, 84., 36.) * (down < 0. ? 1. : .55); warm += near * bell((d - 6.) / 16.);
+      if (down > 0.) {
+        light += .20 * bell((x - 190.) / 100.) * exp(-down / 45.) + .045 * bell((x - 330.) / 330.) * exp(-down / 170.);
+        d = y - (1150. + .40 * x); light += (.60 * exp(-x / 215.) + .045) * smoothstep(1100., 700., x) * fold(d, 68., 48.); // and one more across the foot
+      }
+      vec3 c = silk(light); c = mix(c, vec3(.92, .79, .56) * (.25 + .75 * light), clamp(warm, 0., 1.) * .62);
+      if (down > 0.) { // the polished floor: what stands on it, drawn down
+        float streak = .86 + .28 * hash(vec2(3., floor(down / 2.6))) * exp(-down / 60.), q = down / 523.;
+        float seen = bell((x - 446.) / (24. + .24 * down)) + .42 * bell((x - 440.) / (110. + .3 * down)) * exp(-down / 45.) + .24 * bell((x - 248.) / (16. + .12 * down)) + .10 * bell((x - 588.) / (20. + .12 * down));
+        c += vec3(.88, .70, .43) * seen * streak * (.80 * exp(-down / 62.) + .10 * exp(-down / 170.));
+      }
+      c += vec3(.50, .60, .44) * bell((at.y - sill) / (dot1 * .7)) * (.10 + .60 * bell((x - 440.) / 190.) + .22 * bell((x - 200.) / 160.)); // the floor's edge
       if (length(p) < .35) { o = vec4(0.); return; } // the doorway: the app is behind it
-      o = vec4(film(c, at / dot1, 1.) + (hash(at) + hash(at + 57.) - 1.) / 255., 1.); // so that the dark has no rings
+      o = vec4(film(c, at / dot1, .5) + (hash(at) + hash(at + 57.) - 1.) / 255., 1.); // so that the dark has no rings
     }`;
   /** Draws the room on `canvas`, once: the page's own colour at its foot. Its doorway is open. Whether the phone could. */
   function room(canvas, { side, mid, at }) {
