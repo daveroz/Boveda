@@ -1,9 +1,9 @@
-/* Budgetwise's icon: the vault's round door on a banknote's green: a white frame, its hinges and three rods, a gold wheel, over a see-through door and arm.
+/* Budgetwise's icon: the vault's round door on a banknote's green: a white frame, its hinges and three rods, a gold wheel, on a solid door and its arm.
  *
  *     node tools/icon.js [<file.png>]      writes the app's icons, or one 512 px picture of it (needs Playwright and its Chromium)
  *
  * It is the lock's own door (js/vault.js), flat, drawn the way all of Nova's icons are: white that fades to a tint of the ground, one part in
- * the accent, see-through parts behind and a soft shade. The themed icon is the same drawing in one colour.
+ * the accent, quieter parts behind and a soft shade; only here those are solid, as a vault is. The themed icon is the same drawing in one colour.
  * Its units are 512 across what launchers show, about the middle 72 dp of the adaptive icon's 108.
  */
 'use strict';
@@ -16,17 +16,18 @@ const PLACE = [272, 256], SIZE = 1.03; // what stands in the icon's middle: the 
 const ON = `translate(256 256) scale(${SIZE}) translate(${-PLACE[0]} ${-PLACE[1]})`;
 const box = (x, y, w, h, r) => `M${x + r},${y}h${w - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${h - 2 * r}a${r},${r} 0 0 1 -${r},${r}h-${w - 2 * r}a${r},${r} 0 0 1 -${r},-${r}v-${h - 2 * r}a${r},${r} 0 0 1 ${r},-${r}z`;
 const turned = (turn, from, to, w, r = 3) => ({ turn: turn - 90, d: box(X - w / 2, Y + from, w, to - from, r) }); // a bar from the middle outwards
-const PARTS = [ // back to front; turn: degrees about the door's middle; much: how much of a see-through part shows, in the icon and in the themed one
-  { fill: 'clear', much: [.26, .4], d: disc(V.DOOR) + disc(WHEEL + RIM / 2 + 5) },
-  { fill: 'clear', much: [.42, .6], d: V.ARM },
+const PARTS = [ // back to front; turn: degrees about the door's middle; much: how much of it shows in the themed icon, which has one colour
+  { fill: 'door', much: .4, d: disc(V.DOOR), cut: disc(WHEEL + RIM / 2 + 5) },
+  { fill: 'arm', much: .6, d: V.ARM },
   { fill: 'white', d: disc(RING[1]) + disc(RING[0]) },
-  ...V.RODS.flatMap((t) => [turned(t, t === 180 ? 128 : WHEEL + 8, REACH, 12), turned(t, V.CATCH[0], V.CATCH[1], 26)]).map((p) => ({ fill: 'white', ...p })),
+  ...V.RODS.flatMap((t) => [turned(t, WHEEL + 8, REACH, 12), turned(t, V.CATCH[0], V.CATCH[1], 26)]).map((p) => ({ fill: 'white', ...p })),
   ...BARRELS.map(([x, y, w, h]) => ({ fill: 'white', d: box(x - w / 2 - 2, y + 2, w + 4, h - 4, 4) })),
   ...Array.from({ length: SPOKES }, (_, i) => ({ fill: 'accent', ...turned(TILT + i * 360 / SPOKES, 0, WHEEL, 8) })),
   { fill: 'accent', d: disc(WHEEL + RIM / 2 + 1) + disc(WHEEL - RIM / 2 - 1) }, { fill: 'accent', d: disc(HUB - 4) },
 ];
-const CLEAR = '#A9E0C1';
 const DEFS = `<defs>${V.blend('ground', 'x1="0" x2="0" y1="0" y2="512"', [[0, '#1F5136'], [1, '#07170E']])}
+  ${V.blend('door', `x1="0" x2="0" y1="${Y - 137}" y2="${Y + 137}"`, [[0, '#86B39A'], [1, '#4C7F66']])}
+  ${V.blend('arm', `x1="0" x2="0" y1="${Y - 125}" y2="${Y + 125}"`, [[0, '#CDE6D8'], [1, '#93C2AA']])}
   ${V.blend('white', `x1="0" x2="0" y1="${Y - 150}" y2="${Y + 165}"`, [[0, '#FFFFFF'], [.35, '#FDFEFD'], [.6, '#F1FAF4'], [.82, '#DDF1E5'], [1, '#CBE8D7']])}
   ${V.blend('accent', `x1="${X - 45}" x2="${X + 45}" y1="${Y - 50}" y2="${Y + 50}"`, [[0, '#FFDF92'], [1, '#D09A3A']])}
   <filter id="shade" filterUnits="userSpaceOnUse" x="-60" y="-60" width="640" height="640" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="13" stdDeviation="13" flood-color="#000" flood-opacity=".4"/></filter></defs>`;
@@ -34,15 +35,15 @@ const shape = ({ d, turn }, more) => `<path d="${d}" fill-rule="evenodd"${more}$
 // parts of one light are one shape, so the light runs over them as a whole and none shades its neighbour
 const lit = (fill) => `<mask id="m-${fill}" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">${PARTS.filter((p) => p.fill === fill).map((p) => shape(p, ' fill="#FFF"')).join('')}</mask>
   <g filter="url(#shade)"><rect width="512" height="512" fill="url(#${fill})" mask="url(#m-${fill})"/></g>`;
-const MARK = `<g transform="${ON}">${PARTS.filter((p) => p.fill === 'clear').map((p) => shape(p, ` fill="${CLEAR}" fill-opacity="${p.much[0]}"`)).join('')}${lit('white')}${lit('accent')}</g>`;
+const MARK = `<g transform="${ON}">${lit('door')}${lit('arm')}${lit('white')}${lit('accent')}</g>`;
 const GROUND = '<rect x="-128" y="-128" width="768" height="768" fill="url(#ground)"/>';
 const SHOWN = [0, 512], WHOLE = [-128, 768];
 
-/** The silhouette for themed icons, on the 108 grid: one colour, the see-through parts see-through, as in the icon. */
+/** The silhouette for themed icons, on the 108 grid: one colour, so the door and its arm are half see-through, and the wheel stands in a gap. */
 function silhouette() {
   const k = 72 / 512 * SIZE;
-  const path = ({ d, turn, much }) => {
-    const p = `        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"${much ? ` android:fillAlpha="${much[1]}"` : ''} android:pathData="${d}" />`;
+  const path = ({ d, turn, much, cut = '' }) => {
+    const p = `        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"${much ? ` android:fillAlpha="${much}"` : ''} android:pathData="${d + cut}" />`;
     return turn === undefined ? p : `        <group android:rotation="${turn}" android:pivotX="${X}" android:pivotY="${Y}">\n    ${p}\n        </group>`;
   };
   return `<?xml version="1.0" encoding="utf-8"?>
