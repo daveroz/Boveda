@@ -107,7 +107,7 @@
   const FAMILY = {
     sand: ['#B5A18A', '#8D7A61', '#6F5D44'], // income
     silver: ['#BAC3CB', '#99A4AE', '#7B8792', '#515C67'], // expenses, and the money to spend from
-    emerald: ['#9EDAB9', '#85C5A2', '#69AB88', '#49765E'], // savings
+    emerald: ['#9FD9C2', '#86C4AB', '#6AAA91', '#4A7564'], // savings
     burgundy: ['#D196A0', '#BC6F7E', '#A65063', '#7C3746'], // debt
     heather: ['#BDB3C6', '#A296AD', '#847790', '#665B72'], // funds, the long term
   };

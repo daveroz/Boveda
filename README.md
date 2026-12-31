@@ -6,13 +6,13 @@ time: titles wiping in, figures rolling in digit by digit, rows arriving one aft
 figures that change rolling from the old amount to the new). English and Spanish, following the phone.
 
 **Colours, 60 / 30 / 10.** Muted and earthy, each taken from the owner's own palette. The ground is dark (60%): the page
-a green near black (`#020503`), its cards (`#060D09`) and buttons a step or two up from it. Ecru is its opposite in lightness (30%, with the
+a cool green near black (`#010504`), its cards (`#040D0A`) and buttons a step or two up from it. Ecru is its opposite in lightness (30%, with the
 open section's money colour), for words and figures only: no card, bar or button is filled with it. The tab bar is the
 cards' ground, and a switch's chosen cell a lighter step (`#2F3B33`). Old gold (`#745D2B`) is the accent (10% at most): the chosen piece of a page's switch, the one filled button;
 its paler step (`#C2A25F`) draws lines and words on the ground (how far the pay period has run). Clay (`#C18B68`) is kept for
 whatever runs short, and is never a kind of money.
 
-**The picture.** Every page opens on a picture (`assets/ground.webp`, drawn by `tools/light.js`: silk falling in long folds, near black that opens into a banknote's pale green, meets a line of soft yellow, and turns gold in the heart of each fold, all neighbours on the wheel, under the sprayed grain of Paper's [Grain Gradient](https://shaders.paper.design/grain-gradient)), corner to corner from the very top of the screen,
+**The picture.** Every page opens on a picture (`assets/ground.webp`, drawn by `tools/light.js`: silk falling in long folds, near black that opens into the icon's cool, deep green, meets a line of soft yellow, and turns gold in the heart of each fold, all neighbours on the wheel, under the sprayed grain of Paper's [Grain Gradient](https://shaders.paper.design/grain-gradient)), corner to corner from the very top of the screen,
 under the status bar. No page has a title or keeps room for one: the first thing stands right under the clock, and the round buttons
 are on the switch's line. The picture ends halfway down that line (Planner: the switch of sections under the chart, whose card stands on the picture; Settings: its Back up now
 button), where the solid page

@@ -200,7 +200,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
       float k = room(reflect(-v, n)), edge = pow(1. - max(dot(n, v), 0.), 4.);
       vec3 c = m == ${GOLD} ? mix(vec3(.40, .24, .05), vec3(1.05, .80, .38), smoothstep(.28, 1.05, k)) + vec3(.55, .48, .30) * smoothstep(1.02, 1.5, k)
         : m == ${HOLE} ? vec3(.10, .09, .05) * (.6 + k)
-        : mix(vec3(.24, .34, .28), vec3(.92, .965, .93), smoothstep(.22, m == ${STEEL} || m == ${ARMS} ? .96 : 1.12, k));
+        : mix(vec3(.23, .34, .31), vec3(.92, .965, .95), smoothstep(.22, m == ${STEEL} || m == ${ARMS} ? .96 : 1.12, k));
       c += edge * .12;
       if (face) lit = shade(own.xy, max(own.z, 0.));
       else if (m == ${LIP}) { // the gap between the frame and the door: the one thing that lights red
@@ -212,7 +212,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
         if (own.z < 21.) lit = under(max(w * sin(a) - ${WORKS.r}., 80. - w), 9.) * .8;
         w = length(own.xy + toward(own.xy, own.z) * (50. - own.z)); lit *= under(abs(w - 97.5) - 5.5, 9.) * under(119. - 7. - w, 16.) * under(w - 62., 10.);
       }
-      c *= mix(vec3(.10, .20, .15), vec3(1.), lit);
+      c *= mix(vec3(.08, .20, .17), vec3(1.), lit);
       if (above > .5) { // the lock's one lamp, over the door and a little before it: only what faces it is lit, and all else is nearly night
         // what each part is made of, in its surface: how it leans here (n), which way it was worked (along), how clean it is (gloss)
         vec3 along = vec3(0.); float gloss = 1., drawn = 0.;
@@ -233,14 +233,14 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
           if (wide < ${V.HUB}. && abs(way.z) > .9 * length(way)) { float rings = grain(vec2(wide * 2.6, atan(own.y, own.x) * 2.)); n = normalize(n + aside * vec3(out2 * (rings - .5) * .22, 0.)); along = aside * vec3(-out2.y, out2.x, 0.); gloss *= .7 + .6 * rings; drawn = .7; }
         }
         vec3 to = vec3(${LAMP}) - world, l = normalize(to), h = normalize(l + v);
-        vec3 base = m == ${GOLD} ? vec3(.95, .64, .22) : m == ${HOLE} ? vec3(.05) : m == ${LIP} ? vec3(.70, .50, .26) * mix(.25, .9, smoothstep(-18., 0., own.z)) : vec3(.80, .88, .83);
+        vec3 base = m == ${GOLD} ? vec3(.95, .64, .22) : m == ${HOLE} ? vec3(.05) : m == ${LIP} ? vec3(.70, .50, .26) * mix(.25, .9, smoothstep(-18., 0., own.z)) : vec3(.79, .88, .855);
         if (m == ${BRIGHT} || m == ${PLATE}) { vec2 q = own.xy + toward(own.xy, own.z) * (${TURN}. - own.z); lit = gold(q, ${TURN}. - own.z); } // the wheel's shadow on the bars under it
         float across = world.x / (150. + .30 * (200. - world.y)), falls = 150000. / dot(to, to) * exp(-across * across * .8); // wider and fainter as it falls
         float dark = lit * lit, faces = max(dot(n, l), 0.), shine = max(dot(n, h), 0.), brushed = max(dot(n, normalize(h * vec3(1., .3, 1.))), 0.), fan = sqrt(max(1. - pow(dot(along, h), 2.), 0.)); // turned metal draws the lamp out into a line across its marks
-        vec3 gleam = m == ${GOLD} ? vec3(1., .80, .42) : vec3(.92, 1., .95);
-        c = base * (vec3(.030, .052, .043) + faces * falls * dark * 1.5 * mix(.5, 1., max(n.z, n.y)) * vec3(1., 1.02, .95)) + c * .05
+        vec3 gleam = m == ${GOLD} ? vec3(1., .80, .42) : vec3(.92, 1., .975);
+        c = base * (vec3(.027, .052, .047) + faces * falls * dark * 1.5 * mix(.5, 1., max(n.z, n.y)) * vec3(1., 1.02, .95)) + c * .05
           + gleam * falls * dark * step(.001, faces) * (.42 * pow(shine, 14.) + 1.3 * pow(shine, 80.) + (m == ${BRIGHT} || m == ${GOLD} ? .62 * pow(brushed, 40.) : 0.) + drawn * (.46 * pow(fan, 26.) + .34 * pow(fan, 160.))) * gloss * (m == ${HOLE} ? 0. : face || m == ${ARMS} ? .8 : 1.)
-          + vec3(.10, .16, .13) * edge * (.35 + .65 * smoothstep(-.4, 1., n.y));
+          + vec3(.09, .16, .145) * edge * (.35 + .65 * smoothstep(-.4, 1., n.y));
         if (m == ${GOLD}) { // polished: it mirrors the lamp's light on the wall above it, and the dark everywhere else
           vec3 back = reflect(-v, n);
           c = c * mix(.62, 1., smoothstep(-.35, .55, back.y)) + vec3(1., .80, .42) * falls * dark * gloss * (.55 * smoothstep(.62, .80, back.y) * (1. - smoothstep(.93, 1., back.y)) + .10 * smoothstep(.45, .9, -back.y));
@@ -323,13 +323,13 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
     void main() {
       vec2 at = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y), p = (at - door) / side; // from the door's middle, down
       float px = dot1 / side, top = -door.y / side, fall = p.y - top;
-      vec3 lamp = vec3(.80, .90, .79), c;
+      vec3 lamp = vec3(.78, .90, .83), c;
       // the lamp is let into the ceiling: its light falls as a cone, wider and fainter, with a brighter heart
       float wide = .060 + .42 * fall, beam = (.55 * bell(p.x / wide) + .45 * bell(p.x / (wide * .55))) * exp(-fall * 2.1) * .78 + bell(p.x / (.085 + .5 * fall)) * exp(-fall * 15.) * .75;
       beam *= .92 + .16 * grain(vec2(p.x * 3. / (fall + .3), fall * 1.6)); // the air isn't quite even
       if (p.y < ${FLOOR}) {
         float lit = .030 + .16 * exp(-fall * 1.5) * bell(p.x / .62) + .05 * bell(length(p - vec2(0., -.1)) / .7), rough = .9 + .2 * grain(at / dot1 * .9) * grain(at / dot1 * .06);
-        c = vec3(.34, .50, .41) * lit * rough;
+        c = vec3(.30, .50, .445) * lit * rough;
         for (int i = 0; i < 2; i++) { // the joints of its panels: a dark line, and an edge that catches the light
           float x = p.x - (i == 0 ? -.62 : .62);
           c *= 1. - .75 * bell(x / (px * .8)); c += lamp * (.012 + .10 * lit) * bell((x - (i == 0 ? 1. : -1.) * px * 1.5) / (px * .6));
@@ -349,11 +349,11 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
         float scratch = pow(grain(vec2(p.x * 5. + down * 9., down * 210.)), 7.) * .9, polish = .30 + .95 * smoothstep(.2, .85, cloud) * (.80 + .4 * fine) + scratch;
         float x = p.x + (cloud - .5) * .045; // what stands above it, drawn down and blurred by the stone
         float seen = bell(x / (.052 + .34 * down)) + .34 * bell(x / (.20 + .3 * down)) + .50 * bell((x + .371) / (.036 + .20 * down)) + .16 * bell((x - .26) / .12);
-        c = vec3(.020, .028, .023) * (.5 + cloud) * exp(-down * 5.) + vec3(.80, .79, .62) * seen * polish * (exp(-down * 9.) * .75 + bell((down - .035) / .045) * bell(p.x / .16) * .55) * smoothstep(-.010, .022, down);
+        c = vec3(.018, .028, .025) * (.5 + cloud) * exp(-down * 5.) + vec3(.80, .79, .62) * seen * polish * (exp(-down * 9.) * .75 + bell((down - .035) / .045) * bell(p.x / .16) * .55) * smoothstep(-.010, .022, down);
         c += vec3(.62, .68, .56) * bell((down - px * .7) / (px * .7)) * (.07 + .30 * bell(p.x / .30)); // the edge of it
         c *= bell(p.x / .80);
       }
-      c = mix(vec3(.0078, .0196, .0118), c, bell(p.x / 1.5)) * mix(1., .0, smoothstep(.62, .80, p.y)) + vec3(.0078, .0196, .0118) * smoothstep(.55, .80, p.y);
+      c = mix(vec3(.0039, .0196, .0157), c, bell(p.x / 1.5)) * mix(1., .0, smoothstep(.62, .80, p.y)) + vec3(.0039, .0196, .0157) * smoothstep(.55, .80, p.y);
       if (length(p) < .35) { o = vec4(0.); return; } // the doorway: the app is behind it
       o = vec4(c + (hash(at) + hash(at + 57.) - 1.) / 255., 1.); // so that the dark has no rings
     }`;
