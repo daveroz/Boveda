@@ -9,7 +9,7 @@
   'use strict';
   const V = root.Vault, TAU = Math.PI * 2, FAR = 1250; // how far away the eye is
   const FACE = 0, ARM = 21, ROD = 12, TURN = 42, RIM = 3; // how high the door's face, the arm's, the rods' middle, the wheel's and the frame's stand
-  const HINGE = V.HINGE - V.X, AXIS = 12; // the line the door swings on: its x and its z
+  const HINGE = V.HINGE - V.X, AXIS = 12, SQUARE = 420; // the line the door swings on: its x and its z
   const [STEEL, ARMS, BRIGHT, GOLD, HOLE, PLATE, LIP] = [0, 1, 2, 3, 4, 5, 6];
 
   // ---------------------------------------------------------------- solids: lists of [x, y, z, nx, ny, nz, metal]
@@ -147,6 +147,16 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
     return parts;
   }
 
+  // The way out: the picture goes grain by grain, as the app's own light is made of grain, from the doorway outwards, and the grains that go catch
+  // that light's green and gold. `d`: from the door's middle, in its squares; `cell`: which grain; `melt.x`: how far it has come, 0 to 1; `melt.y`: how far it has to go.
+  const MELT = `
+    vec4 melted(vec3 c, vec2 d, vec2 cell, float late) {
+      if (melt.x <= 0.) return vec4(c, 1.);
+      float keep = (length(d) + late - mix(-.7, melt.y + late, melt.x)) / .62, n = .72 * hash(cell) + .28 * grain(cell * .11), h = hash(cell + 71.);
+      float a = smoothstep(n - .05, n + .05, clamp(keep, 0., 1.) * 1.1 - .05), near = smoothstep(1., .55, keep) * smoothstep(-.1, .3, keep);
+      c += mix(vec3(.16, .46, .30), vec3(.92, .70, .30), step(.62, hash(cell + 13.))) * near * smoothstep(.55, 1., h) * .75;
+      return vec4(c * a, a);
+    }`;
   // ---------------------------------------------------------------- the light on them
   const LAMP = '0., 430., 270.'; // the lock's lamp: over the middle of the door, before the wall
   const VERTEX = `#version 300 es
@@ -160,7 +170,8 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
   const FRAGMENT = `#version 300 es
     precision highp float;
     in vec3 world, way, own; flat in vec3 lamp; flat in float stuff; out vec4 o;
-    uniform vec2 arm[48]; uniform int corners; uniform float red, group, open, above; uniform mat3 aside; uniform float pull; // group: 2 the frame, 1 the door itself, -1 a rod, -2 the works on its other side; aside: how the part is turned; pull: how far the bars are drawn back
+    uniform vec2 arm[48]; uniform int corners; uniform float red, group, open, above; uniform mat3 aside; uniform float pull; uniform vec4 melt; // the last two of melt: the picture's width in dots, and in squares of the door; and one page's pixel is a grain
+    uniform float dot1; // group: 2 the frame, 1 the door itself, -1 a rod, -2 the works on its other side; aside: how the part is turned; pull: how far the bars are drawn back
     float box(vec2 p, vec2 c, vec2 h) { vec2 d = abs(p - c) - h; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
     float plate(vec2 p) {
       p.y = abs(p.y); float d = 1e9, s = 1.; // its lower half is its upper one's mirror image
@@ -187,6 +198,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
     }
     float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y); }
+    ${MELT}
     float room(vec3 r) { // what the metal sees around it: a wide light above on the left, a strip on the left, a dark floor
       float up = dot(r, normalize(vec3(-.42, .72, .55)));
       return .30 + .50 * smoothstep(-.55, .95, up) + .62 * exp(-pow((dot(r, normalize(vec3(-.62, .28, .73))) - 1.) * 7., 2.)) + .20 * exp(-pow((r.x - .72) * 5., 2.)) * step(0., r.z);
@@ -249,7 +261,8 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
         if (group > 1.5 && m != ${LIP}) c *= mix(.16, 1., smoothstep(-84., -10., own.z)); // the way in gets darker
         if (m == ${LIP}) c = mix(c, vec3(.06, .01, .02), red);
       }
-      o = vec4(c + glow, 1.);
+      o = melted(c + glow, (gl_FragCoord.xy / melt.z - .5) * melt.w, floor(gl_FragCoord.xy / dot1), .75);
+      if (o.a < .004) discard;
     }`;
 
   const turnZ = (t) => { const c = Math.cos(t), s = Math.sin(t); return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; };
@@ -258,7 +271,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
   const swung = (t) => { const c = Math.cos(t), s = Math.sin(t); return times(times(shift(HINGE, 0, AXIS), [c, 0, s, 0, 0, 1, 0, 0, -s, 0, c, 0, 0, 0, 0, 1]), shift(-HINGE, 0, -AXIS)); };
 
   /** Draws the door on `canvas`, a square `across` units wide; null where the phone can't. `show` takes the wheel's turn and the door's swing (radians),
-   *  how far the rods are drawn back (units) and how red its groove is (0 to 1).
+   *  how far the rods are drawn back (units), how red its groove is and how far it has gone in grain (0 to 1).
    *  `above`: how much only a lamp over it lights it (0 to 1), as on the lock. */
   function make(canvas, across, above = 0) {
     const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, depth: true, stencil: false });
@@ -269,7 +282,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
     gl.useProgram(prog);
-    const at = (n) => gl.getUniformLocation(prog, n), u = Object.fromEntries(['place', 'view', 'red', 'group', 'open', 'above', 'aside', 'pull', 'corners', 'arm'].map((n) => [n, at(n)]));
+    const at = (n) => gl.getUniformLocation(prog, n), u = Object.fromEntries(['place', 'view', 'red', 'group', 'open', 'above', 'aside', 'pull', 'corners', 'arm', 'melt', 'dot1'].map((n) => [n, at(n)]));
     const s = solids(), all = [], runs = {};
     const add = (name, list) => { runs[name] = [all.length / 7, list.length / 7]; for (const x of list) all.push(x); };
     add('frame', s.frame); add('hinges', s.hinges); add('door', s.door); for (const n of ['bolt', 'link', 'crank', 'back']) add(n, s[n]); add('wheel', s.wheel); s.rods.forEach((r, i) => add('rod' + i, r));
@@ -279,7 +292,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
     const p = about(V.HALF);
     gl.uniform1f(u.above, above); gl.uniform1i(u.corners, p.length); gl.uniform2fv(u.arm, new Float32Array(p.flat()));
     gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
-    let now = { turn: 0, swing: 0, back: 0, red: 0 };
+    let now = { turn: 0, swing: 0, back: 0, red: 0, melt: 0, reach: 3 };
     const about2 = [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1]; // the other side faces the other way
     /** The bolts, once the door is off its frame, and what moves them, if the eye can see behind the door. */
     function works(door, back) {
@@ -300,6 +313,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
       if (canvas.width !== w) canvas.width = canvas.height = w;
       gl.viewport(0, 0, w, w); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform2f(u.view, across / 2, across / 2); gl.uniform1f(u.red, now.red); gl.uniform1f(u.open, Math.min(1, Math.abs(now.swing) * 4)); gl.uniform1f(u.pull, now.back);
+      gl.uniform4f(u.melt, now.melt, now.reach, w, across / SQUARE); gl.uniform1f(u.dot1, w / canvas.clientWidth);
       const door = swung(now.swing);
       draw('frame', shift(0, 0, 0), 2);
       draw('hinges', shift(0, 0, 0), 0);
@@ -332,7 +346,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
           float x = p.x - (i == 0 ? -.62 : .62);
           c *= 1. - .75 * bell(x / (px * .8)); c += lamp * (.012 + .10 * lit) * bell((x - (i == 0 ? 1. : -1.) * px * 1.5) / (px * .6));
         }
-        float ceiling = p.y - top - 7. * px;
+        float ceiling = p.y - top - 11. * px;
         if (ceiling < 0.) c *= .45;
         c += lamp * .10 * bell(ceiling / (px * .7)) * bell(p.x / .5);
         c *= 1. - .55 * exp(-(${FLOOR} - p.y) * 26.); // darker where it meets the floor
@@ -352,27 +366,55 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
         c *= bell(p.x / .80);
       }
       c = mix(vec3(.0078, .0196, .0118), c, bell(p.x / 1.5)) * mix(1., .0, smoothstep(.62, .80, p.y)) + vec3(.0078, .0196, .0118) * smoothstep(.55, .80, p.y);
+      if (length(p) < .35) { o = vec4(0.); return; } // the doorway: the app is behind it
       o = vec4(c + (hash(at) + hash(at + 57.) - 1.) / 255., 1.); // so that the dark has no rings
     }`;
-  /** Draws the room on `canvas`, once: the page's own colour at its foot. `door`: its square and its middle, in the page's pixels. */
-  function room(canvas, { side, mid, at }) {
-    const px = Math.min(root.devicePixelRatio || 1, 3), w = Math.round(canvas.clientWidth * px), h = Math.round(canvas.clientHeight * px);
-    if (!w || !h) return;
-    const from = Object.assign(document.createElement('canvas'), { width: w, height: h }), gl = from.getContext('webgl2', { alpha: false, antialias: false, depth: false });
-    if (!gl) return; // the wall is the page's gradient there (css/app.css)
-    const prog = gl.createProgram();
-    for (const [type, text] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main() { gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0., 1.); }'], [gl.FRAGMENT_SHADER, ROOM]]) { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(prog, s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) root.console.warn(gl.getShaderInfoLog(s)); }
-    gl.linkProgram(prog);
-    if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-      gl.useProgram(prog); gl.viewport(0, 0, w, h);
-      const at2 = (n) => gl.getUniformLocation(prog, n);
-      gl.uniform2f(at2('size'), w, h); gl.uniform2f(at2('door'), mid * px, at * px); gl.uniform1f(at2('side'), side * px); gl.uniform1f(at2('dot1'), px);
+  const SHOWN = `#version 300 es
+    precision highp float;
+    uniform sampler2D drawn; uniform vec2 size, door, melt; uniform float side, dot1; out vec4 o;
+    float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y); }
+    ${MELT}
+    void main() {
+      vec4 c = texelFetch(drawn, ivec2(gl_FragCoord.xy), 0); vec2 at = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
+      o = melted(c.rgb, (at - door) / side, floor(at / dot1), 0.) * c.a;
+    }`;
+  /** The room, on `canvas`: worked out once for its size, then only shown. Null where the phone can't.
+   *  `fit` takes the door's square and its middle in the page's pixels; `show` how far the room has gone in grain (0 to 1). */
+  function room(canvas) {
+    const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false });
+    if (!gl) return null;
+    const program = (text) => {
+      const prog = gl.createProgram();
+      for (const [type, t] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main() { gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0., 1.); }'], [gl.FRAGMENT_SHADER, text]]) { const s = gl.createShader(type); gl.shaderSource(s, t); gl.compileShader(s); gl.attachShader(prog, s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) root.console.warn(gl.getShaderInfoLog(s)); }
+      gl.linkProgram(prog);
+      return gl.getProgramParameter(prog, gl.LINK_STATUS) ? { prog, at: (n) => gl.getUniformLocation(prog, n) } : null;
+    };
+    const drawn = program(ROOM), shown = drawn && program(SHOWN);
+    if (!shown) return null;
+    const picture = gl.createTexture(), frame = gl.createFramebuffer(), melt = shown.at('melt');
+    let reach = 3, ready = false;
+    gl.bindTexture(gl.TEXTURE_2D, picture);
+    for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, side, gl.NEAREST);
+    function show(gone) {
+      if (!ready || gl.isContextLost()) return;
+      gl.uniform2f(melt, gone, reach);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      canvas.width = w; canvas.height = h;
-      canvas.getContext('2d').drawImage(from, 0, 0);
     }
-    const lose = gl.getExtension('WEBGL_lose_context');
-    if (lose) lose.loseContext(); // it is only needed once
+    return { show, get reach() { return reach; },
+      fit({ side, mid, at }) {
+        const px = Math.min(root.devicePixelRatio || 1, 3), W = canvas.clientWidth, H = canvas.clientHeight, w = Math.round(W * px), h = Math.round(H * px);
+        if (!w || !h || gl.isContextLost()) return;
+        reach = Math.hypot(Math.max(mid, W - mid), Math.max(at, H - at)) / side; // its farthest corner
+        canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, picture, 0);
+        for (const { prog, at: u } of [drawn, shown]) { gl.useProgram(prog); gl.uniform2f(u('size'), w, h); gl.uniform2f(u('door'), mid * px, at * px); gl.uniform1f(u('side'), side * px); gl.uniform1f(u('dot1'), px); }
+        gl.useProgram(drawn.prog); gl.bindTexture(gl.TEXTURE_2D, null); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, picture); gl.useProgram(shown.prog);
+        ready = true;
+        show(0);
+      } };
   }
   root.Door = { make, room };
 })(window);

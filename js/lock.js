@@ -3,7 +3,8 @@
  * finger and keeps whether it is locked (MainActivity, the lock); this only shows the door, in a dark room, under one lamp,
  * above the place of the sensor, or of the phone's own sheet where it shows one:
  *   finger()     it listens: says so, and offers the phone's PIN
- *   opened()     the wheel turns, the rods draw back out of the frame, the door comes ajar on the light inside, and the app is there
+ *   opened()     the wheel turns, the rods draw back out of the frame and the door swings wide on the app;
+ *                the eye goes in, and the vault and its room go grain by grain, from the doorway outwards
  *   wrong()      the wheel jerks against its rods, the door shakes and the gap around it lights red
  *   pin(say)     too many tries: only the PIN is left
  *   closed(say)  the sheet went away without a yes: why, if there is a reason, and a button to ask again
@@ -18,7 +19,7 @@
   const SIDE = 420, ACROSS = 620, LEFT = V.X - SIDE / 2, TOP = V.Y - SIDE / 2; // the square around the door, its middle in the middle; the solid one's canvas, with room to swing
   const part = (cls, inner) => `<svg class="${cls}" viewBox="${LEFT} ${TOP} ${SIDE} ${SIDE}">${inner}</svg>`;
   const el = document.getElementById('lock');
-  let locked = false, pin = false, opening = null, behind = null, solid = null, going = 0, roomed = '';
+  let locked = false, pin = false, opening = null, behind = null, solid = null, wall = null, going = 0, roomed = '';
 
   function draw() {
     if (el.firstChild) return;
@@ -28,6 +29,9 @@
     root.addEventListener('resize', fit);
     $('button').addEventListener('click', () => { if (pin) app().lockPin(); else ask(); });
     try { solid = root.Door.make($('.v-solid'), ACROSS, 1); } catch (e) { solid = null; }
+    try { wall = root.Door.room($('.v-wall canvas')); } catch (e) { wall = null; }
+    $('.v-wall').classList.toggle('drawn', !!wall);
+    $('.v-wall canvas').addEventListener('webglcontextlost', () => { wall = null; $('.v-wall').classList.remove('drawn'); $('.v-wall canvas').remove(); }); // then it is a plain gradient
     if (solid) {
       new ResizeObserver(() => solid && solid.show()).observe($('.v-solid'));
       $('.v-solid').addEventListener('webglcontextlost', flat); // the phone took the graphics back
@@ -41,7 +45,7 @@
     const at = { side, wide: even(side * ACROSS / SIDE), mid: Math.round(room.left * px) / px, at: Math.round(room.top * px) / px };
     for (const k in at) el.style.setProperty('--' + k, at[k] + 'px');
     const now = [root.innerWidth, root.innerHeight, px, ...Object.values(at)].join();
-    if (now !== roomed) { roomed = now; root.Door.room($('.v-wall canvas'), at); }
+    if (now !== roomed && wall) { roomed = now; wall.fit({ side, mid: at.mid + 4, at: at.at + 4 }); } // it reaches 4 px past the screen (css/app.css)
   }
   function flat() {
     solid = null;
@@ -61,7 +65,8 @@
     cancelAnimationFrame(going); going = 0;
     for (const a of el.getAnimations({ subtree: true })) a.cancel();
     el.classList.remove('bad', 'opening');
-    if (solid) solid.show({ turn: 0, swing: 0, back: 0, red: 0 });
+    if (solid) solid.show({ turn: 0, swing: 0, back: 0, red: 0, melt: 0 });
+    if (wall) wall.show(0);
   }
   function ask() { calm(); say(''); try { app().lockAsk(); } catch (e) { closed(); } }
 
@@ -70,7 +75,9 @@
     const from = root.performance.now();
     const step = (now) => {
       const t = Math.max(0, now - from);
-      if (solid) solid.show(pose(Math.min(t, ms)));
+      const next = pose(Math.min(t, ms));
+      if (solid) solid.show(next);
+      if (wall && next.melt !== undefined) wall.show(next.melt);
       going = t < ms ? requestAnimationFrame(step) : 0;
     };
     going = requestAnimationFrame(step);
@@ -93,14 +100,16 @@
     return true;
   }
 
-  const SPIN = 700, DRAW = 200, SWING = 440, IN = 900, END = 1160; // ms: the wheel; when the rods and the door begin and the app comes in; all of it
-  const TURN = 420, WIDE = 52, BACK = 18; // degrees the wheel turns and the door swings, only just open; how far the rods draw back
+  const SPIN = 440, DRAW = 90, SWING = 240, IN = 600, END = 1160; // ms: the wheel; when the rods and the door begin, and the app shows behind it; when the room starts to go; all of it
+  const TURN = 360, WIDE = 106, BACK = 18; // degrees the wheel turns and the door swings, wide open; how far the rods draw back
   function opened() {
     if (!locked || opening) return;
     calm(); say('');
     const moves = [], timers = [];
     const move = (at, frames, from, ms, easing) => { if (at) moves.push(at.animate(frames, { duration: ms, delay: from, easing, fill: 'both' })); };
-    const reveal = () => { document.documentElement.classList.remove('locked'); if (behind) { const f = behind; behind = null; f(); } silk(); };
+    const page = document.documentElement.classList;
+    const light = () => { if (page.contains('locked')) { page.toggle('unseen', !!behind); page.remove('locked'); silk(); } }; // the app shows through the doorway: only its silk, while its first page has yet to come in
+    const reveal = () => { const lit = !page.contains('locked'); light(); if (behind) { const f = behind; behind = null; page.remove('unseen'); f(lit); silk(); } };
     const end = () => {
       if (!opening) return;
       opening = null; locked = false;
@@ -120,19 +129,22 @@
       return;
     }
     if (solid) {
-      run(END, (t) => ({ turn: -ease(span(t, 0, SPIN)) * TURN * Math.PI / 180, back: soft(span(t, DRAW, 340)) * BACK, swing: soft(span(t, SWING, 620)) * WIDE * Math.PI / 180 }));
+      run(END, (t) => ({ turn: -ease(span(t, 0, SPIN)) * TURN * Math.PI / 180, back: soft(span(t, DRAW, 240)) * BACK, swing: soft(span(t, SWING, 520)) * WIDE * Math.PI / 180,
+        melt: wall ? Math.pow(span(t, IN, END - IN), 1.35) : 0, reach: wall ? wall.reach : 3 }));
     } else {
       move($('.v-wheel'), [{ transform: 'rotate(0deg)' }, { transform: `rotate(${TURN}deg)` }], 0, SPIN, 'cubic-bezier(0.45, 0, 0.2, 1)');
       el.querySelectorAll('.v-rod').forEach((r, i) => {
         const a = V.RODS[i] * Math.PI / 180, far = -BACK / SIDE * 100;
-        move(r, [{ transform: 'none' }, { transform: `translate(${(far * Math.cos(a)).toFixed(2)}%, ${(far * Math.sin(a)).toFixed(2)}%)` }], DRAW, 340, 'cubic-bezier(0.4, 0, 0.2, 1)');
+        move(r, [{ transform: 'none' }, { transform: `translate(${(far * Math.cos(a)).toFixed(2)}%, ${(far * Math.sin(a)).toFixed(2)}%)` }], DRAW, 240, 'cubic-bezier(0.4, 0, 0.2, 1)');
       });
-      move($('.v-door'), [{ transform: 'rotateY(0deg)' }, { transform: `rotateY(-${WIDE}deg)` }], SWING, 620, 'ease-in-out');
+      move($('.v-door'), [{ transform: 'rotateY(0deg)' }, { transform: `rotateY(-${WIDE}deg)` }], SWING, 520, 'ease-in-out');
     }
-    move($('.v-room'), [{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }], IN - 120, END - IN + 120, 'ease-in');
-    move(el, [{ opacity: 1 }, { opacity: 0 }], IN, END - IN, 'ease-in-out');
+    move($('.v-dark'), [{ opacity: 1 }, { opacity: 0 }], SWING + 40, 220, 'linear');
+    move($('.v-cast'), [{ opacity: 1 }, { opacity: 0 }], IN - 60, 180, 'linear');
+    move($('.v-room'), [{ transform: 'scale(1)' }, { transform: 'scale(1.7)' }], SWING + 160, END - SWING - 160, 'cubic-bezier(0.5, 0, 0.8, 0.5)'); // the eye goes in
+    if (!solid || !wall) move(el, [{ opacity: 1 }, { opacity: 0 }], IN + 160, END - IN - 160, 'ease-in-out'); // no grain there
     try { app().feel('switch'); } catch (e) { /* an older app */ }
-    timers.push(setTimeout(reveal, IN - 40), setTimeout(end, END + 20));
+    timers.push(setTimeout(light, SWING), setTimeout(reveal, IN), setTimeout(end, END + 20));
   }
 
   /** A finger the phone doesn't know. The sheet stays, so the next try is the finger again. */
@@ -166,7 +178,7 @@
   el.addEventListener('pointerdown', () => { if (opening) opening.stop(); });
 
   root.Lock = { show, opened, finger, wrong, closed, pin: (text) => closed(text, 'pin'), get locked() { return locked; },
-    /** Runs `fn` as the door opens, or at once when there is no lock: the first page comes in then, not unseen. */
-    whenOpen(fn) { if (locked) behind = fn; else fn(); } };
+    /** Runs `fn` as the door opens, or at once when there is no lock: the first page comes in then, not unseen. It is told whether its silk already shows through the doorway. */
+    whenOpen(fn) { if (locked) behind = fn; else fn(false); } };
   try { if (app() && app().locked && app().locked()) show(); } catch (e) { /* an older app: no lock */ }
 })(window);

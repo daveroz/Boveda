@@ -641,6 +641,8 @@ textarea.well { resize: vertical; min-height: 80px; }
    It stands in the upper part of the screen, as the sensor, or the phone's own sheet for the finger, takes the lower. Everything in .v-room is
    one square (--side) around the door's middle; the wall has the doorway cut out of it, and the app is behind that */
 .locked body > :not(.lock), .locked .sal-head { visibility: hidden !important; }
+.unseen body > :not(.lock) { visibility: hidden; }
+.unseen .scene, .unseen .scene * { visibility: visible; }
 .locked body { overflow: hidden; }
 .lock { position: fixed; inset: 0; z-index: 50; overflow: hidden; --side: min(66vw, 33vh, 274px); --at: max(calc(var(--inset-top) + var(--side) / 2), 31vh); --wide: calc(var(--side) * 1.476); /* js/lock.js puts them on whole pixels */
   --mid: 50vw; }
@@ -652,7 +654,9 @@ textarea.well { resize: vertical; min-height: 80px; }
 /* the room: a panelled wall, a lamp in its ceiling and a polished floor, drawn once (js/door.js) over a plain gradient. Only as big as the screen, as it only ever grows a little. */
 .v-wall { position: absolute; left: calc(var(--mid) * -1); top: calc(var(--at) * -1); width: 100vw; height: 100vh; }
 .v-wall { background: radial-gradient(ellipse 70vw 46vh at var(--mid) 0, #0F2118, #0A1711 34%, #050C08 68%, #020503); -webkit-mask-image: radial-gradient(circle at var(--mid) var(--at), transparent calc(var(--side) * 0.35), #000 calc(var(--side) * 0.35 + 1px)); mask-image: radial-gradient(circle at var(--mid) var(--at), transparent calc(var(--side) * 0.35), #000 calc(var(--side) * 0.35 + 1px)); }
-.v-wall canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* drawn, it has its own doorway and can go in grain: nothing may stand behind it */
+.v-wall.drawn { background: none; -webkit-mask-image: none; mask-image: none; }
+.v-wall canvas { position: absolute; left: -4px; top: -4px; width: calc(100% + 8px); height: calc(100% + 8px); } /* a little past the screen, so that no edge shows as it moves */
 /* the door's shadow on it */
 .v-cast { clip-path: inset(0 0 32.3% 0); position: absolute; left: -11%; top: 8%; width: 122%; height: 122%; border-radius: 50%; background: radial-gradient(circle closest-side, rgb(0 8 4 / 0.75) 58%, rgb(0 8 4 / 0.5) 70%, rgb(0 8 4 / 0.16) 86%, transparent); }
 .v-dark { position: absolute; left: calc(var(--side) * -0.35); top: calc(var(--side) * -0.35); width: calc(var(--side) * 0.7); height: calc(var(--side) * 0.7); border-radius: 50%;

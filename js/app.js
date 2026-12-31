@@ -1151,7 +1151,7 @@
     if (opening || swapped) {
       const box = $('.dialog', layer);
       box.scrollTop = 0;
-      MO.pageIn(box, 0);
+      MO.pageIn(box);
       countIn(box, 120, 720, null, true);
       MO.wipe($('#dlg-title', layer), 40, 520);
       const parts = $$('#dlg-body > *', layer);
@@ -1844,7 +1844,7 @@
   render();
   barFoot();
   centreChips(false);
-  window.Lock.whenOpen(() => { MO.pageIn($('#page-' + ui.tab)); arrive(ui.tab); }); // behind the vault's door it waits (js/lock.js)
+  window.Lock.whenOpen((lit) => { MO.pageIn($('#page-' + ui.tab), lit); arrive(ui.tab); }); // behind the vault's door it waits (js/lock.js)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !A()) {
     navigator.serviceWorker.register('sw.js').catch(() => { /* offline support is a bonus */ });
   }
