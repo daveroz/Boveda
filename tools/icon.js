@@ -21,7 +21,7 @@ const FREE = WHEEL + 15, ROD = 17; // where the rods end, clear of the wheel, an
 const rod = (turn) => [{ turn, d: box(FREE, -ROD / 2, 80, ROD, 7) }, { turn, d: box(159, -18.5, 35, 37, 7) }]; // with its catch on the frame
 const HINGES = [box(HINGE.left, -HINGE.tall / 2, HINGE.wide, HINGE.tall, 6), box(HINGE.left, -HINGE.tall / 2 - GAP - HINGE.low, HINGE.narrow, HINGE.low, 6), box(HINGE.left, HINGE.tall / 2 + GAP, HINGE.narrow, HINGE.low, 6)].map((d) => ({ d }));
 const BEYOND = { d: box(-256, -256, 256 + HINGE.left + HINGE.narrow - .5, 512, 0) }; // the frame ends under the hinge, not between its blocks
-const LEVEL = { d: box(HINGE.left + 20, -13, -FREE - HINGE.left - 20, 26, 7) }; // the level rod, from under the hinge: thicker than the others, as it is short and beside so large a block
+const LEVEL = { d: box(HINGE.left + 20, -ROD / 2, -FREE - HINGE.left - 20, ROD, 7) }; // the level rod, from under the hinge
 const LAYERS = [ // back to front; turn: degrees about the middle; less: what is taken out of a part
   { paint: 'door', parts: [{ d: disc(DOOR) }], one: [] },
   { paint: 'white', parts: [{ d: disc(FRAME[0]) + disc(FRAME[1]) }], less: [BEYOND] },
@@ -40,8 +40,9 @@ const DEFS = `<defs>${blend('ground', 'x1="0" x2="0" y1="0" y2="512"', [[0, '#1F
 const shape = ({ d, turn }, more) => `<path d="${d}" fill-rule="evenodd"${more}${turn === undefined ? '' : ` transform="rotate(${turn} ${O} ${O})"`}/>`;
 const all = (parts, more) => parts.map((p) => shape(p, more)).join(''), WHITE = ' fill="#FFF"', BLACK = ' fill="#000"', AROUND = `${BLACK} stroke="#000" stroke-width="${GAP * 2}" stroke-linejoin="round"`;
 const mask = (id, inner) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">${inner}</mask>`, through = (id, fill) => `<rect width="512" height="512" fill="${fill}" mask="url(#${id})"/>`;
-const MARK = LAYERS.map(({ paint, parts, less = [] }, i) => `${mask('m' + i, all(parts, WHITE) + all(less, BLACK))}<g${i ? ' filter="url(#over)"' : ''}>${through('m' + i, `url(#${paint})`)}</g>`).join('');
-const ONE = mask('one', LAYERS.map(({ parts, one = parts, whole = one, less = [] }, i) => (i > 1 ? all(whole, AROUND) : '') + all(one, WHITE) + all(less, BLACK)).join('')) + through('one', '#FFF'); // for themed icons
+const SIZE = 1.09, sized = (inner) => `<g transform="translate(${O} ${O}) scale(${SIZE}) translate(${-O} ${-O})">${inner}</g>`; // as large as its corners allow in the circle a launcher cuts
+const MARK = sized(LAYERS.map(({ paint, parts, less = [] }, i) => `${mask('m' + i, all(parts, WHITE) + all(less, BLACK))}<g${i ? ' filter="url(#over)"' : ''}>${through('m' + i, `url(#${paint})`)}</g>`).join(''));
+const ONE = sized(mask('one', LAYERS.map(({ parts, one = parts, whole = one, less = [] }, i) => (i > 1 ? all(whole, AROUND) : '') + all(one, WHITE) + all(less, BLACK)).join('')) + through('one', '#FFF')); // for themed icons
 const GROUND = '<rect x="-128" y="-128" width="768" height="768" fill="url(#ground)"/>';
 const SHOWN = [0, 512], WHOLE = [-128, 768];
 
