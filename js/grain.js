@@ -2,7 +2,7 @@
  * The way in: a picture of the vault as the eye goes through its door falls to grain, and the same grains gather into the page. Each
  * grain is a small tile of the vault's picture that ends as a small tile of the page's, so the first moment is the vault itself and
  * the last one the page itself. The brightest of the one become the brightest of the other: the steel becomes the silk and the words.
- *   Grain.page()        a picture of the page as it stands behind the lock, drawn by the browser from its own markup
+ *   Grain.page(css)     a picture of the page as it stands behind the lock, drawn by the browser from its own markup; `css` for what it leaves out
  *   Grain.make(canvas)  the grains; null where the phone can't
  */
 (function (root) {
@@ -40,8 +40,8 @@
     });
     return it;
   }
-  /** The page as it is on the screen now but for the lock, on a canvas of the screen's own pixels. */
-  async function page() {
+  /** The page as it is on the screen now but for the lock and what `without` hides, on a canvas of the screen's own pixels. */
+  async function page(without) {
     sheet = sheet || styles().catch((e) => { sheet = null; throw e; });
     const css = await sheet, W = root.innerWidth, H = root.innerHeight, k = px(), out = Object.assign(doc.createElement('canvas'), { width: Math.round(W * k), height: Math.round(H * k) }), pen = out.getContext('2d');
     pen.fillStyle = getComputedStyle(doc.body).backgroundColor; pen.fillRect(0, 0, out.width, out.height);
@@ -56,7 +56,7 @@
     html.append(body);
     html.style.cssText += `;display:block;position:relative;width:${W}px;height:${H}px;overflow:hidden;background:none`;
     body.style.cssText += `;background:none;position:absolute;left:0;width:${W}px;top:${-root.scrollY}px`;
-    const more = '.scene { background: none !important; } .scene i { visibility: hidden; animation: none !important; } .page-shade i:not(:last-child) { display: none; }';
+    const more = '.scene { background: none !important; } .scene i { visibility: hidden; animation: none !important; } .page-shade i:not(:last-child) { display: none; }' + (without || '');
     const text = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="${(doc.documentElement.getAttribute('style') || '').replace(/"/g, "'").replace(/&/g, '&amp;')}"><style>${(css + more).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</style><foreignObject width="${W}" height="${H}">${new XMLSerializer().serializeToString(html)}</foreignObject></svg>`;
     const picture = new Image(out.width, out.height);
     picture.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text);

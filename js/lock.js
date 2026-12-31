@@ -19,7 +19,7 @@
   const SIDE = 420, ACROSS = 620, LEFT = V.X - SIDE / 2, TOP = V.Y - SIDE / 2; // the square around the door, its middle in the middle; the solid one's canvas, with room to swing
   const part = (cls, inner) => `<svg class="${cls}" viewBox="${LEFT} ${TOP} ${SIDE} ${SIDE}">${inner}</svg>`;
   const el = document.getElementById('lock');
-  let locked = false, pin = false, opening = null, behind = null, solid = null, wall = false, grain = null, ready = false, at = null, round = 0, going = 0, roomed = '';
+  let locked = false, pin = false, opening = null, behind = null, filling = null, hollow = false, solid = null, wall = false, grain = null, ready = false, at = null, round = 0, going = 0, roomed = '';
 
   function draw() {
     if (el.firstChild) return;
@@ -60,8 +60,9 @@
     const go = async () => {
       if (root.Light && !root.Light.ready()) { later(go, 120); return; } // its silk is on its way
       try {
-        const page = await root.Grain.page();
+        const without = filling ? filling.without() : '', page = await root.Grain.page(without);
         if (mine !== round || !locked || opening) return;
+        hollow = !!without;
         const vault = Object.assign(document.createElement('canvas'), { width: page.width, height: page.height }), pen = vault.getContext('2d'), k = page.width / root.innerWidth, last = pose(IN), z = zoom(last.near), was = solid.now;
         pen.fillStyle = getComputedStyle(document.body).backgroundColor; pen.fillRect(0, 0, vault.width, vault.height);
         const lay = (picture, x, y, w, h) => pen.drawImage(picture, x * k, y * k, w * k, h * k), room = $('.v-wall canvas');
@@ -118,7 +119,7 @@
   /** Shuts the door over the app; `now` asks for the finger as well. */
   function show(now) {
     draw();
-    if (opening) opening.stop();
+    if (opening) opening.stop(true);
     locked = true;
     el.hidden = false;
     const was = roomed;
@@ -145,7 +146,7 @@
     const falls = !!solid && ready; // to grain; else it fades
     const light = () => { if (page.contains('locked')) { page.toggle('unseen', falls || !!behind); page.remove('locked'); silk(); } }; // the app shows through the doorway: only its silk, while its first page has yet to come in
     const reveal = () => { light(); page.remove('unseen'); if (behind) { const f = behind; behind = null; if (!falls) f(); } silk(); }; // the grain has already made the page, whole
-    const end = () => {
+    const end = (shut) => { // `shut`: it locks again at once
       if (!opening) return;
       if (falls) document.querySelectorAll('.page-shade i:not(:last-child)').forEach((i) => i.animate([{ opacity: 0 }, {}], 260)); // the page melting under the clock isn't in the grain's picture: it comes softly
       opening = null; locked = false;
@@ -155,6 +156,7 @@
       moves.forEach((m) => m.cancel());
       calm();
       silk();
+      if (falls && hollow && shut !== true) filling.fill();
     };
     opening = { stop: end };
     el.classList.add('opening');
@@ -187,7 +189,7 @@
     if (!falls) move(el, [{ opacity: 1 }, { opacity: 0 }], IN - 60, 320, 'ease-in-out');
     try { app().feel('switch'); } catch (e) { /* an older app */ }
     timers.push(setTimeout(light, SWING));
-    if (falls) timers.push(setTimeout(end, END + 20)); else timers.push(setTimeout(reveal, IN - 60), setTimeout(end, IN + 280));
+    if (falls) timers.push(setTimeout(end, END)); else timers.push(setTimeout(reveal, IN - 60), setTimeout(end, IN + 280));
   }
 
   /** A finger the phone doesn't know. The sheet stays, so the next try is the finger again. */
@@ -221,7 +223,8 @@
   el.addEventListener('pointerdown', () => { if (opening) opening.stop(); });
 
   root.Lock = { show, opened, finger, wrong, closed, pin: (text) => closed(text, 'pin'), get locked() { return locked; },
-    /** Runs `fn` as the door opens, or at once when there is no lock: the first page comes in then, not unseen; but if grain gathers into it, it is there whole, and `fn` isn't run. */
-    whenOpen(fn) { if (locked) behind = fn; else fn(); } };
+    /** Runs `fn` as the door opens, or at once when there is no lock: the first page comes in then, not unseen; but if grain gathers into it, it is there already, and `fn` isn't run: then,
+     *  each time it opens, the grain leaves out what `parts.without()` hides (CSS), and `parts.fill()` brings that in as the grain comes to rest. */
+    whenOpen(fn, parts) { filling = parts || null; if (locked) behind = fn; else fn(); } };
   try { if (app() && app().locked && app().locked()) show(); } catch (e) { /* an older app: no lock */ }
 })(window);
