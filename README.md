@@ -44,7 +44,7 @@ are lit from the foot, with the silk's grain, and hold still (`bars` in `js/ligh
 every one, so families can be swapped step for step.
 
 **The lock.** The Android app opens with your fingerprint. The vault's door (`js/vault.js`, the icon's in full, made
-solid with WebGL in `js/door.js`; flat where the phone can't) stands in a dark room, under one lamp, on a polished floor, with folds of the app's silk across the wall and all with its grain, over the whole app, above the sensor (`js/lock.js`; the asking
+solid with WebGL in `js/door.js`; flat where the phone can't) stands in a dark room, under one lamp, on a polished floor, with the app's silk moving over the wall and the floor as if a projector threw it there, its light on the door's edges, and all with its grain, over the whole app, above the sensor (`js/lock.js`; the asking
 and whether it is locked are Android's, in `MainActivity`, which listens to the sensor itself so that no window covers the door, and leaves
 it to the phone's own sheet where it can't). A fingerprint in the middle of the lower half is the lock's one button: a quick tap asks for the phone's PIN. The right finger turns the light round the door green,
 turns the wheel, draws the rods back and swings the door open while the vault fades and the page comes in, its amounts rolling; a wrong one makes the light blink red, and nothing moves. It locks when the app opens and after

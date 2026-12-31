@@ -21,7 +21,7 @@
   const part = (cls, inner) => `<svg class="${cls}" viewBox="${LEFT} ${TOP} ${SIDE} ${SIDE}">${inner}</svg>`;
   const el = document.getElementById('lock');
   const PRINT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.9 17.4C4.5 15.7 4.3 13.9 4.3 12V11A7.7 7.7 0 0 1 15.9 4.35M18.5 6.9A7.7 7.7 0 0 1 19.7 11V12.4C19.7 13.8 19.8 15 20.1 16.2M9.7 20.8C8.6 18.2 8.1 15.3 8.1 12.2V11A3.9 3.9 0 0 1 15.9 11V12.6C15.9 15 16.3 17 17.2 18.9M12 11V13C12 16 12.6 18.6 13.8 21"/></svg>';
-  let locked = false, pin = false, listens = false, opening = null, comes = null, solid = null, wall = false, going = 0, roomed = '';
+  let locked = false, pin = false, listens = false, opening = null, comes = null, solid = null, back = null, going = 0, roomed = '', ticks = 0, last = 0, clock = 0; // clock: how long the silk on the wall has moved, in seconds
 
   function draw() {
     if (el.firstChild) return;
@@ -41,6 +41,9 @@
       new ResizeObserver(() => solid && solid.show()).observe($('.v-solid'));
       $('.v-solid').addEventListener('webglcontextlost', flat); // the phone took the graphics back
     } else flat();
+    const wall = $('.v-wall canvas');
+    try { back = root.Door.room(wall); } catch (e) { back = null; }
+    wall.addEventListener('webglcontextlost', () => { back = null; $('.v-wall').classList.remove('drawn'); wall.remove(); }); // the page's gradient again
   }
   /** Puts the door on the screen's own pixels, so that no edge of a layer falls between two and shows as a line. */
   function fit() {
@@ -52,9 +55,30 @@
     const now = [root.innerWidth, root.innerHeight, px, ...Object.values(at)].join();
     if (now === roomed) return;
     roomed = now;
-    try { wall = root.Door.room($('.v-wall canvas'), { side, mid: at.mid + 4, at: at.at + 4 }); } catch (e) { wall = false; } // it reaches 4 px past the screen (css/app.css)
-    $('.v-wall').classList.toggle('drawn', wall);
+    // it reaches 4 px past the screen (css/app.css)
+    const drawn = !!back && back.place({ side, mid: at.mid + 4, at: at.at + 4 });
+    $('.v-wall').classList.toggle('drawn', drawn);
+    if (drawn) light();
   }
+  /** The silk thrown on the wall and the floor, and what of it reaches the door, as they are now. */
+  function light() {
+    const folds = root.Door.folds(clock);
+    if (back) back.draw(clock, folds);
+    if (solid && !going) solid.show({ folds }); // else the next picture of its movement shows it
+  }
+  /** It moves while the lock is there to be seen, as the page's does (js/light.js): 30 pictures a second, none with reduced motion. */
+  function plays() {
+    if (ticks || el.hidden || document.hidden || !back || still()) return;
+    last = 0;
+    const tick = (now) => {
+      ticks = 0;
+      if (el.hidden || document.hidden || !back || still()) return;
+      if (!last || now - last >= 29) { if (last) clock += Math.min(66, now - last) / 1000; last = now; light(); }
+      ticks = requestAnimationFrame(tick);
+    };
+    ticks = requestAnimationFrame(tick);
+  }
+  document.addEventListener('visibilitychange', plays);
   function flat() {
     solid = null;
     if (!$('.v-solid')) return;
@@ -82,7 +106,7 @@
     const from = root.performance.now();
     const step = (now) => {
       const t = Math.max(0, now - from);
-      if (solid) solid.show(pose(Math.min(t, ms)));
+      if (solid) solid.show({ ...pose(Math.min(t, ms)), folds: root.Door.folds(clock) });
       going = t < ms ? requestAnimationFrame(step) : 0;
     };
     going = requestAnimationFrame(step);
@@ -97,7 +121,7 @@
     if (opening) opening.stop();
     locked = true;
     el.hidden = false;
-    fit(); calm(); say('');
+    fit(); calm(); say(''); plays();
     document.documentElement.classList.add('locked'); // nothing behind it can be seen, tapped or read out
     if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     silk();
