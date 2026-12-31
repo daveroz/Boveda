@@ -17,10 +17,11 @@ const FRAME = [166, 143], DOOR = FRAME[1] - GAP, WHEEL = 73, RIM = 14, HUB = 27,
 const HINGE = { left: -166, wide: 53, narrow: 43, tall: 138, low: 59 }; // its middle block, and the two above and below
 const disc = (r) => `M${O - r} ${O}A${r} ${r} 0 1 0 ${O + r} ${O}A${r} ${r} 0 1 0 ${O - r} ${O}Z`;
 const box = (x, y, w, h, r) => `M${O + x + r},${O + y}h${w - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${h - 2 * r}a${r},${r} 0 0 1 -${r},${r}h-${w - 2 * r}a${r},${r} 0 0 1 -${r},-${r}v-${h - 2 * r}a${r},${r} 0 0 1 ${r},-${r}z`; // x and y from the middle
-const rod = (turn) => [{ turn, d: box(WHEEL + 15, -8.5, 80, 17, 7) }, { turn, d: box(159, -18.5, 35, 37, 7) }]; // with its catch on the frame
+const FREE = WHEEL + 15, ROD = 17; // where the rods end, clear of the wheel, and how thick they are
+const rod = (turn) => [{ turn, d: box(FREE, -ROD / 2, 80, ROD, 7) }, { turn, d: box(159, -18.5, 35, 37, 7) }]; // with its catch on the frame
 const HINGES = [box(HINGE.left, -HINGE.tall / 2, HINGE.wide, HINGE.tall, 6), box(HINGE.left, -HINGE.tall / 2 - GAP - HINGE.low, HINGE.narrow, HINGE.low, 6), box(HINGE.left, HINGE.tall / 2 + GAP, HINGE.narrow, HINGE.low, 6)].map((d) => ({ d }));
 const BEYOND = { d: box(-256, -256, 256 + HINGE.left + HINGE.narrow - .5, 512, 0) }; // the frame ends under the hinge, not between its blocks
-const LEVEL = { d: box(HINGE.left + HINGE.wide - 6, -13, 60, 26, 2) }; // the level rod, from the hinge to under the wheel
+const LEVEL = { d: box(HINGE.left + 20, -ROD / 2, -FREE - HINGE.left - 20, ROD, 7) }; // the level rod, from under the hinge
 const LAYERS = [ // back to front; turn: degrees about the middle; less: what is taken out of a part
   { paint: 'door', parts: [{ d: disc(DOOR) }], one: [] },
   { paint: 'white', parts: [{ d: disc(FRAME[0]) + disc(FRAME[1]) }], less: [BEYOND] },
