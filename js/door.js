@@ -3,7 +3,7 @@
  * the wall lined with bronze, a thick door with a stepped plug, a heavy arm on hinges, rods that run through blocks on the door into catches on the frame, and a wheel. Steel and
  * gold reflect one light from the upper left, and each part throws its shadow on what is under it. Drawn with WebGL 2, only when
  * something changes: at rest it costs nothing. Under the lock's lamp each part shows what it is made of: a door turned on a lathe, its arm of
- * the same steel brushed straight, machined bars and a polished brass wheel, all in fine grains of light. Its units are the icon's, from the door's middle: x right, y up, z toward you.
+ * the same steel brushed straight, machined bars and a polished brass wheel, all under one film grain. Its units are the icon's, from the door's middle: x right, y up, z toward you.
  */
 (function (root) {
   'use strict';
@@ -157,23 +157,30 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
       float d = eye - w.z; // the eye looks straight at the door's middle, and may go in
       gl_Position = vec4(w.xy * ${FAR}. / view.x, -w.z / 700. * d, d);
     }`;
-  // The lock's light is made of grains, like the light under the salary's line (js/light.js), but finer: one to a screen's dot, never in
-  // clumps, melting into each other; thick where it is bright, fainter and fewer until only the dark is left. They hold still on the screen.
-  const GRAINS = `float fine(vec2 p) { // how much light a dot asks for before it shows, 0 to 1, always unlike its neighbours'
-      vec2 e = vec2(1., 0.), d = vec2(1., -1.);
-      float n = hash(p) - .15 * (hash(p + e) + hash(p - e) + hash(p + e.yx) + hash(p - e.yx)) - .1 * (hash(p + 1.) + hash(p - 1.) + hash(p + d) + hash(p - d));
-      return 1. / (1. + exp(-n * 5.2));
+  // The lock's grain, the silk's (js/light.js) over what is drawn: a little more light far oftener than less, and specks of the next colour,
+  // green in the dark and gold where it is bright. Its size is the page's, whatever the screen's dots; it holds still on the screen.
+  // Its noise and the way it is mixed are from Paper Shaders 0.0.84's grain-gradient, Copyright 2026 Paper, Apache License 2.0 (vendor/paper/LICENSE); changed here.
+  const GRAIN = `vec3 permute(vec3 x) { return mod(((x * 34.) + 1.) * x, 289.); }
+    float snoise(vec2 v) {
+      const vec4 C = vec4(.211324865405187, .366025403784439, -.577350269189626, .024390243902439);
+      vec2 i = floor(v + dot(v, C.yy)), x0 = v - i + dot(i, C.xx), i1 = (x0.x > x0.y) ? vec2(1., 0.) : vec2(0., 1.);
+      vec4 x12 = x0.xyxy + C.xxzz; x12.xy -= i1; i = mod(i, 289.);
+      vec3 p = permute(permute(i.y + vec3(0., i1.y, 1.)) + i.x + vec3(0., i1.x, 1.));
+      vec3 m = max(.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.); m = m * m; m = m * m;
+      vec3 x = 2. * fract(p * C.www) - 1., h = abs(x) - .5, a0 = x - floor(x + .5);
+      m *= 1.79284291400159 - .85373472095314 * (a0 * a0 + h * h);
+      return 130. * dot(m, vec3(a0.x * x0.x + h.x * x0.y, a0.yz * x12.xz + h.yz * x12.yw));
     }
-    vec3 grains(vec3 c, vec2 p) {
-      vec3 dark = vec3(.0039, .0196, .0157), over = max(c - dark, 0.); float light = max(over.r, max(over.g, over.b));
-      if (light < .001) return c;
-      float much = min(.94, pow(light, .52)), on = smoothstep(-.28, .28, much - fine(p + 11.)), warm = step(.95, hash(p + 71.)) * hash(p + 131.); // a few toward soft yellow
-      return min(c, dark) + over * .3 + .7 * on * mix(over / light, vec3(1., .88, .56), warm * .4) * min(1., light / much * (1.04 + .35 * warm));
+    vec3 film(vec3 c, vec2 p, float much) { // p: in the page's pixels
+      float base = snoise(p * .975), edge = base * (.45 + .55 * snoise(p * .3375)), speck = max(base - .38, 0.), light = clamp(dot(c, vec3(.3, .55, .15)) * 1.5, 0., 1.);
+      edge *= edge < 0. ? .45 : 1.;
+      vec3 next = mix(vec3(.09, .36, .27), vec3(1., .78, .40), smoothstep(.12, .60, light));
+      return max(c * (1. + .95 * much * edge) + next * (1.2 * much * speck * (.03 + .9 * light * (1. - .5 * light)) + .085 * max(edge, 0.)), 0.);
     }`;
   const FRAGMENT = `#version 300 es
     precision highp float;
     in vec3 world, way, own; flat in vec3 lamp; flat in float stuff; out vec4 o;
-    uniform vec2 arm[48]; uniform int corners; uniform float red, green, group, open, above; uniform mat3 aside; uniform float pull; uniform float eye; // group: 2 the frame, 1 the door itself, -1 a rod, -2 the works on its other side; aside: how the part is turned; pull: how far the bars are drawn back
+    uniform vec2 arm[48]; uniform int corners; uniform float red, green, group, open, above, dot1; uniform mat3 aside; uniform float pull; uniform float eye; // group: 2 the frame, 1 the door itself, -1 a rod, -2 the works on its other side; aside: how the part is turned; pull: how far the bars are drawn back
     float box(vec2 p, vec2 c, vec2 h) { vec2 d = abs(p - c) - h; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
     float plate(vec2 p) {
       p.y = abs(p.y); float d = 1e9, s = 1.; // its lower half is its upper one's mirror image
@@ -199,7 +206,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
       return s;
     }
     float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-    ${GRAINS}
+    ${GRAIN}
     float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y); }
     float room(vec3 r) { // what the metal sees around it: a wide light above on the left, a strip on the left, a dark floor
       float up = dot(r, normalize(vec3(-.42, .72, .55)));
@@ -263,7 +270,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
         if (group > 1.5 && m != ${LIP}) c *= mix(.16, 1., smoothstep(-84., -10., own.z)); // the way in gets darker
         if (m == ${LIP}) c = mix(mix(c, vec3(.06, .01, .02), red), vec3(.01, .05, .03), green);
       }
-      c += glow; o = vec4(above > .5 ? grains(c, floor(gl_FragCoord.xy)) : c, 1.);
+      c += glow; o = vec4(above > .5 ? film(c, gl_FragCoord.xy / dot1, .5) : c, 1.); // half as much on the steel, whose own marks stay
     }`;
 
   const turnZ = (t) => { const c = Math.cos(t), s = Math.sin(t); return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; };
@@ -283,7 +290,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
     gl.useProgram(prog);
-    const at = (n) => gl.getUniformLocation(prog, n), u = Object.fromEntries(['place', 'view', 'red', 'green', 'group', 'open', 'above', 'aside', 'pull', 'corners', 'arm', 'eye'].map((n) => [n, at(n)]));
+    const at = (n) => gl.getUniformLocation(prog, n), u = Object.fromEntries(['place', 'view', 'red', 'green', 'group', 'open', 'above', 'aside', 'pull', 'corners', 'arm', 'eye', 'dot1'].map((n) => [n, at(n)]));
     const s = solids(), all = [], runs = {};
     const add = (name, list) => { runs[name] = [all.length / 7, list.length / 7]; for (const x of list) all.push(x); };
     add('frame', s.frame); add('hinges', s.hinges); add('door', s.door); for (const n of ['bolt', 'link', 'crank', 'back']) add(n, s[n]); add('wheel', s.wheel); s.rods.forEach((r, i) => add('rod' + i, r));
@@ -313,7 +320,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
       if (!w || gl.isContextLost()) return;
       if (canvas.width !== w || canvas.height !== w) { canvas.width = w; canvas.height = w; }
       gl.viewport(0, 0, w, w); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.uniform2f(u.view, across / 2, across / 2); gl.uniform1f(u.red, now.red); gl.uniform1f(u.green, now.green); gl.uniform1f(u.open, Math.min(1, Math.abs(now.swing) * 4)); gl.uniform1f(u.pull, now.back); gl.uniform1f(u.eye, FAR);
+      gl.uniform2f(u.view, across / 2, across / 2); gl.uniform1f(u.dot1, Math.min(root.devicePixelRatio || 1, 3)); gl.uniform1f(u.red, now.red); gl.uniform1f(u.green, now.green); gl.uniform1f(u.open, Math.min(1, Math.abs(now.swing) * 4)); gl.uniform1f(u.pull, now.back); gl.uniform1f(u.eye, FAR);
       const door = swung(now.swing);
       draw('frame', shift(0, 0, 0), 2);
       draw('hinges', shift(0, 0, 0), 0);
@@ -330,7 +337,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
     precision highp float;
     uniform vec2 size, door; uniform float side, dot1; out vec4 o; // the door's middle and its square, and one of the page's pixels, in the picture's
     float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-    ${GRAINS}
+    ${GRAIN}
     float grain(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y); }
     float bell(float x) { return exp(-x * x); }
     void main() {
@@ -368,7 +375,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
       }
       c = mix(vec3(.0039, .0196, .0157), c, bell(p.x / 1.5)) * mix(1., .0, smoothstep(.62, .80, p.y)) + vec3(.0039, .0196, .0157) * smoothstep(.55, .80, p.y);
       if (length(p) < .35) { o = vec4(0.); return; } // the doorway: the app is behind it
-      o = vec4(grains(c, floor(at)) + (hash(at) + hash(at + 57.) - 1.) / 255., 1.); // so that the dark has no rings
+      o = vec4(film(c, at / dot1, 1.) + (hash(at) + hash(at + 57.) - 1.) / 255., 1.); // so that the dark has no rings
     }`;
   /** Draws the room on `canvas`, once: the page's own colour at its foot. Its doorway is open. Whether the phone could. */
   function room(canvas, { side, mid, at }) {
