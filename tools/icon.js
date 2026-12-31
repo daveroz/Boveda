@@ -1,9 +1,10 @@
-/* Budgetwise's icon: the vault's round door on a banknote's green, all of it white, its parts told apart by the gaps between them, and a gold wheel.
+/* Budgetwise's icon: the vault's round door on a banknote's green, in soft pale steel, with a gold wheel.
  *
  *     node tools/icon.js [<file.png>]      writes the app's icons, or one 512 px picture of it (needs Playwright and its Chromium)
  *
- * It is the lock's own door (js/vault.js), flat, drawn the way all of Nova's icons are: white that fades to a tint of the ground, one part in
- * the accent and a soft shade. The themed icon is the same drawing in one colour.
+ * It is the lock's own door (js/vault.js), made simpler and thicker to be read small: a plate for its arm, a larger wheel, rounder rods; the level
+ * rod runs under the arm. Every part is lit alike, white at its head and steel at its foot, with a soft edge, and shades what it lies on.
+ * The themed icon is the same shapes in one colour, with gaps between them.
  * Its units are 512 across what launchers show, about the middle 72 dp of the adaptive icon's 108.
  */
 'use strict';
@@ -11,31 +12,42 @@ const { chromium } = require('playwright');
 const path = require('path');
 const ROOT = path.join(__dirname, '..'), RES = path.join(ROOT, 'android/app/src/main/res');
 const V = require('../js/vault.js'); // the door itself, shared with the app's lock
-const { X, Y, WHEEL, RIM, HUB, REACH, SPOKES, TILT, RING, disc } = V, BARRELS = [...V.HINGES, ...V.PIVOTS];
+const { X, Y, RING, SPOKES, disc } = V, WHEEL = 60, RIM = 15, HUB = 22; // the wheel: the middle of its rim, how thick that is, and its hub
 const PLACE = [272, 256], SIZE = 1.03; // what stands in the icon's middle: the wheel
 const ON = `translate(256 256) scale(${SIZE}) translate(${-PLACE[0]} ${-PLACE[1]})`;
 const box = (x, y, w, h, r) => `M${x + r},${y}h${w - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${h - 2 * r}a${r},${r} 0 0 1 -${r},${r}h-${w - 2 * r}a${r},${r} 0 0 1 -${r},-${r}v-${h - 2 * r}a${r},${r} 0 0 1 ${r},-${r}z`;
 const turned = (turn, from, to, w, r = 3) => ({ turn: turn - 90, d: box(X - w / 2, Y + from, w, to - from, r) }); // a bar from the middle outwards
-const GAP = 6;
-const LAYERS = [ // back to front, each cut out of what lies under it with a gap around it; turn: degrees about the door's middle
-  [{ d: disc(RING[1]) + disc(RING[0] - 1) }, { d: disc(V.DOOR - 1) }],
-  [{ d: V.ARM }],
-  V.RODS.flatMap((t) => [turned(t, WHEEL, REACH, 12), turned(t, V.CATCH[0], V.CATCH[1], 26)]),
-  BARRELS.map(([x, y, w, h]) => ({ d: box(x - w / 2 - 2, y + 2, w + 4, h - 4, 4) })),
+const rod = (t) => [turned(t, WHEEL, 160, 17, 4), turned(t, 145, 174, 31, 7)];
+const PLATE = V.ARM.replace(/L272 139L272 178.*L272 334L272 373/, 'L260 139a12,12 0 0 1 12,12V361a12,12 0 0 1 -12,12').replace(/^M114 122/, 'M137 122a6,6 0 0 0 -6,6V163').replace(/L114 390L114 349L137 349/, 'L137 390a6,6 0 0 1 -6,-6V349L137 349').replace(/L137 163L114 163Z$/, 'L131 163Z').replace('V163L175.03 122', 'V163M137 122L175.03 122');
+const LAYERS = [ // back to front; turn: degrees about the door's middle
+  { paint: 'steel', parts: [{ d: disc(RING[1]) }], one: [{ d: disc(RING[1]) + disc(RING[0]) }] },
+  { paint: 'groove', parts: [{ d: disc(RING[0] - 1) }], one: [], sunk: true },
+  { paint: 'steel', parts: [{ d: disc(V.DOOR - 2) }] },
+  { paint: 'steel', parts: rod(180) },
+  { paint: 'steel', parts: [{ d: PLATE }] },
+  { paint: 'steel', parts: [...rod(-45), ...rod(45)] },
+  { paint: 'steel', parts: V.HINGES.map(([x, y, w, h]) => ({ d: box(x - (w === 24 ? 17 : 15), y + 1, w === 24 ? 34 : 30, h - 3, 7) })) },
+  { paint: 'well', parts: [{ d: disc(WHEEL + RIM / 2 + 3) }], one: [], sunk: true },
+  { paint: 'gold', parts: [...Array.from({ length: SPOKES }, (_, i) => turned(i * 360 / SPOKES, 0, WHEEL, 11)), { d: disc(WHEEL + RIM / 2) + disc(WHEEL - RIM / 2) }, { d: disc(HUB) }] },
 ];
-const RIMS = disc(WHEEL + RIM / 2 + 1), WHEELS = [...Array.from({ length: SPOKES }, (_, i) => turned(TILT + i * 360 / SPOKES, 0, WHEEL, 8)), { d: RIMS + disc(WHEEL - RIM / 2 - 1) }, { d: disc(HUB - 4) }];
 const DEFS = `<defs>${V.blend('ground', 'x1="0" x2="0" y1="0" y2="512"', [[0, '#1F5136'], [1, '#07170E']])}
-  ${V.blend('white', `x1="0" x2="0" y1="${Y - 150}" y2="${Y + 165}"`, [[0, '#FFFFFF'], [.35, '#FDFEFD'], [.6, '#F1FAF4'], [.82, '#DDF1E5'], [1, '#CBE8D7']])}
-  ${V.blend('accent', `x1="${X - 45}" x2="${X + 45}" y1="${Y - 50}" y2="${Y + 50}"`, [[0, '#FFDF92'], [1, '#D09A3A']])}
+  ${V.blend('steel', `x1="0" x2="0" y1="${Y - 165}" y2="${Y + 165}"`, [[0, '#FFFFFF'], [.3, '#F1F5F5'], [.65, '#CFD9DA'], [1, '#A3B2B5']])}
+  ${V.blend('groove', `x1="0" x2="0" y1="${Y - 145}" y2="${Y + 145}"`, [[0, '#8FA0A3'], [1, '#6C7E82']])}
+  ${V.blend('well', `x1="0" x2="0" y1="${Y - 70}" y2="${Y + 70}"`, [[0, '#0A2016'], [1, '#143524']])}
+  ${V.blend('gold', `x1="0" x2="0" y1="${Y - 68}" y2="${Y + 68}"`, [[0, '#FFD777'], [.5, '#F2BC55'], [1, '#DB9A38']])}
+  <filter id="part" filterUnits="userSpaceOnUse" x="-20" y="-20" width="560" height="560" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="1.6"/><feOffset dy="2.6"/><feComposite in="SourceAlpha" operator="out" result="head"/><feFlood flood-color="#FFF" flood-opacity=".85"/><feComposite in2="head" operator="in" result="light"/>
+    <feGaussianBlur in="SourceAlpha" stdDeviation="2.6"/><feOffset dy="-3.4"/><feComposite in="SourceAlpha" operator="out" result="foot"/><feFlood flood-color="#33464A" flood-opacity=".42"/><feComposite in2="foot" operator="in" result="dark"/>
+    <feMorphology in="SourceAlpha" operator="dilate" radius="1.6"/><feGaussianBlur stdDeviation="3.6"/><feOffset dy="3"/><feComponentTransfer result="cast"><feFuncR type="linear" slope="0" intercept=".05"/><feFuncG type="linear" slope="0" intercept=".13"/><feFuncB type="linear" slope="0" intercept=".12"/><feFuncA type="linear" slope=".72"/></feComponentTransfer>
+    <feMerge><feMergeNode in="cast"/><feMergeNode in="SourceGraphic"/><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge></filter>
   <filter id="shade" filterUnits="userSpaceOnUse" x="-60" y="-60" width="640" height="640" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="13" stdDeviation="13" flood-color="#000" flood-opacity=".4"/></filter></defs>`;
 const shape = ({ d, turn }, more) => `<path d="${d}" fill-rule="evenodd"${more}${turn === undefined ? '' : ` transform="rotate(${turn} ${X} ${Y})"`}/>`;
-// parts of one light are one shape, so the light runs over them as a whole and none shades its neighbour
-const all = (parts, more) => parts.map((p) => shape(p, more)).join(''), OUT = ` fill="#000" stroke="#000" stroke-width="${GAP * 2}" stroke-linejoin="round"`;
-const MASKS = `<mask id="m-white" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">${LAYERS.map((parts, i) => (i ? all(parts, OUT) : '') + all(parts, ' fill="#FFF"')).join('')}${shape({ d: RIMS }, OUT)}</mask>
-  <mask id="m-accent" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">${all(WHEELS, ' fill="#FFF"')}</mask>`;
-const lit = (name, fill, more = '') => `<g${more}><rect width="512" height="512" fill="${fill}" mask="url(#m-${name})"/></g>`, SHADE = ' filter="url(#shade)"';
-const MARK = `<g transform="${ON}">${MASKS}${lit('white', 'url(#white)', SHADE)}${lit('accent', 'url(#accent)', SHADE)}</g>`;
-const ONE = `<g transform="${ON}">${MASKS}${lit('white', '#FFF')}${lit('accent', '#FFF')}</g>`; // for themed icons
+const all = (parts, more) => parts.map((p) => shape(p, more)).join(''), WHITE = ' fill="#FFF"';
+const mask = (id, inner) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">${inner}</mask>`, through = (id, fill) => `<rect width="512" height="512" fill="${fill}" mask="url(#${id})"/>`;
+// the parts of a layer are one shape, so its light runs over them as a whole
+const MARK = `<g transform="${ON}"><g filter="url(#shade)">${LAYERS.map(({ paint, parts, sunk }, i) => `${mask('m' + i, all(parts, WHITE))}<g${sunk ? '' : ' filter="url(#part)"'}>${through('m' + i, `url(#${paint})`)}</g>`).join('')}</g></g>`;
+const GAP = ' fill="#000" stroke="#000" stroke-width="12" stroke-linejoin="round"';
+const ONE = `<g transform="${ON}">${mask('one', LAYERS.map(({ parts, one = parts, paint }, i) => (i && one.length ? all(paint === 'gold' ? [{ d: disc(WHEEL + RIM / 2) }] : one, GAP) : '') + all(one, WHITE)).join(''))}${through('one', '#FFF')}</g>`; // for themed icons
 const GROUND = '<rect x="-128" y="-128" width="768" height="768" fill="url(#ground)"/>';
 const SHOWN = [0, 512], WHOLE = [-128, 768];
 
@@ -46,7 +58,7 @@ const SHOWN = [0, 512], WHOLE = [-128, 768];
     await page.setContent(`<style>html,body{margin:0;background:none}svg{display:block;border-radius:${round * 100}%}</style><svg width="${px}" height="${px}" viewBox="${view[0]} ${view[0]} ${view[1]} ${view[1]}">${DEFS}${back ? GROUND : ''}${door}</svg>`);
     await page.screenshot({ path: file, omitBackground: true });
   };
-  if (process.argv[2]) await draw(process.argv[2], 512, { round: .22 });
+  if (process.argv[2]) await draw(process.argv[2], +process.argv[3] || 512, { round: .22 });
   else {
     for (const [dpi, k] of [['mdpi', 1], ['hdpi', 1.5], ['xhdpi', 2], ['xxhdpi', 3], ['xxxhdpi', 4]]) {
       const to = (name) => path.join(RES, `mipmap-${dpi}`, name + '.png');
