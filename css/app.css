@@ -160,6 +160,7 @@ h1, h2, p { margin: 0; }
 .reels > span { position: absolute; top: 0; margin-left: 0.5em; height: calc(100% - 0.22em); }
 .reels > span > span { display: block; height: 100%; }
 .reels i { display: block; height: 100%; font-style: normal; white-space: pre; }
+.reels .by { opacity: 0.4; text-align: center; } /* one that only passes */
 
 
 /* ------------------------------------------------------------------ buttons */

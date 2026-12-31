@@ -52,14 +52,21 @@
 
   // ---------------------------------------------------------------- numbers that roll
   /*
-   * A figure changes as a car's speed does: in each place the old digit leaves upwards while the new one comes up from
-   * below, both soft at the edges, quick at first and slow to settle, the last place a moment ahead of the first. A
-   * digit that stays the same stays still; an amount that falls rolls the other way. No digit is passed on the way, so
-   * no amount is ever shown that isn't one. The figure itself is on the page all along (unseen until its digits have
+   * A figure changes as a car's speed does: in each place the old digit leaves upwards and the ones before the new one
+   * switch by, all soft at the edges, quick at first and slow to settle, the last place a moment ahead of the first. A
+   * digit that stays the same stays still; an amount that falls rolls the other way. Those that only pass are dim, so
+   * that no amount is ever read that isn't one. The figure itself is on the page all along (unseen until its digits have
    * settled): nothing around it moves, it is read aloud whole, and each digit is drawn on the very spot it will have.
    */
   const AHEAD = 26; // ms each place starts after the one to its right
   const turn = (t) => 1 - Math.pow(1 - t, 3.5);
+  const digit = (c) => c >= '0' && c <= '9';
+  /** The digits a place passes on its way from `a` to `b`, up or down: at most `most`, the last ones before `b`. */
+  function passed(a, b, down, most) {
+    if (!digit(b)) return [];
+    const back = down ? 1 : 9, between = digit(a) ? ((down ? a - b : b - a) + 10) % 10 - 1 : most; // from an empty place, as many as it may
+    return Array.from({ length: Math.min(most, between) }, (_, i) => String((+b + back * (i + 1)) % 10)).reverse();
+  }
   const rolls = new Set();
   /** Where each character of a text stands, in px across the window. */
   function places(text) {
@@ -96,7 +103,9 @@
     for (let k = 0; k < Math.max(n, m); k++) {
       const s = { k, i: n - 1 - k, j: m - 1 - k, reel: make(), strip: make(), dx: 0 }, a = s.j >= 0 ? was[s.j] : '', b = s.i >= 0 ? to[s.i] : '';
       s.moves = a !== b;
-      for (const ch of !s.moves ? [b] : c.down ? [b, a] : [a, b]) { const d = document.createElement('i'); d.textContent = ch; s.strip.append(d); }
+      const by = s.moves ? passed(a, b, c.down, Math.max(2, 4 - k)) : [], cells = s.moves ? [a, ...by, b] : [b];
+      s.steps = cells.length - 1;
+      cells.forEach((ch, x) => { const d = document.createElement('i'); d.textContent = ch; if (x && x < s.steps) d.className = 'by'; s.strip[c.down ? 'prepend' : 'append'](d); });
       s.reel.append(s.strip); reels.append(s.reel); c.strips.push(s);
     }
     place(c); show(c, 0);
@@ -109,7 +118,7 @@
     for (const s of c.strips) {
       const t = Math.max(0, Math.min(1, (ms - s.k * c.late) / Math.max(200, c.dur - s.k * c.late))), k = turn(t);
       if (t < 1) done = false;
-      if (s.moves) s.strip.style.transform = `translateY(${-100 * (c.down ? 1 - k : k)}%)`;
+      if (s.moves) s.strip.style.transform = `translateY(${-100 * s.steps * (c.down ? 1 - k : k)}%)`;
       if (s.dx) s.reel.style.transform = `translateX(${s.dx * (1 - k)}px)`;
     }
     return done;
