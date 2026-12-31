@@ -46,9 +46,8 @@ every one, so families can be swapped step for step.
 **The lock.** The Android app opens with your fingerprint. The vault's door (`js/vault.js`, the icon's in full, made
 solid with WebGL in `js/door.js`; flat where the phone can't) stands on a wall in a dark room, under one lamp, over the whole app, above the sensor (`js/lock.js`; the asking
 and whether it is locked are Android's, in `MainActivity`, which listens to the sensor itself so that no window covers the door, and leaves
-it to the phone's own sheet where it can't). The right finger turns the wheel, draws the rods back and swings the door
-wide on the app's own silk; the eye goes in, and all of it falls to grain,
-which gathers into the page as it stands (`js/grain.js`); a wrong one makes the wheel jerk, the door shake and its groove light red. It locks when the app opens and after
+it to the phone's own sheet where it can't). The right finger turns the light round the door green,
+turns the wheel, draws the rods back and swings the door open while the vault fades and the page comes in, its amounts rolling; a wrong one makes the light blink red, and nothing moves. It locks when the app opens and after
 more than a minute away. The phone's PIN, pattern or password always works too; on a phone with no screen lock there is
 nothing to ask, so it opens. Settings turns it off. While it is on, the list of recent apps shows no figures (Android 13 and later).
 

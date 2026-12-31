@@ -334,9 +334,8 @@
       } else if (other && !(art.rests && moving())) draw();
       go();
     }
-    const drawn = (fn) => { if (!off && art && home && home.isConnected) { size(); draw(); fn(canvas); } };
     const rest = () => { if (canvas) canvas.remove(); home = null; };
-    return { place, go, rest, drawn, ready: () => off || !!art || !asked };
+    return { place, go, rest };
   }
 
   const pictures = [
@@ -437,7 +436,5 @@
     art.draw(0, [w, h]);
     return canvas.toDataURL('image/webp', .86);
   }
-  /** Each living picture on the page that shows, just drawn, as only then can it be copied (js/grain.js). */
-  const drawn = (fn) => pictures.forEach((x) => x.drawn(fn));
-  root.Light = { place, still, spray, drawn, ready: () => pictures.every((x) => x.ready()) };
+  root.Light = { place, still, spray };
 })(window);
