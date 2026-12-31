@@ -267,7 +267,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
         float lean = abs(dot(aside[2], normalize(way))), eased = m == ${LIP} || m == ${HOLE} ? 0. : smoothstep(.35, .62, lean) * (1. - smoothstep(.80, .95, lean)), round2 = m == ${BRIGHT} ? 1. : 0.;
         vec3 left = vec3(-262., folds.x, 70.) - world, right = vec3(262., folds.y, 70.) - world;
         float a = folds.z / (1. + dot(left, left) / 26000.), b = folds.w / (1. + dot(right, right) / 26000.); left = normalize(left); right = normalize(right);
-        vec3 gold2 = vec3(.98, .86, .58), pale = vec3(.72, .92, .74), own2 = m == ${GOLD} ? vec3(1., .74, .36) : vec3(1.);
+        vec3 gold2 = vec3(.95, .88, .60), pale = vec3(.72, .92, .74), own2 = m == ${GOLD} ? vec3(1., .74, .36) : vec3(1.);
         c += base * (gold2 * a * max(dot(n, left), 0.) + pale * b * max(dot(n, right), 0.)) * .22 * mix(.6, 1., lit);
         c += own2 * (gold2 * a * pow(max(dot(n, normalize(left + v)), 0.), 22.) + pale * b * pow(max(dot(n, normalize(right + v)), 0.), 22.)) * (.06 + 1.05 * round2);
         vec2 out3 = normalize(n.xy + 1e-4);
@@ -276,6 +276,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
           vec3 back = reflect(-v, n);
           c = c * mix(.62, 1., smoothstep(-.35, .55, back.y)) + vec3(1., .80, .42) * falls * dark * gloss * (.55 * smoothstep(.62, .80, back.y) * (1. - smoothstep(.93, 1., back.y)) + .10 * smoothstep(.45, .9, -back.y));
         }
+        if (m == ${LIP}) c += vec3(1., .70, .30) * (1. - red) * (1. - green) * (1. - open) * (.03 + .75 * exp(-pow(own.x / 30., 2.)) * step(own.y, 0.) + .07 * smoothstep(40., -150., own.y)); // a warm light inside the vault, low in its middle, shows through the gap
         c = c / (1. + .32 * c);
         if (group > 1.5 && m != ${LIP}) c *= mix(.16, 1., smoothstep(-84., -10., own.z)); // the way in gets darker
         if (m == ${LIP}) c = mix(mix(c, vec3(.06, .01, .02), red), vec3(.01, .05, .03), green);
@@ -327,7 +328,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
     function show(next) {
       now = { ...now, ...next };
       const w = Math.round(canvas.clientWidth * Math.min(root.devicePixelRatio || 1, 3));
-      if (!w || gl.isContextLost()) return;
+      if (!w || gl.isContextLost()) return now;
       if (canvas.width !== w || canvas.height !== w) { canvas.width = w; canvas.height = w; }
       gl.viewport(0, 0, w, w); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform2f(u.view, across / 2, across / 2); gl.uniform1f(u.dot1, Math.min(root.devicePixelRatio || 1, 3)); gl.uniform4fv(u.folds, now.folds); gl.uniform1f(u.red, now.red); gl.uniform1f(u.green, now.green); gl.uniform1f(u.open, Math.min(1, Math.abs(now.swing) * 4)); gl.uniform1f(u.pull, now.back); gl.uniform1f(u.eye, FAR);
@@ -338,33 +339,20 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
       if (now.swing) works(door, now.back);
       V.RODS.forEach((t, i) => { const a = -t * Math.PI / 180; draw('rod' + i, times(door, shift(-now.back * Math.cos(a), -now.back * Math.sin(a), 0)), -1); });
       draw('wheel', times(door, turnZ(now.turn)), 0);
+      return now;
     }
     return { show };
   }
   // ---------------------------------------------------------------- the room it stands in
   const FLOOR = .406; // where the wall meets the floor, just under the door: in the door's squares, from its middle down
-  // The silk on the wall is the page's own (js/light.js), its folds larger and fewer, and dark behind the vault; in units of 879 across, the door's middle at 448, 518.
-  /** How light the silk is at a place and a moment (seconds), before the vault's dark: the shader's `cloth`, for the few places the door asks about. */
-  function cloth(x, y, t) {
-    const part = (v) => v - Math.floor(v), hash = (a, b, c) => { let p = [part(a * .1031), part(b * .1031), part(c * .1031)]; const d = p[0] * (p[2] + 31.32) + p[1] * (p[1] + 31.32) + p[2] * (p[0] + 31.32); p = p.map((v) => v + d); return part((p[0] + p[1]) * p[2]); };
-    const qx = x * .365, qy = y * .365 + 34, rx = qx * .921 + qy * .389, ry = qy * .921 - qx * .389, first = Math.floor(ry / 118);
-    let v = 0;
-    for (let i = first - 1; i < first + 4; i++) {
-      const h = hash(i + 20, 3, 7), g = hash(i + 20, 9, 2), a = rx * (.0085 + .003 * h) + 6.28 * g + t * (.29 + .14 * h), b = rx * .0047 + 2.6 * i - t * .24, lean = 20 * (.0085 * Math.cos(a) + .0037 * Math.cos(b));
-      const d = (ry - (i + .35 * (h - .5)) * 118 - 20 * (Math.sin(a) + .8 * Math.sin(b))) / Math.sqrt(1 + lean * lean), on = .42 + .58 * (.5 + .5 * Math.sin(rx * .0105 + 4 * g + 1.9 * i + t * .31));
-      v = Math.max(v, (.5 + .16 * g) * on * Math.exp(-Math.pow(Math.abs(d) / (d > 0 ? 30 * (.8 + .5 * h) : 62 * (.8 + .5 * g)), d > 0 ? 1.7 : 1.4)));
-    }
-    return v;
-  }
-  /** What of the silk's light reaches the door from its left and from its right at a moment: how high each comes from (the door's units, up), then how strong each is. */
+  /** What of the shafts' light reaches the door from its left and from its right at a moment (seconds), as the shader below throws them: how high each comes from (the door's units, up), then how strong each is. */
   function folds(t) {
-    const side = (x) => {
-      let all = 0, high = 0;
-      for (let y = 230; y <= 730; y += 50) { const v = Math.pow(cloth(x, y, t) / .6, 2); all += v; high += v * (518 - y) / 1.245; }
-      return [high / (all + .2), Math.min(1.25, all / 3.2)];
+    const swing = (a, w) => Math.sin(a + t * w) - Math.sin(a), side = (x, at, steep, tall, middle, reach, n) => {
+      const y = at[1] + (steep + .035 * swing(n * 1.7, .31)) * (x - at[0]) + 20 * swing(n * 2.3, .37) - tall * .4, along = (x - middle - 60 * swing(n * 3.1, .27)) / reach;
+      return [(518 - y) / 1.245, Math.exp(-along * along)];
     };
-    const [a, b] = [side(110), side(800)];
-    return [a[0], b[0], a[1], b[1]];
+    const a = side(110, [0, 520], .56, 95, 55, 135, 5), b = side(800, [803, 615], .44, 58, 835, 120, 7);
+    return [a[0], b[0], a[1] * .95, b[1] * .85];
   }
   const START = `#version 300 es
     precision highp float;
@@ -373,56 +361,86 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
     uniform vec2 size; uniform float dot1; out vec4 o;
     ${GRAIN}
     void main() { vec2 p = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / dot1; float base = snoise(p * .975); o = vec4(vec2(base, base * (.45 + .55 * snoise(p * .3375))) * .5 + .5, 0., 1.); }`; // the grain holds still: worked out once
+  const DEEP = 420, WIDTH = 620; // how much of the door the floor mirrors, in the door's units: down, and across (its canvas, js/lock.js)
+  /** The door as brushed stone mirrors it: x across, and down from where it stands. What stands low is short and clear, what stands high is long and soft. */
+  const MIRROR = START + `
+    uniform sampler2D seen; uniform vec2 size; uniform float dots; out vec4 o; // dots: of the door's picture, for each of its units
+    void main() {
+      float x = gl_FragCoord.x / size.x, e = gl_FragCoord.y / size.y * ${DEEP}.; vec4 sum = vec4(0.); float all = 0.;
+      for (int i = 0; i < 24; i++) {
+        float k = (float(i) + .5) / 12. - 1., high = (e + 9.) * exp(k * .95) - 9., w = exp(-k * k * 2.6); // how high up the door the light comes from
+        vec4 c = textureLod(seen, vec2(x, .5 + (high - ${FLOOR * 420}) / ${WIDTH}.), log2(max(1., dots * (2.2 + .05 * e))));
+        float light = dot(c.rgb, vec3(.3, .55, .15)), warm = max(c.r - c.b, 0.);
+        sum += vec4(c.rgb * (.35 + 1.5 * light + 2.6 * warm), c.a) * w; all += w; // the brightest is what a dull mirror shows
+      }
+      o = vec4(sqrt(clamp(sum.rgb / all * .5, 0., 1.)), sum.a / all);
+    }`;
   const ROOM = START + `
-    uniform vec2 size, door; uniform float side, dot1, t; uniform sampler2D noise; out vec4 o; // the door's middle and its square, and one of the page's pixels, in the picture's
+    uniform vec2 size, door; uniform float side, dot1, t; uniform sampler2D noise, mirror; uniform vec3 inside; out vec4 o; // inside: the light that leaves the vault; the door's middle and its square, and one of the page's pixels, in the picture's
     float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     ${GRAIN}
     float bell(float x) { return exp(-x * x); }
-    vec3 silk(float v) { // from the dark to the light: deep green, pale green, and at its brightest soft gold
-      const vec3 C[8] = vec3[8](vec3(.010, .040, .035), vec3(.040, .115, .097), vec3(.110, .275, .228), vec3(.240, .415, .330), vec3(.375, .550, .440), vec3(.515, .680, .540), vec3(.720, .780, .620), vec3(.870, .840, .670));
-      float at = clamp(v, 0., 1.) * 7.; int n = min(int(at), 6); return mix(C[n], C[n + 1], smoothstep(0., 1., at - float(n)) * .4 + (at - float(n)) * .6);
+    vec3 silk(float v) { // from the dark to the light, all of one emerald
+      const vec3 C[10] = vec3[10](vec3(.005, .045, .038), vec3(.018, .090, .074), vec3(.048, .160, .122), vec3(.110, .270, .205), vec3(.180, .365, .275), vec3(.275, .485, .365), vec3(.365, .580, .435), vec3(.480, .690, .525), vec3(.610, .760, .580), vec3(.780, .840, .650));
+      float at = clamp(v, 0., 1.) * 9.; int n = min(int(at), 8); return mix(C[n], C[n + 1], at - float(n));
     }
-    float hash3(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
-    float cloth(vec2 at) { // long folds falling side by side, each with its own sway, width and light
-      vec2 q = at * .365 + vec2(0., 34.), r = vec2(q.x * .921 + q.y * .389, q.y * .921 - q.x * .389); // x along the folds, y across them
-      float v = 0., first = floor(r.y / 118.);
-      for (int n = -1; n < 4; n++) { // the ones near enough to be seen here
-        float i = first + float(n), h = hash3(vec3(i + 20., 3., 7.)), g = hash3(vec3(i + 20., 9., 2.));
-        float a = r.x * (.0085 + .003 * h) + 6.28 * g + t * (.29 + .14 * h), b = r.x * .0047 + 2.6 * i - t * .24, lean = 20. * (.0085 * cos(a) + .0037 * cos(b));
-        float d = (r.y - (i + .35 * (h - .5)) * 118. - 20. * (sin(a) + .8 * sin(b))) / sqrt(1. + lean * lean), on = .42 + .58 * (.5 + .5 * sin(r.x * .0105 + 4. * g + 1.9 * i + t * .31));
-        v = max(v, (.5 + .16 * g) * on * exp(-pow(abs(d) / (d > 0. ? 30. * (.8 + .5 * h) : 62. * (.8 + .5 * g)), d > 0. ? 1.7 : 1.4)));
-      }
-      return v;
+    float swing(float a, float w) { return sin(a + t * w) - sin(a); }
+    /** A shaft of light: a crisp edge below through (at.x, at.y), so steep, and melting upward; it is brightest near its middle, and wider the farther it has come. */
+    float shaft(vec2 p, vec2 at, float steep, float tall, float middle, float reach, float n) {
+      float w = p.x - at.x, d = p.y - at.y - (steep + .035 * swing(n * 1.7, .31)) * w - 20. * swing(n * 2.3, .37), along = (p.x - middle - 60. * swing(n * 3.1, .27)) / reach, wide = tall * (.75 + .5 * smoothstep(-1., 1., along));
+      float fine = 1. + .06 * sin(d * .07 + n * 5. + t * .4) * smoothstep(0., -30., d) + .03 * sin(d * .17 + n * 9. - t * .3) * smoothstep(0., -20., d); // and finer rays in it
+      return exp(-along * along) * fine * (d > 0. ? exp(-pow(d / (12. + .09 * tall + 10. * abs(along)), 1.4)) : exp(-pow(-d / wide, 1.25)));
     }
-    /** The silk as a projector throws it on the wall: how light, and how much of that is gold. */
-    vec2 thrown(float x, float y) {
-      float v = cloth(vec2(x, y)), dark = 1. - .72 * exp(-pow(length(vec2(x - 448., (y - 500.) * .95)) / 300., 4.)); // darker behind the vault
-      return vec2(1.06 * pow(v / .60, 2.), smoothstep(.42, .60, v)) * dark;
+    float wall(vec2 p, float top) {
+      vec2 u = p - vec2(0., .62 * (top + 94.)); // the upper shafts keep to the top of the screen
+      float v = .56 * shaft(u, vec2(93., 15.), .43, 150., 270., 270., 1.) + .30 * shaft(u, vec2(121., -106.), 1.05, 60., 200., 130., 2.);
+      v += .30 * shaft(u, vec2(392., 62.), .385, 60., 660., 300., 3.) + .16 * shaft(u, vec2(439., 175.), .53, 150., 560., 250., 4.);
+      v += .62 * shaft(p, vec2(0., 520.), .56, 95., 55., 135., 5.) + .38 * shaft(p, vec2(131., 674.), .56, 62., 120., 100., 6.);
+      v += .66 * shaft(p, vec2(803., 615.), .44, 58., 835., 120., 7.) + .32 * shaft(p, vec2(870., 700.), .54, 58., 868., 95., 8.);
+      return v * (1. - .55 * exp(-pow(length(vec2(p.x - 470., p.y - 540.)) / 262., 6.))) + .055 + .06 * bell((p.x - 90.) / 220.) * bell((p.y - 470.) / 170.) + .05 * bell((p.x - 800.) / 180.) * bell((p.y - 660.) / 130.);
+    }
+    float slab(float x, float a, float b, float soft) { return smoothstep(a - soft, a + soft, x) * (1. - smoothstep(b - soft, b + soft, x)); }
+    float streak(vec2 p) { vec2 i = vec2(floor(p.x), floor(p.y)); float f = p.x - i.x; return mix(hash(i + 11.), hash(i + vec2(12., 11.)), f * f * (3. - 2. * f)); } // the stone's brushing: long, thin, broken lines
+    /** A shaft lying on the floor, seen from where one stands: the nearer it comes, the wider and the softer it is. */
+    float lying(vec2 p, vec2 at, float steep, float tall, float middle, float reach, float n) {
+      float near = (p.y + 110.) / (at.y + 110.), d = (p.y - at.y - (steep + .03 * swing(n * 1.7, .31)) * (p.x - at.x)) / max(near, .15) - 13. * swing(n * 2.3, .37), along = (p.x - middle - 40. * swing(n * 3.1, .27)) / reach;
+      return exp(-along * along) * (d > 0. ? exp(-pow(d / (.20 * tall), 1.5)) : exp(-pow(-d / tall, 1.35)));
     }
     void main() {
       vec2 at = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y), p = (at - door) / side; // from the door's middle, down
       if (length(p) < .35) { o = vec4(0.); return; } // the doorway: the app is behind it
       float sill = door.y + ${FLOOR} * side;
-      // the light's own units: 879 across; 743 down to the floor, at the door's scale, and 1047 more to the foot of the screen
-      float x = at.x / size.x * 879., y = at.y < sill ? 743. + (p.y - ${FLOOR}) * 523. : 743. + (at.y - sill) / (size.y - sill) * 1047., top = 743. - (${FLOOR} + door.y / side) * 523., down = y - 743., light = .015, warm = 0.;
+      float x = at.x / size.x * 879., y = at.y < sill ? 743. + (p.y - ${FLOOR}) * 523. : 743. + (at.y - sill) / (size.y - sill) * 1047., top = 743. - (${FLOOR} + door.y / side) * 523., down = y - 743., light;
+      vec3 c;
       if (down < 0.) {
         float fall = y - top; // the lamp above the door
-        light += .48 * bell((x - 448.) / (48. + .10 * fall)) * exp(-fall / 105.) + .24 * bell((x - 448.) / (105. + .30 * fall)) * exp(-fall / 420.) + .05 * bell((x - 40.) / 120.) * exp(-fall / 90.);
-        vec2 on = thrown(x, y); light += on.x; warm += on.y;
+        light = wall(vec2(x, y), top) + .40 * bell((x - 410.) / (40. + .12 * fall)) * exp(-fall / 120.) + .20 * bell((x - 430.) / (120. + .30 * fall)) * exp(-fall / 430.);
+        light *= 1. - .45 * exp(down / 26.) * bell((x - 440.) / 330.);
+        c = silk(light);
       } else {
-        // the floor lies away from the projector: there the picture bends, runs long and flat, and the stone mirrors a little of the wall
-        vec2 on = thrown(x, 743. + down * .80), mirror = thrown(x + 14. * sin(down * .05), 743. - down * 1.5);
-        float dim = .34 + .30 * exp(-down / 200.); light += on.x * dim + mirror.x * .14 * exp(-down / 120.); warm += on.y * dim * .6;
+        // the polished floor lies toward us: by the wall it holds a flat, smeared glow of what is above it, and then the shafts run over it, flat far off and steeper near
+        float line = hash(vec2(3., floor(down / 2.2))), brushed = 1. + (.08 * (line - .5) + .42 * (streak(vec2(x / 130. + 40., down / 2.4)) - .5)) * exp(-down / 170.);
+        light = .062 * exp(-down / 330.) + .022;
+        light += (.21 * bell((x - 95. - 30. * swing(5., .29)) / 135.) * bell((down - 40.) / 62.) + .20 * bell((x - 850. - 30. * swing(7., .27)) / 150.) * bell((down - 34.) / 52.)) * brushed;
+        vec2 q = vec2(x, down);
+        light += (.42 * lying(q, vec2(0., 178.), -.27, 40., 20., 150., 5.) + .60 * lying(q, vec2(879., 236.), .31, 46., 860., 165., 7.)) * brushed;
+        light += .36 * lying(q, vec2(444., 462.), .36, 92., 500., 215., 9.) + .46 * lying(q, vec2(400., 960.), .62, 190., 455., 225., 10.);
+        c = silk(light);
+        // the vault in it: its own picture, upside down
+        float e = (p.y - ${FLOOR}) * 420., wide = p.x * 420.;
+        float grain = 1. + ((line - .5) * .14 + (streak(vec2(x / 74., down / 1.9)) - .5) * .52) * exp(-e / 160.);
+        vec4 door2 = abs(wide) < ${WIDTH / 2}. && e < ${DEEP}. ? textureLod(mirror, vec2(wide / ${WIDTH}. + .5, e / ${DEEP}.), 0.) : vec4(0.);
+        float far = exp(-pow(e / 250., 2.));
+        c = mix(c, vec3(.032, .066, .048), .78 * door2.a * far);
+        vec3 add = door2.rgb * door2.rgb * 2. * vec3(1.10, .98, .80) * (.50 + .22 * smoothstep(.10, -.02, door2.r - door2.b)) * far;
+        // and the light from inside it, on the stone right before the door
+        float core = slab(wide, -11. , 11., 2.8 + .04 * e) * (.72 + .28 * bell(wide / 9.));
+        add += inside * (core * (.62 * exp(-e / 29.) + .40 * exp(-e / 95.)) + .30 * bell(wide / (78. + .1 * e)) * (.70 * exp(-e / 11.) + .30 * exp(-e / 50.)) + .16 * (bell((wide - 19.) / (2.6 + .03 * e)) + .5 * bell((wide + 22.) / (5. + .03 * e))) * exp(-e / 34.));
+        c += add * grain;
       }
-      vec3 c = silk(light); c = mix(c, vec3(.92, .79, .56) * (.25 + .75 * light), clamp(warm, 0., 1.) * .62);
-      if (down > 0.) { // the polished floor: what stands on it, drawn down
-        float streak = .86 + .28 * hash(vec2(3., floor(down / 2.6))) * exp(-down / 60.);
-        float seen = bell((x - 446.) / (24. + .24 * down)) + .42 * bell((x - 440.) / (110. + .3 * down)) * exp(-down / 45.) + .24 * bell((x - 248.) / (16. + .12 * down)) + .10 * bell((x - 588.) / (20. + .12 * down));
-        c += vec3(.88, .70, .43) * seen * streak * (.80 * exp(-down / 62.) + .10 * exp(-down / 170.));
-      }
-      c += vec3(.50, .60, .44) * bell((at.y - sill) / (dot1 * .7)) * (.10 + .60 * bell((x - 440.) / 190.) + .22 * bell((x - 200.) / 160.)); // the floor's edge
+      c += vec3(.58, .64, .44) * bell((at.y - sill) / (dot1 * .8)) * (.34 + .50 * bell((x - 440.) / 200.)); // the floor's edge
       vec2 g = texelFetch(noise, ivec2(gl_FragCoord.xy), 0).rg * 2. - 1.;
-      o = vec4(film(c, g.x, g.y, .6) + (hash(at) + hash(at + 57.) - 1.) / 255., 1.); // so that the dark has no rings
+      o = vec4(film(c, g.x, g.y, .5) + (hash(at) + hash(at + 57.) - 1.) / 255., 1.); // so that the dark has no rings
     }`;
   /** The room on `canvas`; null where the phone can't. `place` puts it round the door, `draw` lights it for a moment (seconds). Its doorway is open. */
   function room(canvas) {
@@ -434,10 +452,18 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
       gl.linkProgram(prog);
       return gl.getProgramParameter(prog, gl.LINK_STATUS) ? prog : null;
     };
-    const noise = program(NOISE), show = program(ROOM);
-    if (!noise || !show) return null;
-    const at = Object.fromEntries(['size', 'door', 'side', 'dot1', 't'].map((n) => [n, gl.getUniformLocation(show, n)])), onto = gl.createFramebuffer();
-    let grain = null;
+    const noise = program(NOISE), show = program(ROOM), turned = program(MIRROR);
+    if (!noise || !show || !turned) return null;
+    const at = Object.fromEntries(['size', 'door', 'side', 'dot1', 't', 'inside', 'noise', 'mirror'].map((n) => [n, gl.getUniformLocation(show, n)])), onto = gl.createFramebuffer();
+    let grain = null, taken = false; // taken: it has the door's picture
+    const picture = (w, h, near, far) => { // a texture, empty yet
+      const made = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, made); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, near); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, far); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+      return made;
+    };
+    const SMALL = [248, 140], seen = picture(1, 1, gl.LINEAR, gl.LINEAR_MIPMAP_LINEAR), mirror = picture(...SMALL, gl.LINEAR, gl.LINEAR), into = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, into); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, mirror, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const WARM = [.96, .76, .43], RED = [.86, .16, .24], GREEN = [.16, .80, .46]; // what shines from inside: the vault's own light, or the gap's, red or green
     return {
       place({ side, mid, at: high }) {
         const px = Math.min(root.devicePixelRatio || 1, 3), w = Math.round(canvas.clientWidth * px), h = Math.round(canvas.clientHeight * px);
@@ -449,8 +475,21 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
         gl.bindFramebuffer(gl.FRAMEBUFFER, onto); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, grain, 0);
         gl.useProgram(noise); gl.uniform2f(gl.getUniformLocation(noise, 'size'), w, h); gl.uniform1f(gl.getUniformLocation(noise, 'dot1'), px); gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        gl.useProgram(show); gl.uniform2f(at.size, w, h); gl.uniform2f(at.door, mid * px, high * px); gl.uniform1f(at.side, side * px); gl.uniform1f(at.dot1, px);
+        gl.useProgram(show); gl.uniform1i(at.noise, 0); gl.uniform1i(at.mirror, 1); gl.uniform2f(at.size, w, h); gl.uniform2f(at.door, mid * px, high * px); gl.uniform1f(at.side, side * px); gl.uniform1f(at.dot1, px);
+        if (!taken) gl.uniform3f(at.inside, ...WARM); // a flat door has no picture to mirror, only its light
         return true;
+      },
+      /** Takes the door's picture, just drawn on `canvas`, for the floor to mirror; `now` is how it stands (as `show` has it). */
+      mirror(door, now) {
+        if (gl.isContextLost() || !door.width) return;
+        taken = true;
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, seen); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, door); gl.generateMipmap(gl.TEXTURE_2D);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, into); gl.viewport(0, 0, ...SMALL); gl.useProgram(turned);
+        gl.uniform1i(gl.getUniformLocation(turned, 'seen'), 1); gl.uniform2f(gl.getUniformLocation(turned, 'size'), ...SMALL); gl.uniform1f(gl.getUniformLocation(turned, 'dots'), door.width / WIDTH); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.bindTexture(gl.TEXTURE_2D, mirror); gl.activeTexture(gl.TEXTURE0); gl.useProgram(show);
+        const shut = 1 - Math.min(1, now.swing * 1.2);
+        gl.uniform3f(at.inside, ...[0, 1, 2].map((i) => (WARM[i] * (1 - now.red) * (1 - now.green) + RED[i] * now.red + GREEN[i] * now.green) * shut));
       },
       draw(t) { if (gl.isContextLost()) return; gl.uniform1f(at.t, t); gl.drawArrays(gl.TRIANGLES, 0, 3); },
     };
