@@ -370,8 +370,8 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
       for (int i = 0; i < 24; i++) {
         float k = (float(i) + .5) / 12. - 1., high = (e + 9.) * exp(k * .95) - 9., w = exp(-k * k * 2.6); // how high up the door the light comes from
         vec4 c = textureLod(seen, vec2(x, .5 + (high - ${FLOOR * 420}) / ${WIDTH}.), log2(max(1., dots * (2.2 + .05 * e))));
-        float light = dot(c.rgb, vec3(.3, .55, .15)), warm = max(c.r - c.b, 0.);
-        sum += vec4(c.rgb * (.35 + 1.5 * light + 2.6 * warm), c.a) * w; all += w; // the brightest is what a dull mirror shows
+        float light = dot(c.rgb, vec3(.3, .55, .15)), vivid = max(max(c.r - c.b, 1.6 * (c.g - c.r - .12)), 0.) + 6. * max(c.r - c.g - .32, 0.); // gold, and the gap's red or green
+        sum += vec4(c.rgb * (.35 + 1.5 * light + 2.6 * vivid), c.a) * w; all += w; // the brightest is what a dull mirror shows
       }
       o = vec4(sqrt(clamp(sum.rgb / all * .5, 0., 1.)), sum.a / all);
     }`;
@@ -463,7 +463,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
     };
     const SMALL = [248, 140], seen = picture(1, 1, gl.LINEAR, gl.LINEAR_MIPMAP_LINEAR), mirror = picture(...SMALL, gl.LINEAR, gl.LINEAR), into = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, into); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, mirror, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    const WARM = [.96, .76, .43], RED = [.86, .16, .24], GREEN = [.16, .80, .46]; // what shines from inside: the vault's own light, or the gap's, red or green
+    const WARM = [.96, .76, .43]; // the light inside the vault
     return {
       place({ side, mid, at: high }) {
         const px = Math.min(root.devicePixelRatio || 1, 3), w = Math.round(canvas.clientWidth * px), h = Math.round(canvas.clientHeight * px);
@@ -488,8 +488,8 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
         gl.bindFramebuffer(gl.FRAMEBUFFER, into); gl.viewport(0, 0, ...SMALL); gl.useProgram(turned);
         gl.uniform1i(gl.getUniformLocation(turned, 'seen'), 1); gl.uniform2f(gl.getUniformLocation(turned, 'size'), ...SMALL); gl.uniform1f(gl.getUniformLocation(turned, 'dots'), door.width / WIDTH); gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.bindTexture(gl.TEXTURE_2D, mirror); gl.activeTexture(gl.TEXTURE0); gl.useProgram(show);
-        const shut = 1 - Math.min(1, now.swing * 1.2);
-        gl.uniform3f(at.inside, ...[0, 1, 2].map((i) => (WARM[i] * (1 - now.red) * (1 - now.green) + RED[i] * now.red + GREEN[i] * now.green) * shut));
+        const on = now.swing ? 0 : (1 - now.red) * (1 - now.green); // red and green are only the gap's, in the mirror: nothing stays behind on the floor as the door moves
+        gl.uniform3f(at.inside, ...WARM.map((v) => v * on));
       },
       draw(t) { if (gl.isContextLost()) return; gl.uniform1f(at.t, t); gl.drawArrays(gl.TRIANGLES, 0, 3); },
     };
