@@ -1,4 +1,4 @@
-"""Turns the Finance Book workbook (Excel) into a Budgetwise backup, to restore in the app (Settings, Restore from a file).
+"""Turns the Finance Book workbook (Excel) into a Bóveda backup, to restore in the app (Settings, Restore from a file).
 
     python3 tools/import_workbook.py Finance_Book.xlsx budgetwise-backup.json [--today 2026-12-09]
 

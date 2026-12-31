@@ -1,5 +1,5 @@
 name: Build APK
-# Builds Budgetwise's Android app on every push (and on demand from the Actions tab). Every run uploads Budgetwise.apk
+# Builds Bóveda's Android app on every push (and on demand from the Actions tab). Every run uploads Budgetwise.apk
 # as an artifact. Runs on the default branch that are signed with the fixed key also publish it to the "latest"
 # release, which gives a stable download link that always has the newest build:
 # https://github.com/daveroz/Budgetwise/releases/download/latest/Budgetwise.apk
@@ -113,7 +113,7 @@ jobs:
           echo "APP_VERSION=$version" >> "$GITHUB_ENV"
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           {
-            echo "### Budgetwise $version"
+            echo "### Bóveda $version"
             echo '```'
             "$apksigner" verify --print-certs Budgetwise.apk | grep -E 'SHA-1|SHA-256'
             echo '```'
@@ -130,7 +130,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          title="Budgetwise $APP_VERSION"
+          title="Bóveda $APP_VERSION"
           notes="Built from ${GITHUB_SHA::7}. Installs over the previous version (same signing key)."
           if gh release view latest > /dev/null 2>&1; then
             gh release upload latest Budgetwise.apk --clobber

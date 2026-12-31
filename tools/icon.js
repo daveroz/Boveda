@@ -1,4 +1,4 @@
-/* Budgetwise's icon: a vault's round door on the app's deep green, in white, with a gold wheel.
+/* Bóveda's icon: a vault's round door on the app's deep green, in white, with a gold wheel.
  *
  *     node tools/icon.js [<file.png>]      writes the app's icons, or one 512 px picture of it (needs Playwright and its Chromium)
  *

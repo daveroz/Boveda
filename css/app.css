@@ -1,5 +1,5 @@
 /*
- * Budgetwise in Nova, the driver display, as Nova's repository now draws it: one curve for every shape that stands on its
+ * Bóveda in Nova, the driver display, as Nova's repository now draws it: one curve for every shape that stands on its
  * own, halved for what is inside it (see "the corner rule" at the end), pills and discs for buttons, small marks square;
  * no borders, only guides; seven sizes of type; a switch whose chosen piece slides. Its colours are its own, split
  * 60 / 30 / 10: a green near black for the ground under silk the colour of a banknote, ecru for the words, old gold for what is chosen, copper for what runs short; and one colour for each
@@ -335,7 +335,7 @@ button.row:active { background: var(--press); }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
-/* ------------------------------------------------------------------ Budgetwise */
+/* ------------------------------------------------------------------ Bóveda */
 /* the pay period running now has a small gold mark beside its name */
 .now { flex: none; display: inline-block; width: 4px; height: 4px; margin-left: 6px; vertical-align: 2px; background: var(--accent); }
 [aria-pressed='true'] > .now { background: #F6E6B4; }

@@ -214,7 +214,7 @@
     if (!locked || opening) return;
     calm();
     if (text) { el.classList.add('bad'); if (solid) solid.show({ red: 1 }); }
-    say(text || T('Budgetwise is locked.'), button);
+    say(text || T('Bóveda is locked.'), button);
   }
 
   // a tap while it opens goes straight in

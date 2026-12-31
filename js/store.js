@@ -1,5 +1,5 @@
 /*
- * What Budgetwise keeps: the planners (one a year), what you track and spend each pay period, your accounts, savings
+ * What Bóveda keeps: the planners (one a year), what you track and spend each pay period, your accounts, savings
  * pots, funds and salaries, and the settings. Kept in this browser (localStorage), saved a moment after each
  * change; in the Android app also written to a file the app backs up (Android's own backup, and Google Drive when
  * that is on). A backup is the whole of it as JSON; restoring one replaces what is here.
@@ -228,7 +228,7 @@
     /** Reads a backup without keeping it: what it holds, for asking before it replaces what is here. */
     peek(text) {
       const j = JSON.parse(text);
-      if (!j || j.app !== 'monthwise' || !Array.isArray(j.plans)) throw new Error('not a Budgetwise backup');
+      if (!j || j.app !== 'monthwise' || !Array.isArray(j.plans)) throw new Error('not a Bóveda backup');
       const s = repair(j);
       return { state: s, plans: s.plans.map((p) => p.year), exported: j.exported || null, updated: s.updated };
     },
