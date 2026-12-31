@@ -1,5 +1,5 @@
 /*
- * Budgetwise's words in English and Spanish. The language follows the phone: the Android app passes on the app's own
+ * Bóveda's words in English and Spanish. The language follows the phone: the Android app passes on the app's own
  * language (which can be set apart from the phone's on Android 13 and later), and the browser its first language.
  * Spanish of any region gets Spanish; everything else gets English.
  *
@@ -21,7 +21,7 @@
     'Debit card': 'Tarjeta débito', 'Cash': 'Efectivo',
 
     // the lock (js/lock.js)
-    'Unlock': 'Desbloquear', 'Use screen lock': 'Usar bloqueo de pantalla', 'Touch the fingerprint sensor.': 'Toca el sensor de huellas.', 'Not recognized. Try again.': 'No reconocida. Inténtalo de nuevo.', 'Budgetwise is locked.': 'Budgetwise está bloqueado.',
+    'Unlock': 'Desbloquear', 'Use screen lock': 'Usar bloqueo de pantalla', 'Touch the fingerprint sensor.': 'Toca el sensor de huellas.', 'Not recognized. Try again.': 'No reconocida. Inténtalo de nuevo.', 'Bóveda is locked.': 'Bóveda está bloqueada.',
     'Lock': 'Bloqueo', 'Open with your fingerprint': 'Abrir con tu huella',
     "Asked when you open the app, and when you come back after a minute away. Your phone's PIN, pattern or password works too.":
       'Se pide al abrir la app y al volver después de un minuto. También sirve el PIN, patrón o contraseña del teléfono.',
@@ -187,8 +187,8 @@
     'Off: it backs up only when you tap Back up now.': 'Nunca: solo copia cuando tocas Copiar ahora.',
     "Wi-Fi only waits for Wi-Fi, so it won't use mobile data.": 'Solo Wi-Fi espera al Wi-Fi, así no usa datos móviles.',
     'Backups and payday': 'Copias y día de pago', 'Google Drive backup': 'Copia en Google Drive',
-    'Like a chat app: a copy of everything goes to your own Google Drive, in a Budgetwise folder, as often as you choose. Android also keeps the app in its own phone backup.':
-      'Como en una app de chat: una copia de todo va a tu propio Google Drive, en una carpeta Budgetwise, tan seguido como elijas. Android también guarda la app en la copia del teléfono.',
+    'Like a chat app: a copy of everything goes to your own Google Drive, in a Bóveda folder, as often as you choose. Android also keeps the app in its own phone backup.':
+      'Como en una app de chat: una copia de todo va a tu propio Google Drive, en una carpeta Bóveda, tan seguido como elijas. Android también guarda la app en la copia del teléfono.',
     'Backup file': 'Archivo de copia',
     'An amount': 'Un monto', 'Undo': 'Deshacer',
     'Take it away from every month': 'Quitarlo de cada mes', 'Add it to every month': 'Sumarlo a cada mes',
@@ -209,22 +209,22 @@
     "Day {n} falls on a {wd}, so you're paid the Friday before.": 'El día {n} cae en {wd}, así que te pagan el viernes anterior.',
     "Day {n} falls on a {wd}, so you're paid the Monday after.": 'El día {n} cae en {wd}, así que te pagan el lunes siguiente.',
     "Each month runs from one payday to the next, so changing it changes every month's weeks.": 'Cada mes va de un día de pago al siguiente, así que cambiarlo cambia las semanas de todos los meses.',
-    'A copy of everything goes to a Budgetwise folder in your own Google Drive, as often as you choose. Restoring one replaces what is on this phone. Budgetwise has no server.':
-      'Una copia de todo va a una carpeta Budgetwise en tu propio Google Drive, tan seguido como elijas. Restaurar una reemplaza lo que hay en este teléfono. Budgetwise no tiene servidor.',
+    'A copy of everything goes to a Bóveda folder in your own Google Drive, as often as you choose. Restoring one replaces what is on this phone. Bóveda has no server.':
+      'Una copia de todo va a una carpeta Bóveda en tu propio Google Drive, tan seguido como elijas. Restaurar una reemplaza lo que hay en este teléfono. Bóveda no tiene servidor.',
     'Payday': 'Día de pago', 'Day of the month': 'Día del mes', 'The month runs from this day to the same day next month':
       'El mes va de este día al mismo día del mes siguiente',
     'A day earlier': 'Un día antes', 'A day later': 'Un día después', 'Friday before': 'Viernes antes', 'Monday after': 'Lunes después',
     'Same day': 'Mismo día',
     "When payday falls on a weekend, it moves to the Friday before (or the Monday after). Changing it changes every month's weeks.":
       'Si el pago cae en fin de semana, se mueve al viernes anterior (o al lunes siguiente). Cambiarlo cambia las semanas de cada mes.',
-    'Your figures stay on this phone, and in your own Google Drive if you turn backups on. Budgetwise has no server.':
-      'Tus cifras se quedan en este teléfono, y en tu propio Google Drive si activas las copias. Budgetwise no tiene servidor.',
+    'Your figures stay on this phone, and in your own Google Drive if you turn backups on. Bóveda has no server.':
+      'Tus cifras se quedan en este teléfono, y en tu propio Google Drive si activas las copias. Bóveda no tiene servidor.',
     'Restore this backup?': '¿Restaurar esta copia?', 'From Google Drive': 'Desde Google Drive',
     'It replaces everything on this phone with the backup: {plans}.': 'Reemplaza todo lo que hay en este teléfono por la copia: {plans}.',
     'planners for {y}': 'planeadores de {y}', 'no planners': 'sin planeadores', 'Made {when}.': 'Hecha el {when}.',
     "Couldn't restore": 'No se pudo restaurar',
-    "That isn't a Budgetwise backup. Save one from Settings, or make one from the workbook with tools/import_workbook.py.":
-      'Esa no es una copia de Budgetwise. Guarda una desde Ajustes, o crea una desde el libro con tools/import_workbook.py.',
+    "That isn't a Bóveda backup. Save one from Settings, or make one from the workbook with tools/import_workbook.py.":
+      'Esa no es una copia de Bóveda. Guarda una desde Ajustes, o crea una desde el libro con tools/import_workbook.py.',
     'Restored': 'Restaurado', 'Everything from the backup is on this phone now.': 'Todo lo de la copia ya está en este teléfono.',
   };
 

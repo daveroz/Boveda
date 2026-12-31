@@ -1,6 +1,6 @@
 {
-  "name": "Budgetwise",
-  "short_name": "Budgetwise",
+  "name": "Bóveda",
+  "short_name": "Bóveda",
   "description": "A year's money, month by month: planned from payday to payday, spent against each budget, and what is free to use.",
   "start_url": "./",
   "scope": "./",

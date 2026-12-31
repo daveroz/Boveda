@@ -1,5 +1,5 @@
 /*
- * Budgetwise: the Finance Book workbook as a phone app, in Nova 2 (black and steps of grey, square edges, round icon
+ * Bóveda: the Finance Book workbook as a phone app, in Nova 2 (black and steps of grey, square edges, round icon
  * buttons, the car's lights in its motion). Four pages, drawn from the state on every change and patched into place
  * (js/morph.js); motion in js/motion.js.
  *
@@ -786,7 +786,7 @@
     return `
       ${backupStage()}
       ${backupCard()}
-      <p class="hint">${backupState() ? T('A copy of everything goes to a Budgetwise folder in your own Google Drive, as often as you choose. Restoring one replaces what is on this phone. Budgetwise has no server.') : T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.')}</p>
+      <p class="hint">${backupState() ? T('A copy of everything goes to a Bóveda folder in your own Google Drive, as often as you choose. Restoring one replaces what is on this phone. Bóveda has no server.') : T('Backups to Google Drive run in the Android app. Here, keep a backup file instead.')}</p>
       ${paydayCard()}
       <p class="hint">${T("Each month runs from one payday to the next, so changing it changes every month's weeks.")}</p>
       ${lockCard()}`;
@@ -1372,7 +1372,7 @@
 
   function pickFile() { $('#import-file').click(); }
   function exportFile() {
-    const name = `Budgetwise backup ${iso(today())}.json`, text = S.exportJSON();
+    const name = `Bóveda backup ${iso(today())}.json`, text = S.exportJSON();
     if (A() && A().save) { A().save(name, text); return; }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -1385,7 +1385,7 @@
       const info = S.peek(text);
       openDialog({ type: 'restore', text, source, name, info });
     } catch (err) {
-      openDialog({ type: 'message', title: T("Couldn't restore"), sub: name || '', text: T("That isn't a Budgetwise backup. Save one from Settings, or make one from the workbook with tools/import_workbook.py.") });
+      openDialog({ type: 'message', title: T("Couldn't restore"), sub: name || '', text: T("That isn't a Bóveda backup. Save one from Settings, or make one from the workbook with tools/import_workbook.py.") });
     }
   }
 
@@ -1837,7 +1837,7 @@
 
   // ---------------------------------------------------------------- start
   document.documentElement.lang = I.lang;
-  document.title = 'Budgetwise';
+  document.title = 'Bóveda';
   for (const [sel, label] of [['#page-planner', 'Planner'], ['#page-spending', 'Spending'], ['#page-balance', 'Balance'], ['#page-settings', 'Settings'], ['#tabbar', 'Pages']]) {
     const el = $(sel); if (el) el.setAttribute('aria-label', T(label));
   }

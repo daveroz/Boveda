@@ -32,6 +32,7 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -51,12 +52,12 @@ import java.util.UUID;
  * The lines above "Everything below" are the app's own; the rest is the same in each app that backs up this way.
  */
 final class DriveBackup {
-    static final String FOLDER = "Budgetwise";
-    static final String FILE = "Budgetwise backup.json";
-    /** The names from before the app was renamed (Monthwise, until December 2026): a folder or backup found under one
-     *  is still the app's, and takes the new name the next time it is reached. */
-    static final String OLD_FOLDER = "Monthwise";
-    static final String OLD_FILE = "Monthwise backup.json";
+    static final String FOLDER = "Bóveda";
+    static final String FILE = "Bóveda backup.json";
+    /** The app's names before this one (Monthwise, then Budgetwise, both until the end of 2026): a folder or backup
+     *  found under one is still the app's, and takes the new name the next time it is reached. */
+    static final String[] OLD_FOLDER = {"Budgetwise", "Monthwise"};
+    static final String[] OLD_FILE = {"Budgetwise backup.json", "Monthwise backup.json"};
     static final int JOB_ID = 4021;
 
     // Everything below is the same in each app that backs up this way.
@@ -459,15 +460,17 @@ final class DriveBackup {
             return file;
         }
 
-        /** A Drive query's name test: the name, or the old one (if the app had one). */
-        private static String named(String name, String old) {
-            return "name='" + name + "'" + (old == null ? "" : " or name='" + old + "'");
+        /** A Drive query's name test: the name, or one the app had before. */
+        private static String named(String name, String[] old) {
+            StringBuilder test = new StringBuilder("name='" + name + "'");
+            for (String o : old) test.append(" or name='").append(o).append("'");
+            return test.toString();
         }
 
         /** A folder or file the app made under its old name takes the new one. If Drive won't rename it, it keeps
          *  working under the old name. */
-        void renameOld(String id, String name, String old, String now) throws NeedsUser, IOException {
-            if (old == null || !old.equals(name)) return;
+        void renameOld(String id, String name, String[] old, String now) throws NeedsUser, IOException {
+            if (!Arrays.asList(old).contains(name)) return;
             try {
                 byte[] meta = new JSONObject().put("name", now).toString().getBytes(StandardCharsets.UTF_8);
                 call("PATCH", FILES + "/" + id + "?fields=id", "application/json; charset=UTF-8", meta);
