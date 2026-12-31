@@ -172,7 +172,7 @@ checks each font comes out whole. Without the key the APK shows Jost, as the web
 ```sh
 python3 -m http.server 8080      # the web app at http://localhost:8080 (backups to a file; Drive is in the APK)
 npm test                         # the formulas and the translations
-node tools/icon.js              # the app icon, the lock's door, made simpler, in soft pale steel, Android and web (needs Playwright and its Chromium)
+node tools/icon.js              # the app icon, the lock's door, made simpler, in white and gold, Android and web (needs Playwright and its Chromium)
 ```
 
 - `js/model.js`: the arithmetic; `js/store.js`: what is kept, and backups; `js/app.js`: the pages;
