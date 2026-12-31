@@ -6,13 +6,13 @@ time: titles wiping in, figures rolling in digit by digit, rows arriving one aft
 figures that change rolling from the old amount to the new). English and Spanish, following the phone.
 
 **Colours, 60 / 30 / 10.** Muted and earthy, each taken from the owner's own palette. The ground is dark (60%): the page
-a green near black (`#020503`), its cards (`#060D09`) and buttons a step or two up from it. Ecru is its opposite in lightness (30%, with the
+a cool green near black (`#010504`), its cards (`#040D0A`) and buttons a step or two up from it. Ecru is its opposite in lightness (30%, with the
 open section's money colour), for words and figures only: no card, bar or button is filled with it. The tab bar is the
-cards' ground, and a switch's chosen cell a lighter step (`#2F3B33`). Old gold (`#745D2B`) is the accent (10% at most): the chosen piece of a page's switch, the one filled button;
+cards' ground, and a switch's chosen cell a lighter step (`#2A3C36`). Old gold (`#745D2B`) is the accent (10% at most): the chosen piece of a page's switch, the one filled button;
 its paler step (`#C2A25F`) draws lines and words on the ground (how far the pay period has run). Clay (`#C18B68`) is kept for
 whatever runs short, and is never a kind of money.
 
-**The picture.** Every page opens on a picture (`assets/ground.webp`, drawn by `tools/light.js`: silk falling in long folds, near black that opens into a banknote's pale green, meets a line of soft yellow, and turns gold in the heart of each fold, all neighbours on the wheel, under the sprayed grain of Paper's [Grain Gradient](https://shaders.paper.design/grain-gradient)), corner to corner from the very top of the screen,
+**The picture.** Every page opens on a picture (`assets/ground.webp`, drawn by `tools/light.js`: silk falling in long folds, near black that opens into the icon's cool, deep green, meets a line of soft yellow, and turns gold in the heart of each fold, all neighbours on the wheel, under the sprayed grain of Paper's [Grain Gradient](https://shaders.paper.design/grain-gradient)), corner to corner from the very top of the screen,
 under the status bar. No page has a title or keeps room for one: the first thing stands right under the clock, and the round buttons
 are on the switch's line. The picture ends halfway down that line (Planner: the switch of sections under the chart, whose card stands on the picture; Settings: its Back up now
 button), where the solid page
@@ -46,8 +46,9 @@ every one, so families can be swapped step for step.
 **The lock.** The Android app opens with your fingerprint. The vault's door (the icon's, `js/vault.js`, made
 solid with WebGL in `js/door.js`; flat where the phone can't) stands on a wall in a dark room, under one lamp, over the whole app, above the sensor (`js/lock.js`; the asking
 and whether it is locked are Android's, in `MainActivity`, which listens to the sensor itself so that no window covers the door, and leaves
-it to the phone's own sheet where it can't). The right finger turns the wheel, draws the rods back and sets the door
-ajar, and the app comes in; a wrong one makes the wheel jerk, the door shake and its groove light red. It locks when the app opens and after
+it to the phone's own sheet where it can't). The right finger turns the wheel, draws the rods back and swings the door
+wide on the app's own silk; the eye goes in, and all of it falls to grain,
+which gathers into the page as it stands (`js/grain.js`); a wrong one makes the wheel jerk, the door shake and its groove light red. It locks when the app opens and after
 more than a minute away. The phone's PIN, pattern or password always works too; on a phone with no screen lock there is
 nothing to ask, so it opens. Settings turns it off. While it is on, the list of recent apps shows no figures (Android 13 and later).
 
@@ -171,7 +172,7 @@ checks each font comes out whole. Without the key the APK shows Jost, as the web
 ```sh
 python3 -m http.server 8080      # the web app at http://localhost:8080 (backups to a file; Drive is in the APK)
 npm test                         # the formulas and the translations
-node tools/icon.js              # the app icon, a picture of the lock's solid door, Android and web (needs Playwright and its Chromium)
+node tools/icon.js              # the app icon, the lock's door, made simpler, in white and gold, Android and web (needs Playwright and its Chromium)
 ```
 
 - `js/model.js`: the arithmetic; `js/store.js`: what is kept, and backups; `js/app.js`: the pages;

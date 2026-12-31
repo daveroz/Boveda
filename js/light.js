@@ -15,17 +15,17 @@
   const EVERY = 1000 / 30; // ms between two pictures
   // what each light is, from none to the most: the page's silk, near black, a banknote's green, a line of soft yellow, gold in the heart of a
   // fold and dark again; then each kind of money's, by --light (css/app.css), through its colour in the charts and back
-  const HEAT = [[0, '#040A06'], [.20, '#10261A'], [.31, '#3B7355'], [.395, '#9CCBA8'], [.47, '#F6E6B4'], [.55, '#E6C068'], [.635, '#A87C28'], [.74, '#523B10'], [.85, '#120D04']];
+  const HEAT = [[0, '#020B07'], [.20, '#07271E'], [.31, '#337360'], [.395, '#95CCB0'], [.47, '#F6E6B4'], [.55, '#E6C068'], [.635, '#A87C28'], [.74, '#523B10'], [.85, '#120D04']];
   const COLOURS = [HEAT, ...[
     ['#181C20', '#252C32', '#515C67', '#BAC3CB', '#7B8792', '#323B42', '#181C20'], // silver
-    ['#131E18', '#22382C', '#49765E', '#9EDAB9', '#69AB88', '#335543', '#131E18'], // emerald
+    ['#131E1A', '#22382F', '#4A7564', '#9FD9C2', '#6AAA91', '#345448', '#131E1A'], // emerald
     ['#1D0B0F', '#33151C', '#7C3746', '#D196A0', '#A65063', '#5A2732', '#1D0B0F'], // burgundy
     ['#1B1820', '#2E2935', '#665B72', '#A296AD', '#847790', '#483F51', '#1B1820'], // heather
     ['#1F180F', '#322A1E', '#6F5D44', '#B5A18A', '#8D7A61', '#4E4130', '#1F180F'], // sand
   ].map((row) => [HEAT[0], ...row.map((c, i) => [[.18, .34, .50, .62, .75, .90, 1][i], c])]), ...[
     // the planner's bars, softer than the page's silk: near black, the money's own colour, and past it soft yellow, which only their specks reach
     ['#0D1012', '#181C20', '#323B42', '#646F7A', '#7B8792', '#ddd2ad', '#FFE08E', '#FFE9B4'], // expenses
-    ['#0A120E', '#131E18', '#335543', '#588E72', '#69AB88', '#cfdda4', '#FFE08E', '#FFE9B4'], // savings
+    ['#0A120F', '#131E1A', '#345448', '#598D79', '#6AAA91', '#cfdda4', '#FFE08E', '#FFE9B4'], // savings
     ['#0F0608', '#1D0B0F', '#5A2732', '#8E4253', '#A65063', '#e8bb97', '#FFE08E', '#FFE9B4'], // debt
   ].map((row) => row.map((c, i) => [i / 14, c]))], BARS = 6; // the first of the bars' rows
   /** A row of COLOURS as one continuous blend, 256 steps, smoothed so that no colour leaves a ring. */
@@ -312,7 +312,7 @@
       if (art.wear) art.wear(home);
       draw();
     }
-    const moving = () => !off && art && !(art.rests && art.rests()) && home && home.isConnected && seen && !document.hidden && !calm.matches && !document.documentElement.classList.contains('locked') && !(layer && !layer.hidden);
+    const moving = () => !off && art && !(art.rests && art.rests()) && home && home.isConnected && seen && !document.hidden && !calm.matches && !document.documentElement.classList.contains('locked') && !document.documentElement.classList.contains('unseen') && !(layer && !layer.hidden);
     function go() { if (!going && moving()) { last = 0; going = requestAnimationFrame(frame); } }
     function frame(now) {
       going = 0;
@@ -334,8 +334,9 @@
       } else if (other && !(art.rests && moving())) draw();
       go();
     }
+    const drawn = (fn) => { if (!off && art && home && home.isConnected) { size(); draw(); fn(canvas); } };
     const rest = () => { if (canvas) canvas.remove(); home = null; };
-    return { place, go, rest };
+    return { place, go, rest, drawn, ready: () => off || !!art || !asked };
   }
 
   const pictures = [
@@ -436,5 +437,7 @@
     art.draw(0, [w, h]);
     return canvas.toDataURL('image/webp', .86);
   }
-  root.Light = { place, still, spray };
+  /** Each living picture on the page that shows, just drawn, as only then can it be copied (js/grain.js). */
+  const drawn = (fn) => pictures.forEach((x) => x.drawn(fn));
+  root.Light = { place, still, spray, drawn, ready: () => pictures.every((x) => x.ready()) };
 })(window);

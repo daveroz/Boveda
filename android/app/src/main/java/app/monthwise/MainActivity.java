@@ -77,7 +77,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         locked = lockOn();
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#020503"));
+        web.setBackgroundColor(Color.parseColor("#010504"));
         setContentView(underStatusBar(web));
 
         WebSettings s = web.getSettings();
@@ -162,7 +162,7 @@ public class MainActivity extends Activity {
         FrameLayout frame = new FrameLayout(this);
         frame.addView(page);
         cover = new View(this);
-        cover.setBackgroundColor(Color.parseColor("#020503"));
+        cover.setBackgroundColor(Color.parseColor("#010504"));
         cover.setVisibility(View.GONE);
         frame.addView(cover);
         hideInRecents();
