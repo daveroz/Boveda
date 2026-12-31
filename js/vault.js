@@ -8,10 +8,10 @@
   else root.Vault = make();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  // Its proportions are a real bank vault's: slim hinges beside the door, a yoke of an arm, bars right across and a small wheel with long handles.
-  const X = 272, Y = 256, HINGE = 96, DOOR = 162;
+  // Its proportions are a real bank vault's: slim hinges in the corners of a square just larger than the door, a yoke of an arm, bars right across and a small wheel with long handles.
+  const X = 272, Y = 256, HINGE = 116, DOOR = 162;
   const YOKE = [ // the arm's upper half, from the door's middle, x right and y up: corners, and round ones with their radius
-    [-176, 153], [-96, 153, 46], [-60, 115, 46], [0, 115], [0, 70], [-55, 70, 16], [-55, 0]], NOTCH = [[-117, 0], [-117, 105, 22], [-176, 105]];
+    [-156, 135], [-93, 135, 46], [-59, 114, 46], [0, 114], [0, 70], [-55, 70, 16], [-55, 0]], NOTCH = [[-114, 0], [-114, 95, 18], [-156, 95]];
   /** A line through corners, some of them rounded, as points close enough to look round. */
   function rounded(line) {
     return line.flatMap(([x, y, r], i) => {
@@ -24,10 +24,10 @@
     });
   }
   const right = rounded(YOKE).slice(0, -1), left = rounded(NOTCH).slice(1), flip = (l) => l.map(([x, y]) => [x, -y]).reverse();
-  const HALF = [...right, [-55, -40], [-117, -40], ...left]; // the upper half, and a little more, for the shade on it (js/door.js)
+  const HALF = [...right, [-55, -40], [-114, -40], ...left]; // the upper half, and a little more, for the shade on it (js/door.js)
   const YOKED = [...right, ...flip(right), ...flip(left), ...left], ARM = 'M' + YOKED.map(([x, y]) => `${+(X + x).toFixed(2)} ${+(Y - y).toFixed(2)}`).join('L') + 'Z';
-  const HINGES = [[96, 64, 34, 40], [96, 104, 28, 48], [96, 360, 28, 48], [96, 408, 34, 40]], PIVOTS = [[272, 97, 23, 44], [272, 141, 23, 49], [272, 322, 23, 49], [272, 371, 23, 44]]; // x of the middle, top, width, height
-  const RODS = [47, -47], ROD = 11, ENDS = [-158, 171], GUIDES = [[-148, -124], [124, 148]], BOSS = 16; // the bars' heights, thickness and ends; what holds them on the door; the round plates that move them
+  const HINGES = [[116, 88, 30, 32], [116, 120, 25, 42], [116, 350, 25, 42], [116, 392, 30, 32]], PIVOTS = [[272, 97, 23, 44], [272, 141, 23, 49], [272, 322, 23, 49], [272, 371, 23, 44]]; // x of the middle, top, width, height
+  const RODS = [47, -47], ROD = 11, ENDS = [-157, 170], GUIDES = [[-148, -124], [124, 148]], BOSS = 16; // the bars' heights, thickness and ends; what holds them on the door; the round plates that move them
   const WHEEL = 22, RIM = 7, REACH = 52, SPOKES = 8, TILT = 14; // the wheel's ring, how thick it is, how far its handles go, how many they are, and how far the first is turned
 
   const blend = (id, line, stops, units = 'userSpaceOnUse') => `<linearGradient id="${id}" gradientUnits="${units}" ${line}>${stops.map(([at, c]) => `<stop offset="${at}" stop-color="${c}"/>`).join('')}</linearGradient>`;

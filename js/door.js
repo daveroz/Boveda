@@ -136,7 +136,7 @@
       vec2 l = toward(p, z); float s = 1., h;
       h = ${TURN}. - z; s *= gold(p + l * h, h);
       h = ${ROD}. - z; { vec2 q = p + l * h; q.y = abs(q.y) - ${V.RODS[0]}.; s *= under(min(box(q, vec2(${(V.ENDS[0] + V.ENDS[1]) / 2} - pull, 0.), vec2(${(V.ENDS[1] - V.ENDS[0]) / 2}, 5.)), box(vec2(abs(q.x) - 136., q.y), vec2(0.), vec2(12., 8.))), h * .7); if (z < 2.) s *= under(length(q) - ${V.BOSS}., 12.); }
-      { vec2 q = p + l * 10.; q.y = abs(q.y); s *= under(box(q, vec2(0., 112.5), vec2(11.5, 46.5)), 12.); s *= under(box(q, vec2(${HINGE}., 148.), vec2(15., 44.)) + 60. * open, 12.); }
+      { vec2 q = p + l * 10.; q.y = abs(q.y); s *= under(box(q, vec2(0., 112.5), vec2(11.5, 46.5)), 12.); s *= under(box(q, vec2(${HINGE}., 131.), vec2(13., 36.)) + 60. * open, 12.); }
       if (z < ${ARM - 2}.) s *= under(plate(p + l * 14.), 12.);
       return s;
     }
@@ -253,7 +253,7 @@
     return { show };
   }
   // ---------------------------------------------------------------- the room it stands in
-  const FLOOR = .462; // where the wall meets the floor, just under the door: in the door's squares, from its middle down
+  const FLOOR = .406; // where the wall meets the floor, just under the door: in the door's squares, from its middle down
   const ROOM = `#version 300 es
     precision highp float;
     uniform vec2 size, door; uniform float side, dot1; out vec4 o; // the door's middle and its square, and one of the page's pixels, in the picture's
@@ -271,7 +271,7 @@
         float lit = .030 + .16 * exp(-fall * 1.5) * bell(p.x / .62) + .05 * bell(length(p - vec2(0., -.1)) / .7), rough = .9 + .2 * grain(at / dot1 * .9) * grain(at / dot1 * .06);
         c = vec3(.34, .50, .41) * lit * rough;
         for (int i = 0; i < 2; i++) { // the joints of its panels: a dark line, and an edge that catches the light
-          float x = p.x - (i == 0 ? -.66 : .66);
+          float x = p.x - (i == 0 ? -.62 : .62);
           c *= 1. - .75 * bell(x / (px * .8)); c += lamp * (.012 + .10 * lit) * bell((x - (i == 0 ? 1. : -1.) * px * 1.5) / (px * .6));
         }
         float ceiling = p.y - top - 7. * px;
@@ -288,7 +288,7 @@
         float cloud = .6 * grain(q * vec2(1.6, 1.4)) + .4 * grain(q * vec2(4.3, 3.1) + 9.), fine = grain(vec2(p.x * 26., far * 34.) + 31.); // its clouds, and the wear on it
         float scratch = pow(grain(vec2(p.x * 5. + down * 9., down * 210.)), 7.) * .9, polish = .30 + .95 * smoothstep(.2, .85, cloud) * (.80 + .4 * fine) + scratch;
         float x = p.x + (cloud - .5) * .045; // what stands above it, drawn down and blurred by the stone
-        float seen = bell(x / (.052 + .34 * down)) + .34 * bell(x / (.20 + .3 * down)) + .50 * bell((x + .419) / (.036 + .20 * down)) + .16 * bell((x - .26) / .12);
+        float seen = bell(x / (.052 + .34 * down)) + .34 * bell(x / (.20 + .3 * down)) + .50 * bell((x + .371) / (.036 + .20 * down)) + .16 * bell((x - .26) / .12);
         c = vec3(.020, .028, .023) * (.5 + cloud) * exp(-down * 5.) + vec3(.80, .79, .62) * seen * polish * (exp(-down * 9.) * .75 + bell((down - .035) / .045) * bell(p.x / .16) * .55) * smoothstep(-.010, .022, down);
         c += vec3(.62, .68, .56) * bell((down - px * .7) / (px * .7)) * (.07 + .30 * bell(p.x / .30)); // the edge of it
         c *= bell(p.x / .80);

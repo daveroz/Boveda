@@ -11,7 +11,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), RES = path.join(ROOT, 'android/app/src/main/res');
 const V = require('../js/vault.js'); // the door itself, shared with the app's lock
 const { X, Y, WHEEL, RIM, REACH, SPOKES, TILT, disc } = V, BARRELS = [...V.HINGES, ...V.PIVOTS];
-const PLACE = [261, 256], SIZE = 0.95; // what stands in the icon's middle: between the wheel, as the eye goes to it, and the middle of the door with its hinges
+const PLACE = [272, 256], SIZE = 1.03; // what stands in the icon's middle: the wheel
 const ON = `translate(256 256) scale(${SIZE}) translate(${-PLACE[0]} ${-PLACE[1]})`;
 const DEFS = `<defs>${V.blend('ground', 'x1="0" x2="0" y1="0" y2="512"', [[0, '#1F5136'], [1, '#07170E']])}${V.DEFS}</defs>`;
 const ACROSS = 440; // the square around the door that is pictured
