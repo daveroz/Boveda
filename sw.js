@@ -1,5 +1,5 @@
 /* Offline support: the app's own files, fresh from the network when there is one, from the cache when there isn't. */
-const CACHE = 'budgetwise-v140';
+const CACHE = 'budgetwise-v141';
 const FILES = ['./', 'index.html', 'css/app.css', 'manifest.webmanifest', 'assets/icon-192.png', 'assets/ground.webp',
   'assets/veil-silver.webp', 'assets/veil-emerald.webp', 'assets/veil-burgundy.webp', 'assets/veil-heather.webp', 'assets/veil-sand.webp',
   'vendor/nova/icons/icons.js', 'vendor/paper/noise.png',

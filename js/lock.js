@@ -21,7 +21,7 @@
   const part = (cls, inner) => `<svg class="${cls}" viewBox="${LEFT} ${TOP} ${SIDE} ${SIDE}">${inner}</svg>`;
   const el = document.getElementById('lock');
   const PRINT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.9 17.4C4.5 15.7 4.3 13.9 4.3 12V11A7.7 7.7 0 0 1 15.9 4.35M18.5 6.9A7.7 7.7 0 0 1 19.7 11V12.4C19.7 13.8 19.8 15 20.1 16.2M9.7 20.8C8.6 18.2 8.1 15.3 8.1 12.2V11A3.9 3.9 0 0 1 15.9 11V12.6C15.9 15 16.3 17 17.2 18.9M12 11V13C12 16 12.6 18.6 13.8 21"/></svg>';
-  let locked = false, pin = false, listens = false, opening = null, comes = null, solid = null, back = null, going = 0, roomed = '', ticks = 0, last = 0, clock = 160; // clock: the silk's own, in seconds; it begins where its folds lie well round the door
+  let locked = false, pin = false, listens = false, opening = null, comes = null, solid = null, back = null, going = 0, roomed = '', ticks = 0, last = 0, clock = 0, beat = 0; // clock: how long the light on the wall has moved, in seconds; beat: counts the pictures between two of the floor's
 
   function draw() {
     if (el.firstChild) return;
@@ -38,7 +38,7 @@
     $('button').addEventListener('contextmenu', (e) => e.preventDefault());
     try { solid = root.Door.make($('.v-solid'), ACROSS, 1); } catch (e) { solid = null; }
     if (solid) {
-      new ResizeObserver(() => solid && solid.show()).observe($('.v-solid'));
+      new ResizeObserver(() => { stands(); if (back) back.draw(clock); }).observe($('.v-solid'));
       $('.v-solid').addEventListener('webglcontextlost', flat); // the phone took the graphics back
     } else flat();
     const wall = $('.v-wall canvas');
@@ -58,13 +58,21 @@
     // it reaches 4 px past the screen (css/app.css)
     const drawn = !!back && back.place({ side, mid: at.mid + 4, at: at.at + 4 });
     $('.v-wall').classList.toggle('drawn', drawn);
+    beat = 0;
     if (drawn) light();
   }
-  /** The silk thrown on the wall and the floor, and what of it reaches the door, as they are now. */
+  /** The solid door, as it is now, and in the floor: `waits` where so little changes that the floor needs it only now and then. */
+  function stands(next, waits) {
+    if (!solid) return;
+    const now = solid.show(next); // the floor takes the picture at once: the canvas doesn't keep it
+    if (!waits) beat = 0;
+    if (back && beat++ % 6 === 0) back.mirror($('.v-solid'), now);
+  }
+  /** The light thrown on the wall and the floor, and what of it reaches the door, as they are now. */
   function light() {
     const folds = root.Door.folds(clock);
+    if (!going) stands({ folds }, true); // else the next picture of its movement shows it
     if (back) back.draw(clock);
-    if (solid && !going) solid.show({ folds }); // else the next picture of its movement shows it
   }
   /** It moves while the lock is there to be seen, as the page's does (js/light.js): 30 pictures a second, none with reduced motion. */
   function plays() {
@@ -97,7 +105,7 @@
     cancelAnimationFrame(going); going = 0;
     for (const a of el.getAnimations({ subtree: true })) a.cancel();
     el.classList.remove('bad', 'good', 'opening');
-    if (solid) solid.show({ turn: 0, swing: 0, back: 0, red: 0, green: 0 });
+    stands({ turn: 0, swing: 0, back: 0, red: 0, green: 0 }); if (back) back.draw(clock);
   }
   function ask() { calm(); say(''); try { app().lockAsk(); } catch (e) { closed(); } }
 
@@ -106,7 +114,8 @@
     const from = root.performance.now();
     const step = (now) => {
       const t = Math.max(0, now - from);
-      if (solid) solid.show({ ...pose(Math.min(t, ms)), folds: root.Door.folds(clock) });
+      stands({ ...pose(Math.min(t, ms)), folds: root.Door.folds(clock) });
+      if (back) back.draw(clock);
       going = t < ms ? requestAnimationFrame(step) : 0;
     };
     going = requestAnimationFrame(step);
@@ -156,7 +165,7 @@
     el.classList.add('opening', 'good');
     try { app().feel('switch'); } catch (e) { /* an older app */ }
     if (still()) {
-      if (solid) solid.show({ green: 1 });
+      stands({ green: 1 }); if (back) back.draw(clock);
       timers.push(setTimeout(come, 200), setTimeout(end, 410));
       move(el, [{ opacity: 1 }, { opacity: 0 }], 200, 200, 'linear');
       return;
@@ -184,7 +193,7 @@
     el.classList.add('bad');
     el.classList.toggle('stays', !!stays);
     if (!solid) return;
-    if (still()) { solid.show({ red: 1 }); return; }
+    if (still()) { stands({ red: 1 }); if (back) back.draw(clock); return; }
     run(BLINK * TIMES, (t) => ({ red: stays && t >= BLINK * (TIMES - 1) + 60 ? 1 : blinks(Math.min(t, BLINK * TIMES - 1)) }));
   }
   /** A finger the phone doesn't know. The sheet stays, so the next try is the finger again. */
