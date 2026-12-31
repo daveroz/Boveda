@@ -1844,7 +1844,7 @@
   render();
   barFoot();
   centreChips(false);
-  window.Lock.whenOpen(() => { if (!ui.dialog) { MO.pageIn($('#page-' + ui.tab)); arrive(ui.tab); } }); // as the vault opens (js/lock.js)
+  window.Lock.whenOpen((plain) => ui.dialog ? null : MO.hold(() => { MO.pageIn($('#page-' + ui.tab), !plain); arrive(ui.tab); })); // as the vault opens (js/lock.js)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !A()) {
     navigator.serviceWorker.register('sw.js').catch(() => { /* offline support is a bonus */ });
   }
