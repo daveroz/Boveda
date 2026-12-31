@@ -33,7 +33,7 @@ const LAYERS = [ // back to front; turn: degrees about the door's middle; cut: w
   { paint: 'white', parts: rod(180), cut: rod(180) }, // it runs through the arm
   { paint: 'white', parts: [{ d: ARM }], cut: [{ d: ARM }] },
   { paint: 'white', parts: [...rod(-45), ...rod(45)], cut: [...rod(-45), ...rod(45)] },
-  { paint: 'white', parts: [...HINGES, ...PIVOTS], cut: [...HINGES, ...PIVOTS] },
+  { paint: 'white', parts: [...HINGES, ...PIVOTS], cut: [...HINGES, ...PIVOTS, ...[96, 326].map((y) => ({ d: box(X - 11.5, y, 23, 90, 1) }))] }, // the arm ends straight beside its pivots
   { paint: 'gold', parts: [...Array.from({ length: SPOKES }, spoke), { d: disc(WHEEL + RIM / 2) + disc(WHEEL - RIM / 2) }, { d: disc(HUB) }], cut: [{ d: disc(WHEEL + RIM / 2) }] },
 ];
 const fade = (id, r, stops) => V.blend(id, `x1="0" x2="0" y1="${Y - r}" y2="${Y + r}"`, stops);
