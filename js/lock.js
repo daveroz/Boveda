@@ -1,13 +1,14 @@
 /*
  * The lock: the vault's door over the whole app until the phone knows its owner. The Android app listens for the
  * finger and keeps whether it is locked (MainActivity, the lock); this only shows the door, in a dark room, under one lamp,
- * above the place of the sensor, or of the phone's own sheet where it shows one:
- *   finger()     it listens: says so, and offers the phone's PIN
+ * above a fingerprint, which is the lock's one button and stands in the middle of the lower half. There are no words but why no finger
+ * can be tried; what it asks is still there to be read out:
+ *   finger()     it listens; a quick tap on the fingerprint asks for the phone's PIN instead (a finger that rests there is only being read)
  *   opened()     the light in the gap around the door turns green, the wheel turns, the rods draw back and the door swings
  *                open on the app, while the vault fades and the page comes in as it does after a tap
  *   wrong()      the light blinks red; nothing moves
  *   pin(say)     too many tries: only the PIN is left
- *   closed(say)  the sheet went away without a yes: why, if there is a reason, and a button to ask again
+ *   closed(say)  the sheet went away without a yes: why, if there is a reason; the fingerprint asks again
  * The door is solid (js/door.js); where the phone can't draw that, it is the icon's drawing, in flat layers (js/vault.js).
  * In a browser there is no lock.
  */
@@ -19,15 +20,22 @@
   const TAU = Math.PI * 2, SIDE = 420, ACROSS = 620, LEFT = V.X - SIDE / 2, TOP = V.Y - SIDE / 2; // the square around the door, its middle in the middle; the solid one's canvas, with room to swing
   const part = (cls, inner) => `<svg class="${cls}" viewBox="${LEFT} ${TOP} ${SIDE} ${SIDE}">${inner}</svg>`;
   const el = document.getElementById('lock');
-  let locked = false, pin = false, opening = null, comes = null, solid = null, wall = false, going = 0, roomed = '';
+  const PRINT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.9 17.4C4.5 15.7 4.3 13.9 4.3 12V11A7.7 7.7 0 0 1 15.9 4.35M18.5 6.9A7.7 7.7 0 0 1 19.7 11V12.4C19.7 13.8 19.8 15 20.1 16.2M9.7 20.8C8.6 18.2 8.1 15.3 8.1 12.2V11A3.9 3.9 0 0 1 15.9 11V12.6C15.9 15 16.3 17 17.2 18.9M12 11V13C12 16 12.6 18.6 13.8 21"/></svg>';
+  let locked = false, pin = false, listens = false, opening = null, comes = null, solid = null, wall = false, going = 0, roomed = '';
 
   function draw() {
     if (el.firstChild) return;
     el.innerHTML = `<div class="v-room" aria-hidden="true"><div class="v-wall"><canvas></canvas></div><div class="v-dark"></div>
         <div class="v-vault"><div class="v-cast"></div><canvas class="v-solid"></canvas></div></div>
-      <div class="v-say"><p role="status"></p><button class="btn lit" hidden>${T('Unlock')}</button></div>`;
+      <div class="v-say"><button>${PRINT}</button><p role="status"></p></div>`;
     root.addEventListener('resize', fit);
-    $('button').addEventListener('click', () => { if (pin) app().lockPin(); else ask(); });
+    let down = 0;
+    $('button').addEventListener('pointerdown', () => { down = root.performance.now(); });
+    $('button').addEventListener('click', (e) => {
+      if (opening || (listens && e.detail && root.performance.now() - down > 350)) return; // e.detail: 0 from a screen reader or a keyboard
+      if (pin) app().lockPin(); else ask();
+    });
+    $('button').addEventListener('contextmenu', (e) => e.preventDefault());
     try { solid = root.Door.make($('.v-solid'), ACROSS, 1); } catch (e) { solid = null; }
     if (solid) {
       new ResizeObserver(() => solid && solid.show()).observe($('.v-solid'));
@@ -54,11 +62,11 @@
     $('.v-vault').insertAdjacentHTML('beforeend', `<svg width="0" height="0" class="v-defs"><defs>${V.DEFS}</defs></svg>${part('v-frame', `${V.frame}<path class="v-groove" d="${V.groove}"/>`)}<div class="v-door" style="transform-origin:${((V.HINGE - LEFT) / SIDE * 100).toFixed(2)}% 50%">
       ${part('v-plate', V.face)}${V.RODS.map((t) => part('v-rod', V.rod(t))).join('')}${part('v-pivots', V.guides + V.arm + V.pivots)}${part('v-wheel', V.wheel)}</div>${part('v-hinges', V.hinges)}`);
   }
-  /** The line under the door, and its button: 'ask' for the finger again, 'pin' for the phone's PIN, or none. */
-  const say = (text, button) => {
-    const b = $('.v-say button');
-    $('.v-say p').textContent = text || ''; b.hidden = !button; pin = button === 'pin';
-    b.textContent = T(pin ? 'Use screen lock' : 'Unlock'); b.classList.toggle('lit', !pin);
+  /** What it says, to be read out, or for all to see where `shown`; and what the fingerprint asks for: 'ask' the finger again, or 'pin' the phone's PIN. */
+  const say = (text, asks, shown) => {
+    $('.v-say p').textContent = text || ''; $('.v-say p').classList.toggle('shown', !!shown);
+    pin = asks === 'pin'; listens = pin && !shown;
+    $('.v-say button').setAttribute('aria-label', T(pin ? 'Use screen lock' : 'Unlock'));
   };
   const silk = () => { if (root.Light) root.Light.place(); }; // the page's rests while the door is shut (js/light.js)
   function calm() {
@@ -171,7 +179,7 @@
     if (!locked || opening) return;
     calm();
     if (text) red(true);
-    say(text || T('Bóveda is locked.'), button);
+    say(text || T('Bóveda is locked.'), button, !!text);
   }
 
   // a tap while it opens goes straight in
