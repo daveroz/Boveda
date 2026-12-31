@@ -38,7 +38,7 @@
     $('button').addEventListener('contextmenu', (e) => e.preventDefault());
     try { solid = root.Door.make($('.v-solid'), ACROSS, 1); } catch (e) { solid = null; }
     if (solid) {
-      new ResizeObserver(() => { stands(); if (back) back.draw(clock); }).observe($('.v-solid'));
+      new ResizeObserver(() => { stands(); lit(); }).observe($('.v-solid'));
       $('.v-solid').addEventListener('webglcontextlost', flat); // the phone took the graphics back
     } else flat();
     const wall = $('.v-wall canvas');
@@ -65,14 +65,17 @@
   function stands(next, waits) {
     if (!solid) return;
     const now = solid.show(next); // the floor takes the picture at once: the canvas doesn't keep it
+    if (el.hidden) return; // it only remembers how it stands: the app is coming in, and has the phone to itself
     if (!waits) beat = 0;
     if (back && beat++ % 6 === 0) back.mirror($('.v-solid'), now);
   }
+  /** The room's own picture, for this moment. */
+  function lit() { if (back && !el.hidden) back.draw(clock); }
   /** The light thrown on the wall and the floor, and what of it reaches the door, as they are now. */
   function light() {
     const folds = root.Door.folds(clock);
     if (!going) stands({ folds }, true); // else the next picture of its movement shows it
-    if (back) back.draw(clock);
+    lit();
   }
   /** It moves while the lock is there to be seen, as the page's does (js/light.js): 30 pictures a second, none with reduced motion. */
   function plays() {
@@ -81,7 +84,7 @@
     const tick = (now) => {
       ticks = 0;
       if (el.hidden || document.hidden || !back || still()) return;
-      if (!last || now - last >= 29) { if (last) clock += Math.min(66, now - last) / 1000; last = now; light(); }
+      if (!last || now - last >= 29) { if (last) clock += Math.min(66, now - last) / 1000; last = now; if (!going) light(); }
       ticks = requestAnimationFrame(tick);
     };
     ticks = requestAnimationFrame(tick);
@@ -105,18 +108,19 @@
     cancelAnimationFrame(going); going = 0;
     for (const a of el.getAnimations({ subtree: true })) a.cancel();
     el.classList.remove('bad', 'good', 'opening');
-    stands({ turn: 0, swing: 0, back: 0, red: 0, green: 0 }); if (back) back.draw(clock);
+    stands({ turn: 0, swing: 0, back: 0, red: 0, green: 0 }); lit();
   }
   function ask() { calm(); say(''); try { app().lockAsk(); } catch (e) { closed(); } }
 
   /** Moves the solid door for so many ms: `pose` gives it at each moment. */
   function run(ms, pose) { // none: it moves no more
     const from = root.performance.now();
+    let drew = -99;
     const step = (now) => {
-      const t = Math.max(0, now - from);
-      stands({ ...pose(Math.min(t, ms)), folds: root.Door.folds(clock) });
-      if (back) back.draw(clock);
+      const t = Math.max(0, now - from), next = { ...pose(Math.min(t, ms)), folds: root.Door.folds(clock) };
       going = t < ms ? requestAnimationFrame(step) : 0;
+      if (going && t - drew < 29) { if (solid) solid.show(next); return; } // the door at the screen's own pace; the room and the floor 30 times a second
+      drew = t; stands(next); lit();
     };
     going = requestAnimationFrame(step);
   }
@@ -165,7 +169,7 @@
     el.classList.add('opening', 'good');
     try { app().feel('switch'); } catch (e) { /* an older app */ }
     if (still()) {
-      stands({ green: 1 }); if (back) back.draw(clock);
+      stands({ green: 1 }); lit();
       timers.push(setTimeout(come, 200), setTimeout(end, 410));
       move(el, [{ opacity: 1 }, { opacity: 0 }], 200, 200, 'linear');
       return;
@@ -193,7 +197,7 @@
     el.classList.add('bad');
     el.classList.toggle('stays', !!stays);
     if (!solid) return;
-    if (still()) { stands({ red: 1 }); if (back) back.draw(clock); return; }
+    if (still()) { stands({ red: 1 }); lit(); return; }
     run(BLINK * TIMES, (t) => ({ red: stays && t >= BLINK * (TIMES - 1) + 60 ? 1 : blinks(Math.min(t, BLINK * TIMES - 1)) }));
   }
   /** A finger the phone doesn't know. The sheet stays, so the next try is the finger again. */
