@@ -1186,28 +1186,11 @@
     assemble(page);
     if (tab === 'planner') growColumns(page);
     lightBars(page, 380, MO.SETTLED);
-    salarySeen(tab, page, 380, MO.SETTLED);
+    if (tab === 'balance') {
+      const panel = $('.bal-panel', page);
+      whenSeen(panel && $('.sal', panel), (now) => salaryIn(panel, now ? 380 : 0, now ? MO.SETTLED : MO.SETTLED - 380));
+    }
   }
-  function salarySeen(tab, page, delay, end) {
-    const panel = tab === 'balance' && $('.bal-panel', page);
-    if (panel) whenSeen($('.sal', panel), (now) => salaryIn(panel, now ? delay : 0, now ? end : end - delay));
-  }
-  /*
-   * After the vault the page is made of its grain (js/lock.js), and what moves on it comes as the grain rests: the grain
-   * leaves the amounts, the columns, the bars and the salary's line out, and they roll, grow and draw themselves in then.
-   */
-  const FILLED = 900; // ms after the grain rests, all of it lands
-  const parts = {
-    without: () => (ui.dialog ? '' : '.page :is([data-n], .ypct, .ystack, .ylight, .free-run i, .track span, .bal-split, .sweep, .sal [data-at]) { visibility: hidden !important; }'),
-    fill() {
-      if (ui.dialog) return;
-      const page = $('#page-' + ui.tab);
-      countIn(page, 0, FILLED);
-      if (ui.tab === 'planner') growColumns(page, 0, FILLED);
-      lightBars(page, 60, FILLED);
-      salarySeen(ui.tab, page, 60, FILLED);
-    },
-  };
   /*
    * Every bar opens from the left (js/motion.js ignite): one after another
    * down the page. Those in view land together at `end`; the rest wait until they are scrolled to.
@@ -1296,9 +1279,9 @@
     }
   }
   /** The year's columns grow from the bottom one after another, all landing together; the chosen month's share follows. */
-  function growColumns(page, delay = 300, end = MO.SETTLED) {
-    MO.grow($$('.ystack', page), delay, 30, (i) => end - delay - i * 30);
-    for (const el of $$('.ypct', page)) MO.digits(el, says(el), '', end - 700, 700 - EARLY);
+  function growColumns(page) {
+    MO.grow($$('.ystack', page), 300, 30, (i) => MO.SETTLED - 300 - i * 30);
+    for (const el of $$('.ypct', page)) MO.digits(el, says(el), '', MO.SETTLED - 700, 700 - EARLY);
   }
   /** The bottom of what can be seen: the tab bar's top. */
   const floorY = () => { const bar = $('#tabbar'), r = bar && bar.getBoundingClientRect(); return r && r.height > 0 ? r.top : window.innerHeight; };
@@ -1861,7 +1844,7 @@
   render();
   barFoot();
   centreChips(false);
-  window.Lock.whenOpen(() => { MO.pageIn($('#page-' + ui.tab)); arrive(ui.tab); }, parts); // behind the vault's door it waits (js/lock.js)
+  window.Lock.whenOpen(() => { if (!ui.dialog) { MO.pageIn($('#page-' + ui.tab)); arrive(ui.tab); } }); // as the vault opens (js/lock.js)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !A()) {
     navigator.serviceWorker.register('sw.js').catch(() => { /* offline support is a bonus */ });
   }

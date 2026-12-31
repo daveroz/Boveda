@@ -160,7 +160,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
   const FRAGMENT = `#version 300 es
     precision highp float;
     in vec3 world, way, own; flat in vec3 lamp; flat in float stuff; out vec4 o;
-    uniform vec2 arm[48]; uniform int corners; uniform float red, group, open, above; uniform mat3 aside; uniform float pull; uniform float eye; // group: 2 the frame, 1 the door itself, -1 a rod, -2 the works on its other side; aside: how the part is turned; pull: how far the bars are drawn back
+    uniform vec2 arm[48]; uniform int corners; uniform float red, green, group, open, above; uniform mat3 aside; uniform float pull; uniform float eye; // group: 2 the frame, 1 the door itself, -1 a rod, -2 the works on its other side; aside: how the part is turned; pull: how far the bars are drawn back
     float box(vec2 p, vec2 c, vec2 h) { vec2 d = abs(p - c) - h; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
     float plate(vec2 p) {
       p.y = abs(p.y); float d = 1e9, s = 1.; // its lower half is its upper one's mirror image
@@ -203,9 +203,9 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
         : mix(vec3(.23, .34, .31), vec3(.92, .965, .95), smoothstep(.22, m == ${STEEL} || m == ${ARMS} ? .96 : 1.12, k));
       c += edge * .12;
       if (face) lit = shade(own.xy, max(own.z, 0.));
-      else if (m == ${LIP}) { // the gap between the frame and the door: the one thing that lights red
+      else if (m == ${LIP}) { // the gap between the frame and the door: the one thing that lights, red or green
         c = mix(vec3(.16, .12, .07), vec3(.62, .47, .26), smoothstep(.2, 1.1, k)) * mix(.45, 1., smoothstep(-16., 0., own.z));
-        c = mix(c, vec3(.06, .01, .02), red); glow = vec3(.86, .22, .30) * red * (1. - open);
+        c = mix(c, vec3(.06, .01, .02), red); c = mix(c, vec3(.01, .05, .03), green); glow = vec3(.86, .22, .30) * red * (1. - open) + vec3(.24, .82, .50) * green; // green stays on as the door opens
       } else if (group > .5 && m == ${ARMS} && way.z > -.2) lit = shade(own.xy, own.z);
       if (group < -1.5 && own.z < 46.) { // the works lie deep: their rings and bolts shade what is under them
         vec2 q = own.xy + toward(own.xy, own.z) * (${WORKS.z}. - own.z) * .6; float w = length(q), a = fract(atan(q.y, q.x) / 6.28319 * ${WORKS.n}.); a = min(a, 1. - a) / ${WORKS.n}. * 6.28319;
@@ -247,7 +247,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
         }
         c = c / (1. + .32 * c);
         if (group > 1.5 && m != ${LIP}) c *= mix(.16, 1., smoothstep(-84., -10., own.z)); // the way in gets darker
-        if (m == ${LIP}) c = mix(c, vec3(.06, .01, .02), red);
+        if (m == ${LIP}) c = mix(mix(c, vec3(.06, .01, .02), red), vec3(.01, .05, .03), green);
       }
       o = vec4(c + glow, 1.);
     }`;
@@ -258,8 +258,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
   const swung = (t) => { const c = Math.cos(t), s = Math.sin(t); return times(times(shift(HINGE, 0, AXIS), [c, 0, s, 0, 0, 1, 0, 0, -s, 0, c, 0, 0, 0, 0, 1]), shift(-HINGE, 0, -AXIS)); };
 
   /** Draws the door on `canvas`, a square `across` units wide; null where the phone can't. `show` takes the wheel's turn and the door's swing (radians),
-   *  how far the rods are drawn back (units), how red its groove is (0 to 1) and how far the eye has gone in (`near`, units).
-   *  `on`: the whole screen it is drawn on while the eye goes in (w, h), where its middle is (x, y) and how wide its square (`wide`).
+   *  how far the rods are drawn back (units), and how red or green the light in its groove is (0 to 1).
    *  `above`: how much only a lamp over it lights it (0 to 1), as on the lock. */
   function make(canvas, across, above = 0) {
     const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, depth: true, stencil: false });
@@ -270,7 +269,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
     gl.useProgram(prog);
-    const at = (n) => gl.getUniformLocation(prog, n), u = Object.fromEntries(['place', 'view', 'red', 'group', 'open', 'above', 'aside', 'pull', 'corners', 'arm', 'eye'].map((n) => [n, at(n)]));
+    const at = (n) => gl.getUniformLocation(prog, n), u = Object.fromEntries(['place', 'view', 'red', 'green', 'group', 'open', 'above', 'aside', 'pull', 'corners', 'arm', 'eye'].map((n) => [n, at(n)]));
     const s = solids(), all = [], runs = {};
     const add = (name, list) => { runs[name] = [all.length / 7, list.length / 7]; for (const x of list) all.push(x); };
     add('frame', s.frame); add('hinges', s.hinges); add('door', s.door); for (const n of ['bolt', 'link', 'crank', 'back']) add(n, s[n]); add('wheel', s.wheel); s.rods.forEach((r, i) => add('rod' + i, r));
@@ -280,11 +279,11 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
     const p = about(V.HALF);
     gl.uniform1f(u.above, above); gl.uniform1i(u.corners, p.length); gl.uniform2fv(u.arm, new Float32Array(p.flat()));
     gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
-    let now = { turn: 0, swing: 0, back: 0, red: 0, near: 0, on: null };
+    let now = { turn: 0, swing: 0, back: 0, red: 0, green: 0 };
     const about2 = [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1]; // the other side faces the other way
     /** The bolts, once the door is off its frame, and what moves them, if the eye can see behind the door. */
     function works(door, back) {
-      const side = times(door, about2), r = WORKS.pin - back * WORKS.pull, { crank, link, n } = WORKS, seen = side[8] * -side[12] + side[9] * -side[13] + side[10] * (FAR - now.near - side[14]) > 0;
+      const side = times(door, about2), r = WORKS.pin - back * WORKS.pull, { crank, link, n } = WORKS, seen = side[8] * -side[12] + side[9] * -side[13] + side[10] * (FAR - side[14]) > 0;
       const lean = Math.acos((crank * crank + r * r - link * link) / (2 * crank * r)); // the links are stiff: as the plate turns they pull the bolts in
       if (seen) { draw('back', side, -2); draw('crank', times(side, turnZ(-lean)), -2); }
       for (let i = 0; i < n; i++) {
@@ -296,12 +295,11 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
     function draw(name, place, group) { gl.uniformMatrix4fv(u.place, false, place); gl.uniformMatrix3fv(u.aside, false, [0, 1, 2, 4, 5, 6, 8, 9, 10].map((i) => place[i])); gl.uniform1f(u.group, group); gl.drawArrays(gl.TRIANGLES, ...runs[name]); }
     function show(next) {
       now = { ...now, ...next };
-      const k = Math.min(root.devicePixelRatio || 1, 3), on = now.on, w = Math.round((on ? on.w : canvas.clientWidth) * k), h = on ? Math.round(on.h * k) : w;
+      const w = Math.round(canvas.clientWidth * Math.min(root.devicePixelRatio || 1, 3));
       if (!w || gl.isContextLost()) return;
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-      const x = on ? on.x * k : w / 2, y = on ? on.y * k : w / 2, half = on ? Math.max(x, w - x, y, h - y) : w / 2, units = on ? half * across / (on.wide * k) : across / 2;
-      gl.viewport(x - half, h - y - half, 2 * half, 2 * half); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.uniform2f(u.view, units, units); gl.uniform1f(u.red, now.red); gl.uniform1f(u.open, Math.min(1, Math.abs(now.swing) * 4)); gl.uniform1f(u.pull, now.back); gl.uniform1f(u.eye, FAR - now.near);
+      if (canvas.width !== w || canvas.height !== w) { canvas.width = w; canvas.height = w; }
+      gl.viewport(0, 0, w, w); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniform2f(u.view, across / 2, across / 2); gl.uniform1f(u.red, now.red); gl.uniform1f(u.green, now.green); gl.uniform1f(u.open, Math.min(1, Math.abs(now.swing) * 4)); gl.uniform1f(u.pull, now.back); gl.uniform1f(u.eye, FAR);
       const door = swung(now.swing);
       draw('frame', shift(0, 0, 0), 2);
       draw('hinges', shift(0, 0, 0), 0);
@@ -310,7 +308,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
       V.RODS.forEach((t, i) => { const a = -t * Math.PI / 180; draw('rod' + i, times(door, shift(-now.back * Math.cos(a), -now.back * Math.sin(a), 0)), -1); });
       draw('wheel', times(door, turnZ(now.turn)), 0);
     }
-    return { show, get now() { return now; } };
+    return { show };
   }
   // ---------------------------------------------------------------- the room it stands in
   const FLOOR = .406; // where the wall meets the floor, just under the door: in the door's squares, from its middle down
@@ -379,5 +377,5 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
     if (lose) lose.loseContext(); // it is only needed once
     return can;
   }
-  root.Door = { make, room, FAR };
+  root.Door = { make, room };
 })(window);

@@ -3,7 +3,7 @@ const CACHE = 'budgetwise-v134';
 const FILES = ['./', 'index.html', 'css/app.css', 'manifest.webmanifest', 'assets/icon-192.png', 'assets/ground.webp',
   'assets/veil-silver.webp', 'assets/veil-emerald.webp', 'assets/veil-burgundy.webp', 'assets/veil-heather.webp', 'assets/veil-sand.webp',
   'vendor/nova/icons/icons.js', 'vendor/paper/noise.png',
-  'js/i18n.js', 'js/vault.js', 'js/door.js', 'js/grain.js', 'js/lock.js', 'js/model.js', 'js/store.js', 'js/morph.js', 'js/motion.js', 'js/light.js', 'js/app.js',
+  'js/i18n.js', 'js/vault.js', 'js/door.js', 'js/lock.js', 'js/model.js', 'js/store.js', 'js/morph.js', 'js/motion.js', 'js/light.js', 'js/app.js',
   'fonts/jost-latin-400-normal.woff2', 'fonts/jost-latin-500-normal.woff2', 'fonts/jost-latin-600-normal.woff2',
   'fonts/jost-latin-700-normal.woff2'];
 
