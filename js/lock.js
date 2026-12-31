@@ -21,7 +21,7 @@
   const part = (cls, inner) => `<svg class="${cls}" viewBox="${LEFT} ${TOP} ${SIDE} ${SIDE}">${inner}</svg>`;
   const el = document.getElementById('lock');
   const PRINT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.9 17.4C4.5 15.7 4.3 13.9 4.3 12V11A7.7 7.7 0 0 1 15.9 4.35M18.5 6.9A7.7 7.7 0 0 1 19.7 11V12.4C19.7 13.8 19.8 15 20.1 16.2M9.7 20.8C8.6 18.2 8.1 15.3 8.1 12.2V11A3.9 3.9 0 0 1 15.9 11V12.6C15.9 15 16.3 17 17.2 18.9M12 11V13C12 16 12.6 18.6 13.8 21"/></svg>';
-  let locked = false, pin = false, listens = false, opening = null, comes = null, solid = null, back = null, going = 0, roomed = '', ticks = 0, last = 0, clock = 0; // clock: how long the silk on the wall has moved, in seconds
+  let locked = false, pin = false, listens = false, opening = null, comes = null, solid = null, back = null, going = 0, roomed = '', ticks = 0, last = 0, clock = 160; // clock: the silk's own, in seconds; it begins where its folds lie well round the door
 
   function draw() {
     if (el.firstChild) return;
@@ -63,7 +63,7 @@
   /** The silk thrown on the wall and the floor, and what of it reaches the door, as they are now. */
   function light() {
     const folds = root.Door.folds(clock);
-    if (back) back.draw(clock, folds);
+    if (back) back.draw(clock);
     if (solid && !going) solid.show({ folds }); // else the next picture of its movement shows it
   }
   /** It moves while the lock is there to be seen, as the page's does (js/light.js): 30 pictures a second, none with reduced motion. */

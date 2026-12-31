@@ -265,13 +265,13 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
           + vec3(.16, .22, .18) * edge * (.35 + .65 * smoothstep(-.4, 1., n.y));
         // The folds of light on the wall reach the metal from its two sides, most where they come near it, and each eased edge catches what comes from its side
         float lean = abs(dot(aside[2], normalize(way))), eased = m == ${LIP} || m == ${HOLE} ? 0. : smoothstep(.35, .62, lean) * (1. - smoothstep(.80, .95, lean)), round2 = m == ${BRIGHT} ? 1. : 0.;
-        vec3 left = vec3(-262., -98. - folds.x * .8, 70.) - world, right = vec3(236., 214. - folds.y * .8, 70.) - world;
-        float a = folds.z / (1. + dot(left, left) / 26000.), b = folds.w / (1. + dot(right, right) / 30000.); left = normalize(left); right = normalize(right);
+        vec3 left = vec3(-262., folds.x, 70.) - world, right = vec3(262., folds.y, 70.) - world;
+        float a = folds.z / (1. + dot(left, left) / 26000.), b = folds.w / (1. + dot(right, right) / 26000.); left = normalize(left); right = normalize(right);
         vec3 gold2 = vec3(.98, .86, .58), pale = vec3(.72, .92, .74), own2 = m == ${GOLD} ? vec3(1., .74, .36) : vec3(1.);
         c += base * (gold2 * a * max(dot(n, left), 0.) + pale * b * max(dot(n, right), 0.)) * .22 * mix(.6, 1., lit);
         c += own2 * (gold2 * a * pow(max(dot(n, normalize(left + v)), 0.), 22.) + pale * b * pow(max(dot(n, normalize(right + v)), 0.), 22.)) * (.06 + 1.05 * round2);
         vec2 out3 = normalize(n.xy + 1e-4);
-        c += own2 * eased * (.35 + .65 * lit) * (vec3(.86, .97, .82) * (.13 + .85 * falls * pow(max(out3.y, 0.), 1.5)) + gold2 * a * 1.15 * pow(max(dot(out3, normalize(vec2(-1., -.15))), 0.), 1.5) + pale * b * .95 * pow(max(dot(out3, normalize(vec2(.8, .6))), 0.), 1.5));
+        c += own2 * eased * (.35 + .65 * lit) * (vec3(.86, .97, .82) * (.13 + .85 * falls * pow(max(out3.y, 0.), 1.5)) + gold2 * a * 1.15 * pow(max(dot(out3, normalize(left.xy)), 0.), 1.5) + pale * b * .95 * pow(max(dot(out3, normalize(right.xy)), 0.), 1.5));
         if (m == ${GOLD}) { // polished: it mirrors the lamp's light on the wall above it, and the dark everywhere else
           vec3 back = reflect(-v, n);
           c = c * mix(.62, 1., smoothstep(-.35, .55, back.y)) + vec3(1., .80, .42) * falls * dark * gloss * (.55 * smoothstep(.62, .80, back.y) * (1. - smoothstep(.93, 1., back.y)) + .10 * smoothstep(.45, .9, -back.y));
@@ -310,7 +310,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
     const p = about(V.HALF);
     gl.uniform1f(u.above, above); gl.uniform1i(u.corners, p.length); gl.uniform2fv(u.arm, new Float32Array(p.flat()));
     gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
-    let now = { turn: 0, swing: 0, back: 0, red: 0, green: 0, folds: folds(0) };
+    let now = { turn: 0, swing: 0, back: 0, red: 0, green: 0, folds: [0, 0, 0, 0] };
     const about2 = [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1]; // the other side faces the other way
     /** The bolts, once the door is off its frame, and what moves them, if the eye can see behind the door. */
     function works(door, back) {
@@ -343,8 +343,29 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
   }
   // ---------------------------------------------------------------- the room it stands in
   const FLOOR = .406; // where the wall meets the floor, just under the door: in the door's squares, from its middle down
-  /** Where the two folds of light on the wall are at a moment (seconds): how far each has sunk, and how bright it is; the left one, then the right. At 0 they lie as they were first drawn. */
-  const folds = (t) => [26 * Math.sin(t * .62) + 12 * Math.sin(t * 1.1), 30 * Math.sin(t * .53 + 2.6) - 15.5, 1 + .16 * Math.sin(t * .8), 1 + .18 * Math.sin(t * .71 + .4) - .07];
+  // The silk on the wall is the page's own (js/light.js), its folds larger and fewer, and dark behind the vault; in units of 879 across, the door's middle at 448, 518.
+  /** How light the silk is at a place and a moment (seconds), before the vault's dark: the shader's `cloth`, for the few places the door asks about. */
+  function cloth(x, y, t) {
+    const part = (v) => v - Math.floor(v), hash = (a, b, c) => { let p = [part(a * .1031), part(b * .1031), part(c * .1031)]; const d = p[0] * (p[2] + 31.32) + p[1] * (p[1] + 31.32) + p[2] * (p[0] + 31.32); p = p.map((v) => v + d); return part((p[0] + p[1]) * p[2]); };
+    const qx = x * .365, qy = y * .365 + 34, rx = qx * .921 + qy * .389, ry = qy * .921 - qx * .389, first = Math.floor(ry / 118);
+    let v = 0;
+    for (let i = first - 1; i < first + 4; i++) {
+      const h = hash(i + 20, 3, 7), g = hash(i + 20, 9, 2), a = rx * (.0085 + .003 * h) + 6.28 * g + t * (.29 + .14 * h), b = rx * .0047 + 2.6 * i - t * .24, lean = 20 * (.0085 * Math.cos(a) + .0037 * Math.cos(b));
+      const d = (ry - (i + .35 * (h - .5)) * 118 - 20 * (Math.sin(a) + .8 * Math.sin(b))) / Math.sqrt(1 + lean * lean), on = .42 + .58 * (.5 + .5 * Math.sin(rx * .0105 + 4 * g + 1.9 * i + t * .31));
+      v = Math.max(v, (.5 + .16 * g) * on * Math.exp(-Math.pow(Math.abs(d) / (d > 0 ? 30 * (.8 + .5 * h) : 62 * (.8 + .5 * g)), d > 0 ? 1.7 : 1.4)));
+    }
+    return v;
+  }
+  /** What of the silk's light reaches the door from its left and from its right at a moment: how high each comes from (the door's units, up), then how strong each is. */
+  function folds(t) {
+    const side = (x) => {
+      let all = 0, high = 0;
+      for (let y = 230; y <= 730; y += 50) { const v = Math.pow(cloth(x, y, t) / .6, 2); all += v; high += v * (518 - y) / 1.245; }
+      return [high / (all + .2), Math.min(1.25, all / 3.2)];
+    };
+    const [a, b] = [side(110), side(800)];
+    return [a[0], b[0], a[1], b[1]];
+  }
   const START = `#version 300 es
     precision highp float;
   `;
@@ -353,26 +374,30 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
     ${GRAIN}
     void main() { vec2 p = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / dot1; float base = snoise(p * .975); o = vec4(vec2(base, base * (.45 + .55 * snoise(p * .3375))) * .5 + .5, 0., 1.); }`; // the grain holds still: worked out once
   const ROOM = START + `
-    uniform vec2 size, door; uniform float side, dot1, t; uniform vec4 folds; uniform sampler2D noise; out vec4 o; // the door's middle and its square, and one of the page's pixels, in the picture's
+    uniform vec2 size, door; uniform float side, dot1, t; uniform sampler2D noise; out vec4 o; // the door's middle and its square, and one of the page's pixels, in the picture's
     float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     ${GRAIN}
     float bell(float x) { return exp(-x * x); }
-    // a fold of light: d is how far below its crest a place is; it melts slowly upward and quickly down
-    float fold(float d, float up, float down) { return exp(-pow(abs(d) / (d < 0. ? up : down), d < 0. ? 1.5 : 1.35)); }
     vec3 silk(float v) { // from the dark to the light: deep green, pale green, and at its brightest soft gold
       const vec3 C[8] = vec3[8](vec3(.010, .040, .035), vec3(.040, .115, .097), vec3(.110, .275, .228), vec3(.240, .415, .330), vec3(.375, .550, .440), vec3(.515, .680, .540), vec3(.720, .780, .620), vec3(.870, .840, .670));
       float at = clamp(v, 0., 1.) * 7.; int n = min(int(at), 6); return mix(C[n], C[n + 1], smoothstep(0., 1., at - float(n)) * .4 + (at - float(n)) * .6);
     }
-    float sway(float x, float w) { return 13. * (sin(x * .0085 - t * w) - sin(x * .0085)); } // the cloth's own waves, running along it
-    float weave(float d, float x, float way) { return 1. + .20 * sin(d * .062 + x * .011 - t * .9 * way) * smoothstep(6., -40., d); } // and smaller folds in it, over the crest
-    /** The silk as the projector throws it on the wall: how light, and how much of that is gold. */
+    float hash3(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+    float cloth(vec2 at) { // long folds falling side by side, each with its own sway, width and light
+      vec2 q = at * .365 + vec2(0., 34.), r = vec2(q.x * .921 + q.y * .389, q.y * .921 - q.x * .389); // x along the folds, y across them
+      float v = 0., first = floor(r.y / 118.);
+      for (int n = -1; n < 4; n++) { // the ones near enough to be seen here
+        float i = first + float(n), h = hash3(vec3(i + 20., 3., 7.)), g = hash3(vec3(i + 20., 9., 2.));
+        float a = r.x * (.0085 + .003 * h) + 6.28 * g + t * (.29 + .14 * h), b = r.x * .0047 + 2.6 * i - t * .24, lean = 20. * (.0085 * cos(a) + .0037 * cos(b));
+        float d = (r.y - (i + .35 * (h - .5)) * 118. - 20. * (sin(a) + .8 * sin(b))) / sqrt(1. + lean * lean), on = .42 + .58 * (.5 + .5 * sin(r.x * .0105 + 4. * g + 1.9 * i + t * .31));
+        v = max(v, (.5 + .16 * g) * on * exp(-pow(abs(d) / (d > 0. ? 30. * (.8 + .5 * h) : 62. * (.8 + .5 * g)), d > 0. ? 1.7 : 1.4)));
+      }
+      return v;
+    }
+    /** The silk as a projector throws it on the wall: how light, and how much of that is gold. */
     vec2 thrown(float x, float y) {
-      float r = 879. - x, d = y - (235. + .12 * r + .0003 * r * r + folds.y + sway(r, .75)), far = exp(-pow(r / 235., 1.4)) * folds.w, light = 0., warm = 0.; // from the right, down to the door
-      light += far * fold(d, 74., 34.) * weave(d, r, 1.); warm += far * far * bell((d - 7.) / 17.);
-      d = y - (430. + .5 * (x - 700.) - folds.y * .8); light += .08 * smoothstep(600., 879., x) * fold(d, 50., 60.);
-      d = y - (610. + .30 * x + .0006 * x * x + folds.x + sway(x, .68)); float near = exp(-pow(x / 232., 2.4)) * folds.z; // from the left, down to the door's foot
-      light += near * fold(d, 84., 36.) * weave(d, x, -1.); warm += near * bell((d - 6.) / 16.);
-      return vec2(light, warm);
+      float v = cloth(vec2(x, y)), dark = 1. - .72 * exp(-pow(length(vec2(x - 448., (y - 500.) * .95)) / 300., 4.)); // darker behind the vault
+      return vec2(1.06 * pow(v / .60, 2.), smoothstep(.42, .60, v)) * dark;
     }
     void main() {
       vec2 at = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y), p = (at - door) / side; // from the door's middle, down
@@ -382,15 +407,12 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
       float x = at.x / size.x * 879., y = at.y < sill ? 743. + (p.y - ${FLOOR}) * 523. : 743. + (at.y - sill) / (size.y - sill) * 1047., top = 743. - (${FLOOR} + door.y / side) * 523., down = y - 743., light = .015, warm = 0.;
       if (down < 0.) {
         float fall = y - top; // the lamp above the door
-        light += .52 * bell((x - 448.) / (48. + .10 * fall)) * exp(-fall / 105.) + .30 * bell((x - 448.) / (105. + .30 * fall)) * exp(-fall / 420.) + .05 * bell((x - 40.) / 120.) * exp(-fall / 90.);
+        light += .48 * bell((x - 448.) / (48. + .10 * fall)) * exp(-fall / 105.) + .24 * bell((x - 448.) / (105. + .30 * fall)) * exp(-fall / 420.) + .05 * bell((x - 40.) / 120.) * exp(-fall / 90.);
         vec2 on = thrown(x, y); light += on.x; warm += on.y;
       } else {
         // the floor lies away from the projector: there the picture bends, runs long and flat, and the stone mirrors a little of the wall
-        vec2 on = thrown(x, 743. + down * .55), mirror = thrown(x + 14. * sin(down * .05), 743. - down * 1.5);
-        light += on.x * .62 * exp(-down / 150.) + mirror.x * .22 * exp(-down / 150.); warm += on.y * .6 * exp(-down / 60.) + mirror.y * .16 * exp(-down / 150.);
-        light += .045 * bell((x - 330.) / 330.) * exp(-down / 170.);
-        float d = y - (1150. + .40 * x + 1.3 * folds.x + 1.5 * sway(x, .6)); // its next fold, across the foot
-        light += (.60 * exp(-x / 215.) + .045) * (.55 + .45 * folds.z) * smoothstep(1100., 700., x) * fold(d, 68., 48.) * weave(d, x, -1.);
+        vec2 on = thrown(x, 743. + down * .80), mirror = thrown(x + 14. * sin(down * .05), 743. - down * 1.5);
+        float dim = .34 + .30 * exp(-down / 200.); light += on.x * dim + mirror.x * .14 * exp(-down / 120.); warm += on.y * dim * .6;
       }
       vec3 c = silk(light); c = mix(c, vec3(.92, .79, .56) * (.25 + .75 * light), clamp(warm, 0., 1.) * .62);
       if (down > 0.) { // the polished floor: what stands on it, drawn down
@@ -402,7 +424,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
       vec2 g = texelFetch(noise, ivec2(gl_FragCoord.xy), 0).rg * 2. - 1.;
       o = vec4(film(c, g.x, g.y, .6) + (hash(at) + hash(at + 57.) - 1.) / 255., 1.); // so that the dark has no rings
     }`;
-  /** The room on `canvas`; null where the phone can't. `place` puts it round the door, `draw` lights it for a moment (seconds, and the folds then). Its doorway is open. */
+  /** The room on `canvas`; null where the phone can't. `place` puts it round the door, `draw` lights it for a moment (seconds). Its doorway is open. */
   function room(canvas) {
     const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, powerPreference: 'low-power' });
     if (!gl) return null; // the wall is the page's gradient there (css/app.css)
@@ -414,7 +436,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
     };
     const noise = program(NOISE), show = program(ROOM);
     if (!noise || !show) return null;
-    const at = Object.fromEntries(['size', 'door', 'side', 'dot1', 't', 'folds'].map((n) => [n, gl.getUniformLocation(show, n)])), onto = gl.createFramebuffer();
+    const at = Object.fromEntries(['size', 'door', 'side', 'dot1', 't'].map((n) => [n, gl.getUniformLocation(show, n)])), onto = gl.createFramebuffer();
     let grain = null;
     return {
       place({ side, mid, at: high }) {
@@ -430,7 +452,7 @@ lathe(f, [[IN, RIM - 1.5], [IN - 1, -9], [IN - 6, -12], [IN - 7, -16]], [0, 0, 0
         gl.useProgram(show); gl.uniform2f(at.size, w, h); gl.uniform2f(at.door, mid * px, high * px); gl.uniform1f(at.side, side * px); gl.uniform1f(at.dot1, px);
         return true;
       },
-      draw(t, now) { if (gl.isContextLost()) return; gl.uniform1f(at.t, t); gl.uniform4fv(at.folds, now); gl.drawArrays(gl.TRIANGLES, 0, 3); },
+      draw(t) { if (gl.isContextLost()) return; gl.uniform1f(at.t, t); gl.drawArrays(gl.TRIANGLES, 0, 3); },
     };
   }
   root.Door = { make, room, folds };
