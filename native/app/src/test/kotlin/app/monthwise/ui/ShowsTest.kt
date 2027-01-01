@@ -26,6 +26,7 @@ import app.monthwise.model.Words
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -94,12 +95,12 @@ class ShowsTest {
         does("Settings") { go(Tab.SETTINGS) }
         does("the payday") { change { settings.payday = 12 } }
         does("the planner after all that") { go(Tab.PLANNER) }
-        println("nothing to see from: $still"); assertEquals("what the page still shows as it was", emptyList<String>(), stale)
+        assertTrue("the pretend phone draws: $still", still.size <= 3); assertEquals("what the page still shows as it was", emptyList<String>(), stale)
     }
     /** A finger on the choice to the right of the chosen one in the page's first switch, found by its old gold. */
     private fun tapBeside() {
-        val b = look(); System.getProperty("boveda.out")?.let { java.io.File(it, "tap.png").outputStream().use { o -> b.compress(Bitmap.CompressFormat.PNG, 100, o) } }; val gold = Ink.FILL.toArgb(); val y = (0 until b.height).first { y -> (0 until b.width).count { b.getPixel(it, y) == gold } > 40 } + 18
-        val xs = (0 until b.width).filter { b.getPixel(it, y - 14) == gold }; val x = xs.last() + 30f; println("tap at $x, $y"); val at = android.os.SystemClock.uptimeMillis()
+        val b = look(); val gold = Ink.FILL.toArgb(); val y = (0 until b.height).first { y -> (0 until b.width).count { b.getPixel(it, y) == gold } > 40 } + 18
+        val xs = (0 until b.width).filter { b.getPixel(it, y - 14) == gold }; val x = xs.last() + 30f; val at = android.os.SystemClock.uptimeMillis()
         for (what in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) { a.window.decorView.dispatchTouchEvent(MotionEvent.obtain(at, at + 40, what, x, y.toFloat(), 0)); idle(40) }
     }
     private fun Model.spending(app: App) = app.store.active.lines.firstOrNull { it.group == Group.EXPENSE && it.name.isNotBlank() && !app.tracked(it.name) }?.name
