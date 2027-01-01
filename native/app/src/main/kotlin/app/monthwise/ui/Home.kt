@@ -76,6 +76,9 @@ import app.monthwise.light.Light
 import app.monthwise.light.Melt
 import app.monthwise.model.Words.T
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.flow.first
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.layout.layout
 import kotlin.math.max
 import kotlin.math.min
@@ -96,11 +99,17 @@ fun Home(app: App, light: Light, calm: Boolean, moves: Boolean = true) {
     val real = LocalDensity.current; val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 720
     CompositionLocalProvider(LocalDensity provides Density(real.density * if (wide) 1.18f else 1f, 1f)) {
         val d = LocalDensity.current; val scope = rememberCoroutineScope()
-        val scene = remember { Scene(scope, calm).also { app.scene = it } }.also { it.calm = calm; it.px = d.density }
+        val scene = remember { Scene(scope, calm, moves).also { app.scene = it } }.also { it.calm = calm; it.px = d.density }
         val top = with(d) { WindowInsets.statusBars.union(WindowInsets.displayCutout).getTop(d).toDp() }.coerceAtLeast(8.dp)
         val low = with(d) { WindowInsets.navigationBars.getBottom(d).toDp() }.coerceAtLeast(8.dp)
         val flow = remember { mutableFloatStateOf(0f) }
         val awake = LocalLifecycleOwner.current.lifecycle
+        val window = LocalWindowInfo.current
+        LaunchedEffect(Unit) { // once the app is on the screen, and not behind Android's own opening picture; behind the vault's door, the door does it
+            if (!moves) return@LaunchedEffect
+            withTimeoutOrNull(600) { snapshotFlow { window.isWindowFocused }.first { it } }
+            scene.opens()
+        }
         LaunchedEffect(calm, moves) {
             if (calm || !moves) return@LaunchedEffect
             val from = withFrameNanos { it } - (flow.floatValue * 1e9).toLong()
