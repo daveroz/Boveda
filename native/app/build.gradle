@@ -88,10 +88,15 @@ android {
     testOptions {
         unitTests {
             includeAndroidResources = true
-            all { it.maxHeapSize = '3g'; it.systemProperties System.properties.findAll { k, v -> k.toString().startsWith('boveda.') } }
+            // each class on a pretend phone of its own: one left by another class's tests stops drawing anew
+            all { it.maxHeapSize = '3g'; it.forkEvery = 1; it.systemProperties System.properties.findAll { k, v -> k.toString().startsWith('boveda.') } }
         }
     }
 }
+// What the app keeps is plain objects changed in place. Left to skip what is handed the same object again, a page would go on
+// showing what that object held before (ShowsTest).
+composeCompiler { featureFlags = [org.jetbrains.kotlin.compose.compiler.gradle.ComposeFeatureFlag.StrongSkipping.disabled()] }
+
 preBuild.dependsOn fonts, drive, light, door
 
 dependencies {
