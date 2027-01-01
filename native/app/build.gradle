@@ -22,6 +22,14 @@ def fonts = tasks.register('fonts', Exec) {
 def driveOut = layout.buildDirectory.dir('generated/drive').get().asFile
 def drive = tasks.register('drive', Sync) { from(new File(shell, 'java')) { exclude '**/MainActivity.java' }; into driveOut }
 
+// The web app's still pictures of its light, for phones that can't draw it moving, and the licence of the grain's makers
+def lightOut = layout.buildDirectory.dir('generated/light').get().asFile
+def light = tasks.register('light', Sync) {
+    from(rootProject.file('../assets')) { include 'ground.webp', 'bars-*.webp', 'veil-*.webp'; into 'light' }
+    from(rootProject.file('../vendor/paper')) { include 'LICENSE', 'NOTICE'; into 'paper' }
+    into lightOut
+}
+
 def build = Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
 
 android {
@@ -46,7 +54,7 @@ android {
         main {
             java.srcDirs += [driveOut]
             res.srcDirs += [new File(shell, 'res')]
-            assets.srcDirs += [fontsOut]
+            assets.srcDirs += [fontsOut, lightOut]
         }
     }
 
@@ -77,7 +85,7 @@ android {
         }
     }
 }
-preBuild.dependsOn fonts, drive
+preBuild.dependsOn fonts, drive, light
 
 dependencies {
     implementation platform('androidx.compose:compose-bom:2024.12.01')
