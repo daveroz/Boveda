@@ -14,6 +14,7 @@ import android.graphics.RectF
 import android.graphics.RuntimeShader
 import android.graphics.Shader
 import android.os.Build
+import android.util.Log
 import app.monthwise.R
 import kotlin.math.exp
 import kotlin.math.min
@@ -27,7 +28,7 @@ import kotlin.math.pow
  * them (tools/grain.py) gives the light a little more or less, as spray does, and holds still while the light moves under it.
  * The graphics chip draws them on Android 13 and later; before that, they are the web app's still pictures of them.
  */
-class Light(private val c: Context) {
+class Light(private val c: Context, private val said: (String) -> String = { it }) {
     private val alive = Build.VERSION.SDK_INT >= 33
     private val grain by lazy { load(R.drawable.grain) }
     private val stills = HashMap<String, Bitmap>()
@@ -41,11 +42,13 @@ class Light(private val c: Context) {
 
     @TargetApi(33)
     private fun make(text: String, row: Int): RuntimeShader? = try {
-        RuntimeShader(FILM + text).apply {
+        RuntimeShader(said(FILM + text)).apply {
             setInputShader("ramp", BitmapShader(Bitmap.createBitmap(blend(row), 256, 1, Bitmap.Config.ARGB_8888), Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply { filterMode = BitmapShader.FILTER_MODE_LINEAR })
             setInputShader("grain", BitmapShader(grain, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT).apply { filterMode = BitmapShader.FILTER_MODE_NEAREST })
         }
-    } catch (e: RuntimeException) { null } // a phone that won't have it: the still picture
+    } catch (e: RuntimeException) { Log.w("Light", e); null } // a phone that won't have it: the still picture
+
+    internal fun works() = alive && silk != null && make(VEIL, 1) != null && make(LIT, 6) != null
 
     /** The silk, from the canvas's origin, `w` wide, down to `h`, at a moment (seconds). */
     fun silk(canvas: Canvas, w: Float, h: Float, t: Float) {
@@ -103,7 +106,7 @@ class Light(private val c: Context) {
         }
 
         private const val FILM = """
-            uniform shader ramp, grain; uniform float unit; // unit: one of the picture's units, in pixels
+            uniform shader ramp; uniform shader grain; uniform float unit; // unit: one of the picture's units, in pixels
             half3 film(float v, float2 at) { // the light's colour, where the grain gives it a little more or less light, or a speck of the next colour
               v += (grain.eval(floor(at * 3. / unit) + .5).r - .5) * .30;
               return ramp.eval(float2(clamp(v, 0., 1.) * 255. + .5, .5)).rgb;

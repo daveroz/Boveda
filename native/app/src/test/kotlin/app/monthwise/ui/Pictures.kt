@@ -8,6 +8,8 @@ import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import app.monthwise.light.Light
+import app.monthwise.lock.Door
+import app.monthwise.lock.Lock
 import app.monthwise.model.Store
 import app.monthwise.model.Words
 import org.junit.Assume.assumeTrue
@@ -15,10 +17,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowChoreographer
 import org.robolectric.shadows.ShadowLooper
 import java.io.File
+import java.time.Duration
 import java.time.LocalDate
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -49,8 +54,9 @@ class Pictures {
         idle(50); Thread.sleep(if (name.endsWith("salary")) 250 else 0); idle(50); v.draw(Canvas(b))
         File(System.getProperty("boveda.out")!!, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+    /** -Dboveda.size=w360dp-h740dp-xhdpi: another phone. */
     @Test fun pages() {
-        assumeTrue(System.getProperty("boveda.out") != null)
+        assumeTrue(System.getProperty("boveda.out") != null); System.getProperty("boveda.size")?.let { RuntimeEnvironment.setQualifiers(it) }
         Words.speak(Locale(System.getProperty("boveda.lang") ?: "en"))
         val text = System.getProperty("boveda.backup")?.let { File(it).readText() }
         val a = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
@@ -69,5 +75,26 @@ class Pictures {
         b.accounts.firstOrNull()?.let { dialog("account", Dlg.OfAccount(it.id)) }; b.pots.firstOrNull()?.let { dialog("pot", Dlg.OfPot(it.id)); dialog("extra", Dlg.AddExtra(it.id)) }
         b.funds.firstOrNull()?.let { dialog("fund", Dlg.OfFund(it.id)) }; b.salaries.lastOrNull()?.let { dialog("salary", Dlg.OfSalary(it.id)) }
         dialog("payday", Dlg.Payday()); dialog("auto", Dlg.AutoBackup()); dialog("restore", Dlg.RestoreFrom()); dialog("failed", Dlg.BackupFailed("No network."))
+    }
+    /** The pages on the move: as the door opens, and as another page comes in. */
+    @Test fun moving() {
+        assumeTrue(System.getProperty("boveda.out") != null); Words.speak(Locale("en"))
+        ShadowChoreographer.setPaused(true); ShadowChoreographer.setFrameDelay(Duration.ofMillis(16)) // or a whole motion passes in one frame
+        val a = Robolectric.buildActivity(ComponentActivity::class.java).setup().get(); Type.load(a.assets)
+        val app = App(Store(System.getProperty("boveda.backup")?.let { File(it).readText() }, {}), NoPhone()); val light = Light(a)
+        a.setContent { Home(app, light, calm = false, moves = true) }; repeat(5) { idle(16) }
+        val v = a.window.decorView; val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
+        fun frame() { idle(16); v.draw(Canvas(b)) }
+        repeat(40) { frame() }
+        fun film(name: String, from: Double) { val at = ArrayDeque(listOf(60, 200, 320, 450, 600, 800, 1000, 1500)); while (at.isNotEmpty()) { frame(); if (uptime() - from >= at.first()) { val t = at.removeFirst(); File(System.getProperty("boveda.out")!!, "move-$name-$t.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } } } }
+        var t = uptime(); app.scene!!.arrive(t, true, there = true); film("arrive", t); t = uptime(); app.touched = t; app.go(Tab.BALANCE); film("balance", t)
+    }
+    /** The lock without its vault, which draws itself (VaultTest): the plain picture, the fingerprint and the words. */
+    @Test fun door() {
+        assumeTrue(System.getProperty("boveda.out") != null); Words.speak(Locale(System.getProperty("boveda.lang") ?: "en"))
+        val a = Robolectric.buildActivity(ComponentActivity::class.java).setup().get(); Type.load(a.assets)
+        ShadowChoreographer.setPaused(true); ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
+        val lock = Lock(null); lock.show(); a.setContent { if (lock.shut) Door(lock) }; fun go() = repeat(20) { idle(16); a.window.decorView.draw(Canvas(Bitmap.createBitmap(780, 1688, Bitmap.Config.ARGB_8888))) }
+        go(); lock.finger(); go(); shot(a, "door"); lock.closed("Too many tries.", true); go(); shot(a, "door-red")
     }
 }

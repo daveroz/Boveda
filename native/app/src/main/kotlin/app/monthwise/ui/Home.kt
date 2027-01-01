@@ -76,6 +76,7 @@ import app.monthwise.light.Light
 import app.monthwise.light.Melt
 import app.monthwise.model.Words.T
 import kotlinx.coroutines.delay
+import androidx.compose.ui.layout.layout
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -220,6 +221,6 @@ private fun Layer(app: App, dialog: Dlg, top: Dp, scene: Scene) {
     LaunchedEffect(dialog) { scroll.scrollTo(0) }
     val close = Modifier.clickable(remember { MutableInteractionSource() }, null, onClickLabel = T("Cancel")) { app.close() }
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .76f)).then(close).padding(bottom = keys).verticalScroll(scroll).padding(top = top, bottom = 24.dp), Alignment.TopCenter) {
-        Box(Modifier.fillMaxWidth(.92f).widthIn(max = 410.dp), Alignment.TopCenter) { CompositionLocalProvider(LocalZone provides Zone.DIALOG, LocalInside provides true) { key(dialog) { Dialog(app, dialog) } } }
+        Box(Modifier.layout { m, c -> val w = min((c.maxWidth * .92f).roundToInt(), 410.dp.roundToPx()); val it = m.measure(c.copy(minWidth = w, maxWidth = w)); layout(w, it.height) { it.place(0, 0) } }, Alignment.TopCenter) { CompositionLocalProvider(LocalZone provides Zone.DIALOG, LocalInside provides true) { key(dialog) { Dialog(app, dialog) } } }
     }
 }

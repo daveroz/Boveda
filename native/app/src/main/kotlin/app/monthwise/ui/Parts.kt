@@ -397,3 +397,10 @@ fun Stepper(name: String, detail: String?, count: String, low: Boolean, high: Bo
 fun Result(math: String, v: Double) = Row(Modifier.padding(top = 16.dp).fillMaxWidth().background(Ink.GROUND, RoundedCornerShape(corner)).padding(16.dp, 14.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
     Say(math, Type(400, 14, 1.45), Ink.SOFT, Modifier.weight(1f)); Money(v, Type.fig22)
 }
+/** Two things at the two ends of a line; the second under the first where they don't both fit. */
+@Composable
+fun Apart(modifier: Modifier = Modifier, content: @Composable () -> Unit) = Layout(content, modifier) { two, c ->
+    val (a, b) = two.map { it.measure(Constraints(maxWidth = c.maxWidth)) }; val w = c.maxWidth; val line = a.width + 12.dp.roundToPx() + b.width <= w
+    val h = if (line) maxOf(a.height, b.height) else a.height + 8.dp.roundToPx() + b.height
+    layout(w, h) { if (line) { a.place(0, (h - a.height) / 2); b.place(w - b.width, (h - b.height) / 2) } else { a.place(0, 0); b.place(0, h - b.height) } }
+}

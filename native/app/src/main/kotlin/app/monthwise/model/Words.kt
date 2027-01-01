@@ -51,6 +51,7 @@ object Words {
         "Credit card" to "Tarjeta de crédito",
         "Debit card" to "Tarjeta débito",
         "Cash" to "Efectivo",
+        "Clear" to "Borrar",
         "Unlock" to "Desbloquear",
         "Use screen lock" to "Usar bloqueo de pantalla",
         "Touch the fingerprint sensor." to "Toca el sensor de huellas.",

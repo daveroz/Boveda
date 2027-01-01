@@ -261,7 +261,7 @@ private fun GroupPanel(app: App, c: PlanFigures, g: Group, m: Int) = Card {
         Money(total, Type.fig34, modifier = Modifier.padding(top = 4.dp))
         Split(live.mapIndexed { k, l -> now(l) to hues[k] }, g.tone.track)
         if (g == Group.DEBT) Box(Modifier.padding(top = 16.dp).fillMaxWidth().clickable(remember { MutableInteractionSource() }, null, onClickLabel = T("How debt capacity is worked out")) { app.phone.feel("tap"); app.open(Dlg.Capacity()) }) {
-            Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+            Apart(Modifier.padding(bottom = 2.dp)) {
                 Row(Modifier.cue(Part.LABEL), verticalAlignment = Alignment.CenterVertically) { Say(T("Debt capacity"), Type.label, g.tone.label); Icon(Sign.INFO, 11.dp, g.tone.label, Modifier.padding(start = 5.dp)) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Box(Modifier.alignByBaseline()) { Money(mo.capacity, Type(600, 16, 1.0)) }; Say(T("{p} of the salary", "p" to Say.pct(mo.capacityPct)), Type.small, g.tone.label, Modifier.alignByBaseline(), wraps = false) }
             }

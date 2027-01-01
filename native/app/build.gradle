@@ -30,6 +30,13 @@ def light = tasks.register('light', Sync) {
     into lightOut
 }
 
+// The vault: its solids and shaders, out of the web app's own
+def doorOut = layout.buildDirectory.dir('generated/door').get().asFile
+def door = tasks.register('door', Exec) {
+    inputs.files(rootProject.file('tools/door.js'), rootProject.file('../js/door.js'), rootProject.file('../js/vault.js')); outputs.dir(doorOut)
+    commandLine 'node', rootProject.file('tools/door.js'), new File(doorOut, 'door')
+}
+
 def build = Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
 
 android {
@@ -54,7 +61,7 @@ android {
         main {
             java.srcDirs += [driveOut]
             res.srcDirs += [new File(shell, 'res')]
-            assets.srcDirs += [fontsOut, lightOut]
+            assets.srcDirs += [fontsOut, lightOut, doorOut]
         }
     }
 
@@ -85,7 +92,7 @@ android {
         }
     }
 }
-preBuild.dependsOn fonts, drive, light
+preBuild.dependsOn fonts, drive, light, door
 
 dependencies {
     implementation platform('androidx.compose:compose-bom:2024.12.01')
@@ -96,4 +103,7 @@ dependencies {
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.14.1'
+    // the vault drawn on a computer, where there is an OpenGL ES to draw it with (VaultTest)
+    for (m in ['lwjgl', 'lwjgl-egl', 'lwjgl-opengles']) testImplementation "org.lwjgl:$m:3.3.4"
+    for (m in ['lwjgl', 'lwjgl-opengles']) testRuntimeOnly "org.lwjgl:$m:3.3.4:natives-linux"
 }
