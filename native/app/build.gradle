@@ -39,6 +39,14 @@ def door = tasks.register('door', Exec) {
 
 def build = Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
 
+// The pretend phones the tests run on (Android 14 and 9, and the newest for Robolectric itself), fetched once and kept with what else the build fetches; left to
+// itself, Robolectric would fetch them anew for each test class.
+def phonesOut = layout.buildDirectory.dir('phones').get().asFile
+def phones = tasks.register('phones', Sync) {
+    for (v in ['15-robolectric-12650502-i7', '14-robolectric-10818077-i7', '9-robolectric-4913185-2-i7']) from configurations.detachedConfiguration(dependencies.create("org.robolectric:android-all-instrumented:$v")).tap { transitive = false }
+    into phonesOut
+}
+
 android {
     namespace 'app.monthwise'
     compileSdk 35
@@ -89,7 +97,8 @@ android {
         unitTests {
             includeAndroidResources = true
             // each class on a pretend phone of its own: one left by another class's tests stops drawing anew
-            all { it.maxHeapSize = '3g'; it.forkEvery = 1; it.systemProperties System.properties.findAll { k, v -> k.toString().startsWith('boveda.') } }
+            all { it.dependsOn phones; it.systemProperty 'robolectric.offline', 'true'; it.systemProperty 'robolectric.dependency.dir', phonesOut.path
+                it.maxHeapSize = '3g'; it.forkEvery = 1; it.systemProperties System.properties.findAll { k, v -> k.toString().startsWith('boveda.') } }
         }
     }
 }
