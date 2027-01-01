@@ -4,9 +4,9 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.compose'
 }
 
-// Bóveda written for Android alone: no page, no browser behind it. It stands beside the published app (android/, the web
-// app in a shell) under a name and a package of its own until it takes that one's place. What both share it takes from there:
-// the Drive backups, the icons, the words of the system's own windows.
+// Bóveda written for Android alone: no page, no browser behind it. It installs over the app it replaced (android/, the web app
+// in a shell), whose package, key, figures and settings it keeps. What both share it takes from there: the Drive backups, the
+// icons, the words of the system's own windows.
 def shell = rootProject.file('../android/app/src/main')
 
 // The typefaces. Futura 100 is licensed: its files are never in the repository, and come unlocked from the build machine's
@@ -44,7 +44,7 @@ android {
     compileSdk 35
 
     defaultConfig {
-        applicationId 'app.boveda'
+        applicationId 'app.monthwise'
         minSdk 26
         targetSdk 34
         versionCode build

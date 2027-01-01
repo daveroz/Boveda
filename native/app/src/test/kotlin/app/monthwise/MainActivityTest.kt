@@ -82,6 +82,15 @@ class MainActivityTest {
         finger.authenticationSucceeds(); idle(); a.ends(); a.app.go(app.monthwise.ui.Tab.BALANCE); a.onBackPressedDispatcher.onBackPressed(); idle(); assertEquals(app.monthwise.ui.Tab.PLANNER, a.app.tab); assertFalse(a.isFinishing)
         a.onBackPressedDispatcher.onBackPressed(); idle(); assertTrue(a.isFinishing)
     }
+    /** Installed over version 1.0: what that one left on the phone, by its own names. */
+    @Test fun updates() {
+        java.io.File(phone.filesDir, "backup").mkdirs(); java.io.File(phone.filesDir, "backup/snapshot.json").writeText(javaClass.getResource("/version-1.json")!!.readText())
+        phone.getSharedPreferences("lock", Context.MODE_PRIVATE).edit().putBoolean("on", false).commit()
+        phone.getSharedPreferences("drive_backup", Context.MODE_PRIVATE).edit().putString("account", "someone@example.com").putString("frequency", "weekly").commit()
+        val c = start(); val a = c.get(); assertFalse(a.lock.shut)
+        assertEquals(1234.0, a.app.store.balance.accounts.single { it.name == "From before" }.amount, 0.0); assertTrue(a.backup().connected); assertEquals("weekly", a.backup().frequency)
+        c.pause(); assertTrue("it is still there", "From before" in DriveBackup.kept(phone)!!)
+    }
     @Test fun keeps() { // figures outlive the app, and a file is read back in
         guard(false); val c = start(); val a = c.get(); c.pause().stop().destroy()
         val b = start().get(); assertEquals(a.app.store.active.id, b.app.store.active.id)

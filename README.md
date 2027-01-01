@@ -54,6 +54,9 @@ nothing to ask, so it opens. Settings turns it off. While it is on, the list of 
 **Install:** [Budgetwise.apk](https://github.com/daveroz/Budgetwise/releases/download/latest/Budgetwise.apk), the
 newest build, signed with the same key every time, so each one installs over the last.
 
+Since 2.0 it is a native Android app (`native/`, in Kotlin), with no web page inside. It installs over 1.0 and carries on with what that one
+kept on the phone: the figures, the lock's setting and the Drive connection.
+
 The app was called Monthwise, then Budgetwise, both until the end of 2026. Inside it keeps its first name where a change
 would lose something: its package (`app.monthwise`), so it installs over either as an update; what it keeps on the phone;
 and the backups' own mark, so older backup files still restore. A Monthwise or Budgetwise folder in Google Drive is found
@@ -171,13 +174,17 @@ checks each font comes out whole. Without the key the APK shows Jost, as the web
 ```sh
 python3 -m http.server 8080      # the web app at http://localhost:8080 (backups to a file; Drive is in the APK)
 npm test                         # the formulas and the translations
+android/gradlew -p native testDebugUnitTest assembleRelease   # the Android app (needs Python's fonttools and brotli, and Node)
 node tools/icon.js              # the app icon, the lock's door, made simpler, in white and gold, Android and web (needs Playwright and its Chromium)
 ```
 
-- `js/model.js`: the arithmetic; `js/store.js`: what is kept, and backups; `js/app.js`: the pages;
+- `native/`: the Android app. In `app/src/main/kotlin/app/monthwise`: `model/` the arithmetic, what is kept and the translations; `ui/` the pages,
+  dialogs and motion; `light/` the silk; `lock/` the vault; `MainActivity.kt` what is asked of the phone. Its tests check every figure against
+  the web app's. The build takes the light's stills, the vault's solids and shaders, the icons and the Drive backups from the folders below.
+- `js/`, `css/`: the web app, the design's model. `js/model.js`: the arithmetic; `js/store.js`: what is kept, and backups; `js/app.js`: the pages;
   `js/i18n.js`: English and Spanish; `js/motion.js`, `js/morph.js`: Nova's motion and patching.
-- `android/`: the app around the page (a WebView serving the bundled files), with the Drive backups in
-  `DriveBackup.java` and the schedule in `BackupJob.java`.
+- `android/`: version 1.0's app around the page (a WebView serving the bundled files), no longer published, and what the Android app still
+  takes from it: the Drive backups (`DriveBackup.java`, their schedule in `BackupJob.java`), the icons and the system windows' words.
 - `vendor/nova/icons/icons.js`: Nova's line icons, from [Nova_Visuals](https://github.com/daveroz/Nova_Visuals).
 - `vendor/paper/`: the noise, licence and notice of [Paper Shaders](https://github.com/paper-design/shaders) (Copyright 2026 Paper, Apache License 2.0).
   `js/light.js` has its Grain Gradient's grain, changed as it says there.
