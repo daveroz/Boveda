@@ -1,8 +1,8 @@
 name: Build APK
-# Builds Bóveda's Android app (native/) on every push (and on demand from the Actions tab). Every run uploads Budgetwise.apk
+# Builds Bóveda's Android app (native/) on every push (and on demand from the Actions tab). Every run uploads Boveda.apk
 # as an artifact. Runs on the default branch that are signed with the fixed key also publish it to the "latest"
 # release, which gives a stable download link that always has the newest build:
-# https://github.com/daveroz/Budgetwise/releases/download/latest/Budgetwise.apk
+# https://github.com/daveroz/Boveda/releases/download/latest/Boveda.apk
 on:
   push:
   workflow_dispatch:
@@ -112,7 +112,7 @@ jobs:
         run: grep -h -A12 "<failure" native/app/build/test-results/testDebugUnitTest/*.xml || true
 
       - name: Name the APK
-        run: cp native/app/build/outputs/apk/release/app-release.apk Budgetwise.apk
+        run: cp native/app/build/outputs/apk/release/app-release.apk Boveda.apk
 
       # the SHA-1 is what Google Cloud asks for to let the app into Google Drive (README.md, "Google Drive backups")
       - name: Show version and signing key
@@ -123,13 +123,13 @@ jobs:
           {
             echo "### Bóveda $version"
             echo '```'
-            "$apksigner" verify --print-certs Budgetwise.apk | grep -E 'SHA-1|SHA-256'
+            "$apksigner" verify --print-certs Boveda.apk | grep -E 'SHA-1|SHA-256'
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v7
         with:
-          path: Budgetwise.apk
+          path: Boveda.apk
           archive: false # download the APK itself, not a zip
 
       - name: Publish to the latest release
@@ -141,9 +141,9 @@ jobs:
           title="Bóveda $APP_VERSION"
           notes="Built from ${GITHUB_SHA::7}. Installs over the previous version (same signing key)."
           if gh release view latest > /dev/null 2>&1; then
-            gh release upload latest Budgetwise.apk --clobber
-            gh release delete-asset latest Monthwise.apk --yes 2> /dev/null || true # the APK's name before the rename
+            gh release upload latest Boveda.apk --clobber
+            for old in Budgetwise.apk Monthwise.apk; do gh release delete-asset latest $old --yes 2> /dev/null || true; done # the APK's names before this one
             gh release edit latest --title "$title" --notes "$notes"
           else
-            gh release create latest Budgetwise.apk --title "$title" --notes "$notes" --target "$GITHUB_SHA"
+            gh release create latest Boveda.apk --title "$title" --notes "$notes" --target "$GITHUB_SHA"
           fi

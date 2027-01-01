@@ -51,7 +51,7 @@ turns the wheel, draws the rods back and swings the door open while the vault fa
 more than a minute away. The phone's PIN, pattern or password always works too; on a phone with no screen lock there is
 nothing to ask, so it opens. Settings turns it off. While it is on, the list of recent apps shows no figures (Android 13 and later).
 
-**Install:** [Budgetwise.apk](https://github.com/daveroz/Budgetwise/releases/download/latest/Budgetwise.apk), the
+**Install:** [Boveda.apk](https://github.com/daveroz/Boveda/releases/download/latest/Boveda.apk), the
 newest build, signed with the same key every time, so each one installs over the last.
 
 Since 2.0 it is a native Android app (`native/`, in Kotlin), with no web page inside. It installs over 1.0 and carries on with what that one
@@ -60,7 +60,7 @@ kept on the phone: the figures, the lock's setting and the Drive connection.
 The app was called Monthwise, then Budgetwise, both until the end of 2026. Inside it keeps its first name where a change
 would lose something: its package (`app.monthwise`), so it installs over either as an update; what it keeps on the phone;
 and the backups' own mark, so older backup files still restore. A Monthwise or Budgetwise folder in Google Drive is found
-and renamed Bóveda on the next backup. The repository and the APK's file keep the name Budgetwise, so its link still works.
+and renamed Bóveda on the next backup. The repository and the APK's file are named Boveda, with no accent.
 
 | Page | What it holds | From the workbook |
 |---|---|---|
