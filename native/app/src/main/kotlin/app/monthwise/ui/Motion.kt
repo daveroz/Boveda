@@ -81,7 +81,8 @@ class Cue(val part: Part, val zone: Zone, private val scene: Scene) : RememberOb
     private companion object { const val REST = 0; const val WAITS = 1; const val PLAYS = 2 }
 }
 
-class Scene(private val scope: CoroutineScope, var calm: Boolean) {
+/** `opens`: the app opens on its page, with no door before it. */
+class Scene(private val scope: CoroutineScope, var calm: Boolean, opens: Boolean = false) {
     val cues = LinkedHashSet<Cue>()
     /** The clock: the frame being drawn, in ms of the phone's uptime. */
     var now by mutableDoubleStateOf(0.0); private set
@@ -89,7 +90,8 @@ class Scene(private val scope: CoroutineScope, var calm: Boolean) {
     var floor = 0f; var px = 1f
     private var until = 0.0
     private var job: Job? = null
-    private var expected: ((Cue) -> Boolean)? = null
+    /** As the app opens its page waits from the first, so that it never shows whole before it puts itself together. */
+    private var expected: ((Cue) -> Boolean)? = if (opens && !calm) { c -> c.zone != Zone.DIALOG } else null
     private var plan: (() -> Unit)? = null
     private var frames = 0
     private var zero = 0.0
@@ -104,14 +106,14 @@ class Scene(private val scope: CoroutineScope, var calm: Boolean) {
         job = scope.launch {
             while (true) {
                 withFrameNanos { now = it / 1e6 }
-                if (plan != null && --frames <= 0) { val p = plan; plan = null; p!!(); expected = null; cues.forEach { if (it.waits && !it.held) it.rest() } }
+                if (plan != null && --frames <= 0) { val p = plan; plan = null; if (zero.isNaN()) zero = now; p!!(); expected = null; cues.forEach { if (it.waits && !it.held) it.rest() } }
                 cues.toList().forEach { it.tick(now) }
                 rolls.removeAll { it.tick(now) }
                 if (plan == null && rolls.isEmpty() && now >= until) break
             }
         }
     }
-    /** Holds these cues at their first frame until the page is laid out, then sets them going, timed from `tap`. */
+    /** Holds these cues at their first frame until the page is laid out, then sets them going, timed from `tap` (NaN: from then). */
     private fun bring(tap: Double, which: (Cue) -> Boolean, how: () -> Unit) {
         if (calm) return
         cues.forEach { if (which(it)) it.hold() }
@@ -157,6 +159,8 @@ class Scene(private val scope: CoroutineScope, var calm: Boolean) {
     }
     private fun time() = android.os.SystemClock.uptimeMillis().toDouble()
 
+    /** The app has opened with no door: its page comes in, timed from when it is on the screen, as no finger asked for it. */
+    fun opens() = arrive(Double.NaN, true)
     /** A page coming in (`moves`: it rises too; a new year's figures only fill in), or only what a new pay period changes. `there`: its picture shows already, and only what stands on it comes. */
     fun arrive(tap: Double, moves: Boolean, below: Boolean = false, there: Boolean = false) {
         val which = { c: Cue -> c.zone != Zone.DIALOG && (!below || c.zone == Zone.BELOW) && (moves || c.part != Part.BLOCK && c.part != Part.PAGE && c.part != Part.PILL) && !(there && c.part == Part.PAGE) }
