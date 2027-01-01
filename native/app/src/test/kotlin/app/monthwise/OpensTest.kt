@@ -43,7 +43,7 @@ class OpensTest : Opening() {
     @Test fun withNoDoor() {
         phone.getSharedPreferences("lock", Context.MODE_PRIVATE).edit().putBoolean("on", false).commit(); start(); assertFalse(a.lock.shut)
         assertTrue(page().size > 8); assertTrue("nothing flashes before it moves", page().none { it.k > 0f })
-        var n = 0; while (page().none { it.plays }) { frame(); assertTrue("it starts by itself", n++ < 60) }
+        val from = System.nanoTime(); while (page().none { it.plays }) { frame(); assertTrue("it starts by itself", System.nanoTime() - from < 10e9) } // by the clock: this phone never says that the app is on the screen, so the page waits its .6 s, however fast the frames come
         val played = HashSet<Part>(); repeat(30) { frame(); page().filter { it.plays }.mapTo(played) { it.part } }
         assertTrue("$played", played.containsAll(listOf(Part.PAGE, Part.BLOCK, Part.FIGURE)))
         // an amount changes while the figures roll: longer, then shorter

@@ -1,5 +1,5 @@
 /*
- * The vault's door, for the lock that opens with a finger (js/lock.js); the app's icon is a simpler one (tools/icon.js).
+ * The vault's door, drawn once for the app's icon (tools/icon.js) and for the lock that opens with a finger (js/lock.js).
  * Its units are the icon's: the door's middle, where the wheel turns, is at X, Y; its hinges stand on the line x = HINGE.
  * Each part can be drawn on its own, as on the lock the wheel turns, the rods draw back and the door swings.
  */
